@@ -1,4 +1,5 @@
-import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { ageAtEndOfYear } from '../household.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 const CDOR = 'https://tax.colorado.gov/sites/default/files/documents';
@@ -6,14 +7,14 @@ const FORM_2024 = {
     fti: '1', stateAddback: '2', qbi: '3', dedAddback: '4', meals: '5', college: '6', able: '7', other: '8', subtotal: '9',
     subtractions: '10', taxable: '11', tax: '12', amt: '13', recapture: '14', taxSubtotal: '15', nonrefundable: '16', zones: '17',
     netTax: '20', totalTax: '20', withheld: '21', carryPrior: '22', estimated: '23', extension: '24', otherPrepay: '25', gce: '26',
-    vehicle: '27', refundable: '28', paySubtotal: '30', agi: '31', ssNontaxable: '32', bondInterest: '33', taborMagi: '34',
+    vehicle: '27', refundable: '28', paySubtotal: '30', agi: '31', ssNontaxable: '32', bondInterest: '33', netOperatingLossAddBack: 'net-operating-loss-add-back', taborMagi: '34',
     tabor: '35', total: '36', overpaid: '37', carryNext: '38', refund: '39', due: '40', owe: '44',
 };
 const FORM_2025 = {
     fti: '1', stateAddback: '2', qbi: '3', dedAddback: '4', meals: '5', college: '6', able: '7', other: '9', subtotal: '10',
     subtractions: '11', taxable: '12', tax: '13', amt: '14', recapture: '15', taxSubtotal: '16', nonrefundable: '17', zones: '18',
     netTax: '21', repayment: '22', totalTax: '23', withheld: '24', carryPrior: '25', estimated: '26', extension: '27', otherPrepay: '28',
-    gce: '29', vehicle: '30', refundable: '31', paySubtotal: '33', agi: '34', ssNontaxable: '35', bondInterest: '36', taborMagi: '37',
+    gce: '29', vehicle: '30', refundable: '31', paySubtotal: '33', agi: '34', ssNontaxable: '35', bondInterest: '36', netOperatingLossAddBack: 'net-operating-loss-add-back', taborMagi: '37',
     tabor: '38', total: '39', overpaid: '40', carryNext: '41', refund: '42', due: '43', owe: '47',
 };
 const AD_2024 = {
@@ -123,6 +124,31 @@ const AD_TYPED = [
     ['18', 'Employer contribution to home savings account'], ['19', 'FAMLI benefits received'], ['20', 'Other subtractions'],
     ['21', 'Subtractions allowed under HB21-1002'],
 ];
+/** The part of the federal net operating loss deduction that Colorado allows: all but the part the filer says was not Colorado's. */
+function coFederalNetOperatingLossAllowed(contextOfReturn) {
+    const factsOfReturn = panelRows(contextOfReturn, 'co-options')[0] || {};
+    const federalLossDeduction = federalNetOperatingLossDeduction(contextOfReturn.federal);
+    return Math.max(0, federalLossDeduction - pos(factsOfReturn.netOperatingLossNotFromColorado));
+}
+/** The add-back of a loss that was not Colorado's, on the screen: what it takes off an income that stops at zero comes back. */
+function coLossAddBackSteps(formLineOfAddBack, nameOfIncome, incomeWithoutFloor, lossNotAllowed) {
+    if (!lossNotAllowed)
+        return [];
+    const incomeWithLossAddedBack = pos(incomeWithoutFloor + lossNotAllowed);
+    return [{
+            line: formLineOfAddBack, label: 'Part of this line: net operating loss that was not Colorado\'s', amount: dollars(incomeWithLossAddedBack - pos(incomeWithoutFloor)),
+            formulaOfAmount: {
+                operationOnParts: 'sub',
+                partsOfFormula: [
+                    {
+                        label: `${nameOfIncome} with the loss added back`, amount: incomeWithLossAddedBack,
+                        formulaOfAmount: { operationOnParts: 'max', partsOfFormula: [{ label: '$0', amount: 0 }, { label: `${nameOfIncome} + loss not allowed`, amount: incomeWithoutFloor + lossNotAllowed, formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: nameOfIncome, amount: incomeWithoutFloor }, { label: 'loss not allowed', amount: lossNotAllowed }] } }] },
+                    },
+                    { label: nameOfIncome, amount: pos(incomeWithoutFloor), formulaOfAmount: { operationOnParts: 'max', partsOfFormula: [{ label: '$0', amount: 0 }, { label: nameOfIncome, amount: incomeWithoutFloor }] } },
+                ],
+            },
+        }];
+}
 function computeCo(ctx, rules) {
     const fed = ctx.federal;
     const input = ctx.input;
@@ -177,7 +203,16 @@ function computeCo(ctx, rules) {
     const exemptInterest = inc['2a'] !== undefined ? pos(inc['2a'])
         : sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
     const bondInterest = dollars(Math.max(0, exemptInterest - pos(opts.coloradoBondInterest)));
-    L.other = bondInterest + dollars(pos(opts.otherAdditions));
+    // The federal net operating loss deduction as far as it was not allocated to Colorado in the year of the loss (C.R.S.
+    // 39-22-504(1)(a)). Line 1 stops at zero, so only what the loss took off line 1 comes back.
+    const lossNotAllowed = r2(federalNetOperatingLossDeduction(fed) - coFederalNetOperatingLossAllowed(ctx));
+    const taxableIncomeWithoutFloor = L.fti > 0 ? L.fti : r2(agi - pos(deductions['14'] ?? r2(num(fed.deductionCalc.result) + num(fed.qbiDeduction) + num(fed.additionalDeductionsCalc?.total))));
+    const lossAddBack = dollars(pos(taxableIncomeWithoutFloor + lossNotAllowed) - pos(taxableIncomeWithoutFloor));
+    if (lossNotAllowed) {
+        const amountAsDollars = (amountInDollars) => `${amountInDollars < 0 ? '-' : ''}$${Math.abs(dollars(amountInDollars)).toLocaleString('en-US')}`;
+        notes.push(`Line ${F.other} holds the net operating loss that was not Colorado's: (federal taxable income + loss not allowed, not below zero) - (federal taxable income, not below zero) = (${amountAsDollars(taxableIncomeWithoutFloor)} + ${amountAsDollars(lossNotAllowed)}) - ${amountAsDollars(pos(taxableIncomeWithoutFloor))} = ${amountAsDollars(lossAddBack)}. If you already typed it under "Other additions", take it out there.`);
+    }
+    L.other = bondInterest + dollars(pos(opts.otherAdditions)) + lossAddBack;
     L.subtotal = L.fti + L.stateAddback + L.qbi + L.dedAddback + (L.overtime || 0) + L.meals + L.college + L.able + L.other;
     // ---- DR 0104AD subtractions.
     AD.refund = dollars(pos(fed.recoveries?.scheduleLine1));
@@ -269,7 +304,8 @@ function computeCo(ctx, rules) {
     // the Colorado additions and subtractions, except the state income tax, QBI and deduction addbacks (lines 2-4), the
     // conservation easement addback and the charitable contribution subtraction. The 2026 overtime addback is left out
     // too (a deduction below AGI, like line 4). The gross Colorado tax is the tax plus the AMT (lines 13 and 14).
-    const mcagi = agi + L.meals + L.college + L.able + L.other - (L.subtractions - AD.charity);
+    // The loss that is not Colorado's comes back whole here: this line starts from federal AGI, below zero if it is.
+    const mcagi = agi + L.meals + L.college + L.able + L.other - lossAddBack + dollars(lossNotAllowed) - (L.subtractions - AD.charity);
     const home = { tax: L.tax + L.amt, income: mcagi };
     const credits = panelRows(ctx, 'co-credits')[0] || {};
     const osc = ctx.residency === 'resident' ? coOtherStateCredit(ctx, rules, home) : { total: 0, credited: [], lines: {}, notes: [] };
@@ -336,6 +372,7 @@ function computeCo(ctx, rules) {
     L.agi = agi;
     L.ssNontaxable = dollars(Math.max(0, ssTotal - ssTaxable));
     L.bondInterest = bondInterest;
+    L.netOperatingLossAddBack = lossAddBack;
     L.taborMagi = L.agi + L.ssNontaxable + L.bondInterest;
     const tpAge = ageOf('taxpayer');
     const minor = tpAge !== null && tpAge < 18;
@@ -387,7 +424,7 @@ function computeCo(ctx, rules) {
         otherTaxes.push({ line: F.repayment, label: 'Repayment of credit (DR 0619)', amount: L.repayment });
     const step = (k, label) => ({ line: F[k], label, amount: L[k] || 0 });
     const steps = [
-        step('fti', 'Federal taxable income'), step('subtotal', 'With Colorado additions'), step('subtractions', 'Subtractions (DR 0104AD)'),
+        step('fti', 'Federal taxable income'), ...coLossAddBackSteps(F.other, 'federal taxable income', taxableIncomeWithoutFloor, lossNotAllowed), step('subtotal', 'With Colorado additions'), step('subtractions', 'Subtractions (DR 0104AD)'),
         step('taxable', 'Colorado taxable income'), step('tax', `Colorado tax (${(rules.rate * 100).toFixed(2)}%)`),
         step('netTax', 'Net income tax'), step('paySubtotal', 'Payments and refundable credits'), step('tabor', 'TABOR state sales tax refund'),
         step('refund', 'Refund'), step('owe', 'Amount you owe'),
@@ -521,11 +558,17 @@ function computeCoPartYear(ctx, rules) {
     P['25'] = P['21'] - P['23'];
     // ---- Lines 26-29: additions (DR 0104 lines 5 to 9, not the state tax, QBI, deduction or overtime addbacks).
     const bond = num(FL[F.bondInterest]);
-    P['26'] = at('meals') + at('college') + at('able') + at('other');
+    // The loss that is not Colorado's (DR 0104 line for other additions) goes back into the federal column only: it was never
+    // in the Colorado one. This column starts from federal AGI (line 24, not below zero), so the add-back is figured on that.
+    const lossOnTaxableIncome = num(FL[F.netOperatingLossAddBack]);
+    const agiWithoutFloor = federalAdjustedGrossIncomeOnForm(ctx.federal);
+    const lossNotAllowed = federalNetOperatingLossDeduction(ctx.federal) - coFederalNetOperatingLossAllowed(ctx);
+    const lossOnAgi = dollars(pos(agiWithoutFloor + lossNotAllowed) - pos(agiWithoutFloor));
+    P['26'] = at('meals') + at('college') + at('able') + at('other') - lossOnTaxableIncome + lossOnAgi;
     // Non-Colorado bond interest "recognized while the taxpayer was a Colorado resident" (in the proportion of interest);
     // nonqualified CollegeInvest / ABLE distributions always; business meals by Colorado business income; other additions
     // as entered.
-    P['27'] = dollars(bond * share('2b', '3b')) + at('college') + at('able') + dollars(at('meals') * share('s1-3', 's1-6')) + (at('other') - bond);
+    P['27'] = dollars(bond * share('2b', '3b')) + at('college') + at('able') + dollars(at('meals') * share('s1-3', 's1-6')) + (at('other') - bond - lossOnTaxableIncome);
     P['28'] = P['24'] + P['26'];
     P['29'] = P['25'] + P['27'];
     // ---- Lines 30-33: subtractions (DR 0104 line 11 without the charitable contribution subtraction).
@@ -547,7 +590,7 @@ function computeCoPartYear(ctx, rules) {
     // ---- DR 0104 from line 13: the apportioned tax, then credits and payments.
     const L = {};
     ['fti', 'stateAddback', 'qbi', 'dedAddback', 'overtime', 'meals', 'college', 'able', 'other', 'subtotal', 'subtractions', 'taxable', 'amt', 'recapture',
-        'withheld', 'carryPrior', 'estimated', 'extension', 'otherPrepay', 'gce', 'vehicle', 'agi', 'ssNontaxable', 'bondInterest', 'taborMagi', 'repayment']
+        'withheld', 'carryPrior', 'estimated', 'extension', 'otherPrepay', 'gce', 'vehicle', 'agi', 'ssNontaxable', 'bondInterest', 'netOperatingLossAddBack', 'taborMagi', 'repayment']
         .forEach(k => { if (F[k])
         L[k] = at(k); });
     L.tax = P['36'];
@@ -625,6 +668,7 @@ function computeCoPartYear(ctx, rules) {
     const step = (k, label) => ({ line: `PN-${k}`, label, amount: P[k] || 0 });
     const steps = [
         { line: F.taxable, label: 'Colorado taxable income (as a full-year resident)', amount: L.taxable },
+        ...coLossAddBackSteps('PN-26', 'federal adjusted gross income', agiWithoutFloor, lossNotAllowed),
         step('32', 'Modified AGI (federal column)'), step('33', 'Modified Colorado AGI'), step('34-x1000000', 'Apportionment percentage (x 1,000,000)'),
         step('35', 'Tax on all income'), step('36', 'Apportioned tax'),
         { line: F.netTax, label: 'Net income tax', amount: L.netTax }, { line: F.paySubtotal, label: 'Payments and refundable credits', amount: L.paySubtotal },
@@ -647,7 +691,7 @@ const PANELS = [
     {
         key: 'co-options', section: 'adjustments', title: 'Colorado additions and facts (DR 0104 lines 2-9)',
         officialTitle: 'DR 0104 lines 2-9, 14-15',
-        shortExplanation: 'Additions the federal inputs do not hold: state income tax deducted by a partnership or S corporation, business meals, nonqualified CollegeInvest or ABLE distributions, Colorado bond interest that is exempt, other additions, the alternative minimum tax and credit recapture.',
+        shortExplanation: 'Additions the federal inputs do not hold: state income tax deducted by a partnership or S corporation, business meals, nonqualified CollegeInvest or ABLE distributions, Colorado bond interest that is exempt, a net operating loss that was not Colorado\'s, other additions, the alternative minimum tax and credit recapture.',
         ratingKey: 'adj-ira', size: 'lg',
         fields: [
             { key: 'passThroughStateTax', label: 'Line 2: state income tax deducted by a partnership or S corporation (DR 0106K line 9)', kind: 'money' },
@@ -657,7 +701,8 @@ const PANELS = [
             { key: 'collegeInvestNonqualified', label: 'Line 6: nonqualified CollegeInvest distributions', kind: 'money' },
             { key: 'ableNonqualified', label: 'Line 7: nonqualified Colorado ABLE distributions', kind: 'money' },
             { key: 'coloradoBondInterest', label: 'Part of tax-exempt interest from Colorado bonds issued on or after May 1, 1980', kind: 'money' },
-            { key: 'otherAdditions', label: 'Other additions (conservation easement, partnership/fiduciary, other)', kind: 'money' },
+            { key: 'netOperatingLossNotFromColorado', label: 'Part of your federal net operating loss deduction from a loss that was not Colorado\'s (from outside Colorado, in a year you lived elsewhere)', kind: 'money' },
+            { key: 'otherAdditions', label: 'Other additions (conservation easement, partnership/fiduciary, other; not the net operating loss)', kind: 'money' },
             { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations (DR 0104AD line 2)', kind: 'money' },
             { key: 'amt', label: 'Alternative minimum tax (DR 0104AMT line 8)', kind: 'money' },
             { key: 'recapture', label: 'Recapture of prior year credits', kind: 'money' },
@@ -736,6 +781,16 @@ export const CO = {
             : status === 'head_of_household' ? rules.legacyStandard.hoh : rules.legacyStandard.single;
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: taxable * rules.rate, deduction };
+    },
+    treatmentOfFederalLossAmounts: {
+        // C.R.S. 39-22-504(1)(a): allowed as under the Internal Revenue Code, for "that portion of the federal net
+        // operating loss allocated to Colorado" in the year of the loss.
+        netOperatingLoss: {
+            kind: 'part_allowed',
+            amountOfFederalDeductionAllowed: coFederalNetOperatingLossAllowed,
+            isPartNotAllowedFromOutsideState: true,
+            sentenceOnReturn: () => 'Colorado does not allow a loss that was not Colorado\'s in the year it arose, such as one from outside Colorado while you lived elsewhere: enter that part under "Colorado additions and facts".',
+        },
     },
     reciprocalWith: [],
     panels: PANELS,

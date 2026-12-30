@@ -1129,6 +1129,14 @@ export const HI = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: hiTax(taxable, st.sched, rules), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // HRS 235-2.4(n) and 235-7(d): section 172 as it stood on December 31, 2019, with Hawaii's own changes to the loss
+        // (Form N-109, Schedule A).
+        netOperatingLoss: {
+            kind: 'follows_federal',
+            sentenceOnReturn: () => 'Hawaii refigures the loss with its own rules (Form N-109, Schedule A), which this app does not do: if your Hawaii loss differs, for example because of bonus depreciation, enter the difference under the Hawaii additions or subtractions.',
+        },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

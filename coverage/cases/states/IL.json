@@ -4898,6 +4898,7 @@
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in IL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the IL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In IL: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "IL.business_income.net_operating_loss",
         "IL.part_year"
       ],
       "input": {
@@ -5161,6 +5162,7 @@
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
       "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Amount used to reduce federal taxable income = 60,000 - 15,750 = 44,250. Line 1 = 60,000 - 44,250 = 15,750; exemption 2,850; tax 4.95% x 12,900 = 638.55, 639.",
       "covers": [
+        "IL.business_income.net_operating_loss",
         "IL.starting_point"
       ],
       "input": {
@@ -5200,6 +5202,7 @@
       "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
       "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Amount used = 60,000 - 14,600 = 45,400. Line 1 = 14,600; exemption 2,775; tax 4.95% x 11,825 = 585.34, 585.",
       "covers": [
+        "IL.business_income.net_operating_loss",
         "IL.starting_point"
       ],
       "input": {
@@ -5239,6 +5242,7 @@
       "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
       "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; 150,000 loss from 2010 assigned to Illinois. Amount used = 120,000 - 15,750 = 104,250. Line 1 = 15,750; Schedule NR Line 19 \"should not include any net operating loss (NOL) carryforward to this year that is available to carry forward\": Column A = Column B = -104,250; Line 20 Column B = 60,000 - 104,250 = -44,250.",
       "covers": [
+        "IL.business_income.net_operating_loss",
         "IL.part_year"
       ],
       "input": {
@@ -5916,6 +5920,277 @@
       },
       "expect": {
         "stateReturnsCalc.IL.lines.1": 344000
+      }
+    },
+    {
+      "id": "IL.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 90000,
+        "stateReturnsCalc.IL.lines.4": 90000
+      }
+    },
+    {
+      "id": "IL.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 90000,
+        "stateReturnsCalc.IL.lines.4": 90000
+      }
+    },
+    {
+      "id": "IL.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 90000,
+        "stateReturnsCalc.IL.lines.4": 90000
+      }
+    },
+    {
+      "id": "IL.2024.credit_other_state_with_net_operating_loss",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Single, wages 60,000 in Illinois and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business. Schedule CR instructions: Column B includes net operating loss carryforwards. Line 15: -10,000 in both columns; line 16: 110,000 and 60,000 - 10,000 = 50,000. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss",
+        "IL.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.CR-15A": -10000,
+        "stateReturnsCalc.IL.lines.CR-15B": -10000,
+        "stateReturnsCalc.IL.lines.CR-16A": 110000,
+        "stateReturnsCalc.IL.lines.CR-16B": 50000
+      }
+    },
+    {
+      "id": "IL.2025.credit_other_state_with_net_operating_loss",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Single, wages 60,000 in Illinois and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business. Schedule CR instructions: Column B includes net operating loss carryforwards. Line 15: -10,000 in both columns; line 16: 110,000 and 60,000 - 10,000 = 50,000. (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss",
+        "IL.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.CR-15A": -10000,
+        "stateReturnsCalc.IL.lines.CR-15B": -10000,
+        "stateReturnsCalc.IL.lines.CR-16A": 110000,
+        "stateReturnsCalc.IL.lines.CR-16B": 50000
+      }
+    },
+    {
+      "id": "IL.2026.net_operating_loss_limited_to_amount_used",
+      "jurisdiction": "IL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "Single, wages 20,000 and 15,000 on federal Schedule 1 line 8a. Federal taxable income without the loss is 20,000 - 16,100 = 3,900, so 3,900 of the loss was used and Illinois starts from 20,000 - 3,900 = 16,100 (rule of the 2025 instructions, Line 1). (Read 2026-12-29.)",
+      "covers": [
+        "IL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 16100
       }
     }
   ]

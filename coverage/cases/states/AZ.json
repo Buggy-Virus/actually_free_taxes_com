@@ -1956,6 +1956,7 @@
       "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AZ; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AZ period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In AZ: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "AZ.business_income.net_operating_loss",
         "AZ.part_year"
       ],
       "input": {
@@ -2055,6 +2056,7 @@
       "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
       "sourceNote": "Single, moved from Texas on 2024-07-01. Wages 60,000 in Texas and 60,000 in AZ; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AZ period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In AZ: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. The 2024 return follows the rule read in the 2025 instructions.",
       "covers": [
+        "AZ.business_income.net_operating_loss",
         "AZ.part_year"
       ],
       "input": {
@@ -2368,6 +2370,7 @@
       "source": "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2013_itr13-5.pdf",
       "sourceNote": "The amounts of the example in ruling ITR 13-5 (wages in place of its business income): income 90,000 less a 75,000 loss from a year outside Arizona = federal AGI 15,000; the addition of 75,000 (18K) gives Arizona adjusted gross income of 90,000.",
       "covers": [
+        "AZ.business_income.net_operating_loss",
         "AZ.starting_point"
       ],
       "input": {
@@ -2424,6 +2427,7 @@
       "source": "https://azdor.gov/sites/default/files/2023-03/RULINGS_INDV_2013_itr13-5.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: ruling ITR 13-5: \"that deduction will also be included in Arizona gross income\". Starting point 40,000.",
       "covers": [
+        "AZ.business_income.net_operating_loss",
         "AZ.starting_point"
       ],
       "input": {
@@ -2462,6 +2466,7 @@
       "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. AZ keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "AZ.business_income.net_operating_loss",
         "AZ.part_year"
       ],
       "input": {
@@ -3244,6 +3249,501 @@
       },
       "expect": {
         "stateReturnsCalc.AZ.lines.12": 344000
+      }
+    },
+    {
+      "id": "AZ.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 12: 90,000; line 19: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.12": 90000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "id": "AZ.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 12: 90,000; line 19: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.12": 90000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "id": "AZ.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AZ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.azleg.gov/ars/43/01021.htm",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 12: 90,000; line 19: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.12": 90000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "id": "AZ.2024.net_operating_loss_from_nonresident_year_added_back",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "Single, wages 90,000 less a 75,000 loss from outside Arizona in a year of nonresidence = federal AGI 15,000; the whole 75,000 is added back (line 18K), so Arizona adjusted gross income is 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 75000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.startingPoint.amount": 15000,
+        "stateReturnsCalc.AZ.lines.18": 75000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "id": "AZ.2026.net_operating_loss_from_nonresident_year_added_back",
+      "jurisdiction": "AZ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.azleg.gov/ars/43/01021.htm",
+      "sourceNote": "Single, wages 90,000 less a 75,000 loss from outside Arizona in a year of nonresidence = federal AGI 15,000; the whole 75,000 is added back (line 18K), so Arizona adjusted gross income is 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 75000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.startingPoint.amount": 15000,
+        "stateReturnsCalc.AZ.lines.18": 75000,
+        "stateReturnsCalc.AZ.lines.19": 90000
+      }
+    },
+    {
+      "id": "AZ.2025.credit_other_state_with_net_operating_loss",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single, wages 60,000 in Arizona and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business, 4,000 of it from a year of nonresidence (line 18K). Arizona takes 6,000: income in both states is 60,000 - 6,000 = 54,000 (Form 309 line 8), and all income is 110,000 + 4,000 = 114,000 (line 9). (Read 2026-12-29.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss",
+        "AZ.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.309-NC-8": 54000,
+        "stateReturnsCalc.AZ.lines.309-NC-9": 114000
+      }
+    },
+    {
+      "id": "AZ.2025.part_year_credit_other_state_with_loss_from_nonresident_year",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 40,000 from Texas, 40,000 from Arizona and, while a Arizona resident, 40,000 from North Carolina; a federal net operating loss deduction of 10,000 from a North Carolina business, 4,000 of it from a year of nonresidence (line 18K). Arizona takes 6,000: income in both states is 40,000 - 6,000 = 34,000 (Form 309 line 8), and Arizona income is 80,000 - 6,000 = 74,000 (line 9). (Read 2026-12-30.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss",
+        "AZ.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "state": "NC"
+          },
+          {
+            "id": 2,
+            "item": "w2:3",
+            "periodId": 2,
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.309-NC-8": 34000,
+        "stateReturnsCalc.AZ.lines.309-NC-9": 74000
+      }
+    },
+    {
+      "id": "AZ.2025.part_year_loss_assigned_and_typed_is_counted_once",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; a federal net operating loss deduction of 10,000, of which 6,000 is assigned to the Arizona period, and the other 4,000 is typed as the loss from outside Arizona (18K). Both say the same: Arizona takes 6,000, so its column is 60,000 - 6,000 = 54,000 with nothing to add back. (Read 2026-12-30.)",
+      "covers": [
+        "AZ.business_income.net_operating_loss",
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "amount": -6000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "K",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.26": 54000,
+        "stateReturnsCalc.AZ.lines.32": 54000
       }
     }
   ]

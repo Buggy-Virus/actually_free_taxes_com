@@ -814,6 +814,10 @@ export const RI = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: r2(riScheduleTax(taxable, rules)), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // R.I. Gen. Laws 44-30-87.1: no carryback, and a carryforward as it is used on the federal return.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     // Rhode Island has no reciprocal agreements.
     reciprocalWith: [],
     panels: PANELS,

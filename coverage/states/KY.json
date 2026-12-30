@@ -258,6 +258,24 @@
       }
     },
     {
+      "id": "KY.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule M line 4); Kentucky loss on line 16",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
+      "status": "partial",
+      "gap": "Schedule KNOL, Schedule M line 16: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ky.ts",
+      "engineAnchor": "const lossAddBack = federalNetOperatingLossAddBack(ctx);",
+      "testFile": "coverage/cases/states/KY.json",
+      "testAnchor": "KY.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
+        "finding": "KRS 141.011: the deduction of section 172 applies with Kentucky's own limits, and no carryback for losses of 2005 and later. The add-back and line numbers are from Schedule M as read in earlier sessions (revenue.ky.gov answers 403 from here)."
+      }
+    },
+    {
       "id": "KY.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state",

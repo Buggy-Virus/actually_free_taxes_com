@@ -253,6 +253,24 @@
       }
     },
     {
+      "id": "NC.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule S line 7); North Carolina loss on line 39",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5A.pdf",
+      "status": "partial",
+      "gap": "Form NC-NOL, Schedule S line 39: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "'Schedule S line 7'",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5A.pdf",
+        "finding": "G.S. 105-153.5(c)(6) adds the federal deduction back; 105-153.5A: a North Carolina loss is carried forward 15 years, never back, and may not exceed North Carolina taxable income; from 2026 an excess business loss counts in it in full. D-401 instructions 2024 and 2025 (Form NC-NOL)."
+      }
+    },
+    {
       "id": "NC.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state",

@@ -3241,6 +3241,12 @@ export interface StateModificationItem {
   sourceId: string;
 }
 
+/** How an amount on a state return was worked out: one operation on named amounts, each of which can have a formula too. */
+export interface StateLineFormula {
+  operationOnParts: 'add' | 'sub' | 'mul' | 'min' | 'max';
+  partsOfFormula: { label: string; amount: number; isRate?: boolean; formulaOfAmount?: StateLineFormula }[];
+}
+
 export interface StateReturnCalculation extends CalculationResult {
   state: string;
   stateName: string;
@@ -3337,7 +3343,7 @@ export interface StateReturnCalculation extends CalculationResult {
   /** WP-S0, module returns: every line of the state form by line number as printed. */
   lines?: Record<string, number>;
   /** WP-S0, module returns: the lines in form order, for display. */
-  steps?: { line: string; label: string; amount: number; sourceIds?: string[] }[];
+  steps?: { line: string; label: string; amount: number; sourceIds?: string[]; formulaOfAmount?: StateLineFormula }[];
   /** WP-S0, module returns: credits as claimed and as allowed after the tax limit. */
   credits?: { id: string; line?: string; label: string; amount: number; allowed: number; refundable: boolean }[];
   nonrefundableCredits?: number;

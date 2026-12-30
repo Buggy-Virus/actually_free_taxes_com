@@ -2334,6 +2334,7 @@
    "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
    "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NM; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NM period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NM part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. PIT-B line 7: \"Do not enter a net operating loss carryforward.\"",
    "covers": [
+    "NM.business_income.net_operating_loss",
     "NM.part_year"
    ],
    "input": {
@@ -2433,6 +2434,7 @@
    "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
    "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. PIT-ADJ line 2: \"From federal Schedule 1, line 8 (Other income), enter the amount of any federal net operating loss carryforward or carryback.\" PIT-1 line 9 = 90,000, line 11 = 10,000, line 12 = 15,750: line 17 = 84,250.",
    "covers": [
+    "NM.business_income.net_operating_loss",
     "NM.additions_subtractions"
    ],
    "input": {
@@ -2686,6 +2688,7 @@
    "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
    "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. PIT-1 line 9 -40,000 (\"To show a loss on PIT-1, line 9, place a minus sign\"); PIT-ADJ line 2 adds 100,000 (line 11); less the standard deduction 15,750 and the 2,500 exemption: line 17 = 41,750.",
    "covers": [
+    "NM.business_income.net_operating_loss",
     "NM.starting_point"
    ],
    "input": {
@@ -3295,6 +3298,123 @@
       },
       "expect": {
         "stateReturnsCalc.NM.lines.9": 344000
+      }
+    },
+    {
+      "id": "NM.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NM",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line ADJ-2: 10,000; line 11: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NM.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.ADJ-2": 10000,
+        "stateReturnsCalc.NM.lines.11": 10000
+      }
+    },
+    {
+      "id": "NM.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NM",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line ADJ-2: 10,000; line 11: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NM.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.ADJ-2": 10000,
+        "stateReturnsCalc.NM.lines.11": 10000
+      }
+    },
+    {
+      "id": "NM.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NM",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line ADJ-2: 10,000; line 11: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NM.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.ADJ-2": 10000,
+        "stateReturnsCalc.NM.lines.11": 10000
       }
     }
   ]

@@ -3009,6 +3009,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in GA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the GA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The GA part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Schedule 3 Column C.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.part_year"
       ],
       "input": {
@@ -3106,6 +3107,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in GA; an earlier year's net operating loss of 20,000 assigned to the GA period, and the same 20,000 typed as the state's add-back. The state column never held the loss, so the add-back does not raise it: Schedule 3 Column C stays 60,000.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.part_year"
       ],
       "input": {
@@ -3192,6 +3194,7 @@
       "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. IT-511 2024, Schedule 1 line 4: \"Net operating loss carryover deducted on Federal return.\" Line 8 = 90,000, line 9 = 10,000, line 10 = 100,000; line 15a = 100,000 - 12,000 standard deduction = 88,000.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.additions_subtractions"
       ],
       "input": {
@@ -3231,6 +3234,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Schedule 1 line 4, \"Net operating loss carryover deducted on Federal return.\" Wages 100,000, federal net operating loss deduction 10,000, and 10,000 typed on line 4: counted once, line 10 = 90,000 + 10,000 = 100,000.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.additions_subtractions"
       ],
       "input": {
@@ -3495,6 +3499,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. GA keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.part_year"
       ],
       "input": {
@@ -3564,6 +3569,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 500 line 8 -40,000; Schedule 1 line 4 adds 100,000 (line 9); line 10 = 60,000; standard deduction 12,000; 48,000 x 5.19% = 2,491.20, 2,491 (line 16). Low income credit (federal AGI under 6,000) 26: 2,465.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.starting_point"
       ],
       "input": {
@@ -3608,6 +3614,7 @@
       "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 500 line 8 -40,000; Schedule 1 line 4 adds 100,000 (line 9); line 10 = 60,000; standard deduction 12,000; 48,000 x 5.19% = 2,491.20, 2,491 (line 16). Low income credit (federal AGI under 6,000) 26: 2,465. The same 100,000 is also typed on Schedule 1 line 4: the typed amount is used alone, once.",
       "covers": [
+        "GA.business_income.net_operating_loss",
         "GA.starting_point"
       ],
       "input": {
@@ -4917,6 +4924,235 @@
         "stateReturnsCalc.GA.lines.S3-8A": 187000,
         "stateReturnsCalc.GA.lines.S3-8C": 52200,
         "stateReturnsCalc.GA.lines.S3-9-x10000": 2791
+      }
+    },
+    {
+      "id": "GA.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-4: 10,000; line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-4": 10000,
+        "stateReturnsCalc.GA.lines.10": 100000
+      }
+    },
+    {
+      "id": "GA.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-4: 10,000; line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-4": 10000,
+        "stateReturnsCalc.GA.lines.10": 100000
+      }
+    },
+    {
+      "id": "GA.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "GA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-4: 10,000; line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S1-4": 10000,
+        "stateReturnsCalc.GA.lines.10": 100000
+      }
+    },
+    {
+      "id": "GA.2025.credit_other_state_with_net_operating_loss",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Single, wages 60,000 in Georgia and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business. Georgia adds the deduction back (Schedule 1 line 4), so the income taxed by the other state is the whole 60,000 and Georgia AGI is 110,000 + 10,000 = 120,000. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.net_operating_loss",
+        "GA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.OSW-NC-1": 60000,
+        "stateReturnsCalc.GA.lines.10": 120000
+      }
+    },
+    {
+      "id": "GA.2025.nonresident_net_operating_loss",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "A Texas resident with wages of 60,000 from Texas and 60,000 from Georgia, and a federal net operating loss deduction of 10,000 from a Georgia business. Georgia does not take the federal deduction, so Schedule 3 Column C is 60,000; no Georgia loss is entered. (Read 2026-12-29.)",
+      "covers": [
+        "GA.business_income.net_operating_loss",
+        "GA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "GA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.lines.S3-5A": 110000,
+        "stateReturnsCalc.GA.lines.S3-5C": 60000
       }
     }
   ]

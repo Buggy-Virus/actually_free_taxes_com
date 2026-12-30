@@ -210,6 +210,23 @@
       }
     },
     {
+      "id": "MA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: none",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section2",
+      "status": "not_modeled",
+      "gap": "Massachusetts has no module. Its simplified income is the larger of wages and federal AGI, so a federal net operating loss deduction still lowers it when other income is larger than wages, which the law does not allow. mass.gov refuses automated reading (docs/owner_actions.md A1).",
+      "planItemsClosingGap": [
+        "PLAN 4.1"
+      ],
+      "verified": {
+        "date": "2026-12-30",
+        "source": "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section2",
+        "finding": "G.L. c. 62 s. 2(d)(1)(C): among the deductions that \"shall not be allowed\" is \"Any net operating loss deduction allowed by section one hundred and seventy-two of the Code\". The text shown is the current law; it names no year."
+      }
+    },
+    {
       "id": "MA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other jurisdictions (Schedule OJC)",

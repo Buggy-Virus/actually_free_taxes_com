@@ -1190,6 +1190,13 @@ export const PA = {
         const taxable = Math.max(0, sourced);
         return { taxable, tax: r2(taxable * rules.rate), deduction: 0 };
     },
+    treatmentOfFederalLossAmounts: {
+        // PA-40 instructions: "You cannot carry forward or carry back gains or losses to other tax years."
+        netOperatingLoss: {
+            kind: 'left_out',
+            sentenceOnReturn: () => 'Pennsylvania allows no carryover of losses.',
+        },
+    },
     // Booklet p. 11: "Pennsylvania has agreements with Indiana, Maryland, New Jersey, Ohio, Virginia, and West Virginia."
     reciprocalWith: ['IN', 'MD', 'NJ', 'OH', 'VA', 'WV'],
     panels: PANELS,

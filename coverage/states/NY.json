@@ -277,6 +277,32 @@
       }
     },
     {
+      "id": "NY.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: limited to federal taxable income without it (addition A-215)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the IT-201, IT-203 and IT-225 instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "L['A-215'] = addsLossLimitation ? dollars(federalLoss.partNotUsed) : 0;",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201 instructions 2024 and 2025 and Form IT-225 addition A-215: the New York deduction is the lesser of the federal deduction and federal taxable income without it; the rest is added back. IT-203 instructions: the New York column takes the part from New York, no more than New York income without it. No 2026 instructions yet. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "NY.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states (IT-112-R)",

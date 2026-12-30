@@ -244,6 +244,24 @@
       }
     },
     {
+      "id": "AL.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: left out; Alabama loss only through Forms NOL-85 and NOL-85A",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "gap": "Forms NOL-85 and NOL-85A (tax that replaces Form 40 line 17): not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/al.ts",
+      "engineAnchor": "L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss)",
+      "testFile": "coverage/cases/states/AL.json",
+      "testAnchor": "AL.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+        "finding": "Form 40 booklets 2024 and 2025, line 17, and Form 40NR booklets, Part I line 8: \"Net operating losses are not allowed as a deduction on line 8 ... only on Form NOL-85A\". The Department's page: back 2 years (may be given up), forward 15. 2026: no 2026 booklet yet; Code of Alabama 40-18-15.2 has no end date."
+      }
+    },
+    {
       "id": "AL.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states (Schedule CR)",

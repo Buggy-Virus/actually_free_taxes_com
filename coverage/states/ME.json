@@ -258,6 +258,23 @@
       }
     },
     {
+      "id": "ME.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://legislature.maine.gov/statutes/36/title36sec5122.html",
+      "status": "implemented",
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://legislature.maine.gov/statutes/36/title36sec5122.html",
+        "finding": "36 M.R.S. 5122(1)(H) adds back only a loss carried back (losses of 2002 and later); (1)(DD) concerns 2009 to 2011. A loss carried forward stays in."
+      }
+    },
+    {
       "id": "ME.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to other jurisdictions",

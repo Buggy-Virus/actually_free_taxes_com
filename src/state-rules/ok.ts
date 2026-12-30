@@ -27,7 +27,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumForms, lumpSumTaxedAmount, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { Form4972ForParticipant } from '../form4972.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
@@ -242,7 +243,7 @@ function computeOk(ctx: StateContext, rules: OkYearRules): StateComputation {
   // "Lump-sum distributions not included in the Federal AGI shall be added to the Federal AGI."
   B['3'] = B['3'] || dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
   // "The federal NOL(s) shall be added on Schedule 511-B, line 4" (511 packet).
-  B['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, B['4'], 'Schedule 511-B line 4', 'Enter an Oklahoma loss (Schedule 511-A line 9) under the Oklahoma inputs.'));
+  B['4'] = dollars(federalNetOperatingLossAddBack(ctx));
   B['10'] = Object.keys(B).filter(k => k !== '10').reduce((s, k) => s + B[k], 0);
   lines['6'] = B['10'];
   lines['7'] = lines['5'] + lines['6'];
@@ -905,6 +906,16 @@ export const OK: StateModule<OkYearRules> = {
     const deduction = st.key === 'single' || st.key === 'mfs' ? rules.standardDeduction.single : st.key === 'hoh' ? rules.standardDeduction.hoh : rules.standardDeduction.joint;
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: okTax(taxable, st.column, rules), deduction };
+  },
+  treatmentOfFederalLossAmounts: {
+    // Schedule 511-B line 4 (511-NR-A line 3) adds the federal deduction back; the Oklahoma loss is on 511-A line 9
+    // (511-NR-B line 9).
+    netOperatingLoss: {
+      kind: 'left_out',
+      addBackLine: { formLineName: 'Schedule 511-B line 4', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ok-schedules', 'B4') },
+      sentenceOnReturn: () => 'Oklahoma adds it back (Schedule 511-B line 4, or 511-NR-A line 3) and allows its own loss (Schedule 511-A line 9, or 511-NR-B line 9).',
+      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ok-schedules', 'A9') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Oklahoma inputs.' },
+    },
   },
   reciprocalWith: [], // Oklahoma has no reciprocal agreements
   panels: PANELS,

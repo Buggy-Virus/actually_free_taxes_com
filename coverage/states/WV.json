@@ -243,6 +243,23 @@
       }
     },
     {
+      "id": "WV.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://code.wvlegislature.gov/11-21-12/",
+      "status": "implemented",
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://code.wvlegislature.gov/11-21-12/",
+        "finding": "W. Va. Code 11-21-12 starts from federal adjusted gross income and names no change for the deduction; the 2024 and 2025 booklets name none either. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "WV.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state (Schedule E)",

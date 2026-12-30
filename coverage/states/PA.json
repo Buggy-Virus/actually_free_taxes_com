@@ -247,6 +247,32 @@
       }
     },
     {
+      "id": "PA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: none: no carryback or carryover of losses",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the PA-40 instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "PA-40 instructions 2024 and 2025: \"You cannot carry forward or carry back gains or losses to other tax years.\" No 2026 instructions yet."
+      }
+    },
+    {
       "id": "PA.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states (Schedule G-L)",

@@ -250,6 +250,24 @@
       }
     },
     {
+      "id": "WI.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule AD line 5); Wisconsin loss on Schedule SB line 23",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "status": "partial",
+      "gap": "Schedules NOL1 to NOL3, Schedule SB line 23: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "'Schedule AD line 5'",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Form 1 instructions 2024 and 2025, Schedule AD instructions 2026: line 5 adds the federal deduction back; Schedule SB line 23 takes the Wisconsin loss (Schedules NOL1 to NOL3), back 2 years by Form X-NOL, and only when the return of the loss year was filed within 4 years. The federal limit on business losses does not apply (Schedule I), so a carryover from it was already deducted."
+      }
+    },
+    {
       "id": "WI.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for net tax paid to another state (Schedule OS)",

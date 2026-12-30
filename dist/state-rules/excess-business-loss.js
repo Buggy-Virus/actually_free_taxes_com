@@ -5,7 +5,6 @@
  */
 import { EXCESS_BUSINESS_LOSS_THRESHOLD } from '../form461.js';
 import { dollars, num, r2 } from './common.js';
-import { ALLOCATION_LINES } from './residency.js';
 /** The federal adjustment on Schedule 1 line 8p, as a positive number. */
 export const federalExcessBusinessLoss = (stateReturnContext) => num(stateReturnContext.federal.schedule1Lines?.['8p']);
 /** The sentence a return with an excess business loss needs where the module says its state differs from the federal rule. */
@@ -30,22 +29,6 @@ export function statePartOfExcessBusinessLoss(federalAmountOfPart, stateReturnCo
     if (treatmentOfAdjustment?.kind === 'own_amount' && shareOfStateAmount !== undefined)
         return r2(treatmentOfAdjustment.amountInStateIncome(stateReturnContext) * shareOfStateAmount);
     return federalAmountOfPart;
-}
-/** The income split of a part-year or nonresident return, with the state's part of the adjustment and the totals it changes. */
-export function incomeSplitWithStateLossRule(incomeSplitOfState, stateReturnContext) {
-    const splitOfAdjustment = incomeSplitOfState.lines['s1-8p'];
-    if (!splitOfAdjustment || !splitOfAdjustment.federal)
-        return incomeSplitOfState;
-    const linesWithStateRule = { ...incomeSplitOfState.lines };
-    linesWithStateRule['s1-8p'] = { ...splitOfAdjustment };
-    linesWithStateRule['9'] = { ...linesWithStateRule['9'] };
-    linesWithStateRule['11'] = { ...linesWithStateRule['11'] };
-    ['resident', 'sourced', 'state'].forEach(partOfLine => {
-        linesWithStateRule['s1-8p'][partOfLine] = statePartOfExcessBusinessLoss(splitOfAdjustment[partOfLine], stateReturnContext);
-        linesWithStateRule['9'][partOfLine] = r2(ALLOCATION_LINES.reduce((sumSoFar, incomeLineOfSplit) => sumSoFar + linesWithStateRule[incomeLineOfSplit.key][partOfLine], 0));
-        linesWithStateRule['11'][partOfLine] = r2(linesWithStateRule['9'][partOfLine] - linesWithStateRule['adj'][partOfLine]);
-    });
-    return { ...incomeSplitOfState, lines: linesWithStateRule };
 }
 /** Whether the federal adjustment is an amount the filer typed, so that the business income behind it is not known. */
 export const federalExcessBusinessLossIsTyped = (stateReturnContext) => stateReturnContext.federal.form461?.isUsedOnReturn === false;

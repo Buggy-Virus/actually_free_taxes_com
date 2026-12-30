@@ -2134,6 +2134,7 @@
       "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule 1 line 7: \"Residents, enter the amount of the federal NOL deduction to the extent included in AGI.\" MI-1040 line 10 = 90,000, line 11 = 10,000, line 14 = 100,000; line 16 = 100,000 - 5,800 = 94,200.",
       "covers": [
+        "MI.business_income.net_operating_loss",
         "MI.additions_subtractions.general"
       ],
       "input": {
@@ -2219,6 +2220,7 @@
       "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. MI-1040 line 10 -40,000; Schedule 1 line 7 adds 100,000; line 14 = 60,000 - 5,800 exemption = 54,200 x 4.25% = 2,303.50, 2,304.",
       "covers": [
+        "MI.business_income.net_operating_loss",
         "MI.starting_point"
       ],
       "input": {
@@ -2487,6 +2489,123 @@
       "expect": {
         "stateReturnsCalc.MI.lines.CR-20": 6000,
         "stateReturnsCalc.MI.lines.CR-33": 26000
+      }
+    },
+    {
+      "id": "MI.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "MI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-7: 10,000; line 12: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "MI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-7": 10000,
+        "stateReturnsCalc.MI.lines.12": 100000
+      }
+    },
+    {
+      "id": "MI.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "MI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-7: 10,000; line 12: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "MI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-7": 10000,
+        "stateReturnsCalc.MI.lines.12": 100000
+      }
+    },
+    {
+      "id": "MI.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "MI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S1-7: 10,000; line 12: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "MI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-7": 10000,
+        "stateReturnsCalc.MI.lines.12": 100000
       }
     }
   ]

@@ -747,6 +747,10 @@ export const CT = {
         const taxable = Math.max(0, sourced);
         return { taxable, tax: bracketTax(taxable, rules.brackets[ctFilingStatus(status).column]), deduction: 0 };
     },
+    treatmentOfFederalLossAmounts: {
+        // Conn. Gen. Stat. 12-701(a)(20) starts from federal adjusted gross income and names no change for the deduction.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

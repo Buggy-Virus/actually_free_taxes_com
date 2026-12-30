@@ -34,6 +34,7 @@ import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { alimonyNotOnFederalReturn, alimonyNotOnFederalReturnOrTyped, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
 import { addsFederalAmountBesideTyped, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { gamblingLossesWithoutNinetyPercentLimit, otherFederalItemizedDeductions, personalCasualtyLossWithoutFederalLimits } from './other-federal-itemized-deductions.js';
 import { w2Box12Entries } from '../income-docs.js';
@@ -45,6 +46,33 @@ const FTB = 'https://www.ftb.ca.gov/forms';
 
 /** The income from which California suspends the net operating loss deduction for 2024 to 2026 (FTB 3805V instructions). */
 const CA_LOSS_SUSPENSION_INCOME = 1000000;
+
+/**
+ * Whether California's own loss deduction is suspended on this return. "Net business income": Schedule CA Section B lines 3, 4
+ * and 6, Schedule E and Form 4797 line 9 (line 10 in 2026). "Modified AGI": line 13 "without regard to the federal NOL
+ * carryover deduction".
+ */
+function isCaliforniaLossSuspended(contextOfReturn: StateContext): boolean {
+  const federalResultOfYear = contextOfReturn.federal;
+  const scheduleOneLines = federalResultOfYear.schedule1Lines || {};
+  const netBusinessIncome = num(scheduleOneLines['3']) + num(scheduleOneLines['4']) + num(scheduleOneLines['5']) + num(scheduleOneLines['6']) + num(federalResultOfYear.form4797?.longTermCapitalGain);
+  return netBusinessIncome >= CA_LOSS_SUSPENSION_INCOME && federalAdjustedGrossIncomeOnForm(federalResultOfYear) + federalNetOperatingLossDeduction(federalResultOfYear) >= CA_LOSS_SUSPENSION_INCOME;
+}
+
+/** Whether the filer entered a California loss from form FTB 3805V (Schedule CA lines 9b1 and 9b2). */
+const hasCaliforniaLossEntered = (contextOfReturn: StateContext): boolean =>
+  panelSum(contextOfReturn, 'ca-other-adjustments', 'californiaNetOperatingLossDeduction') + panelSum(contextOfReturn, 'ca-other-adjustments', 'californiaDisasterLossDeduction') > 0;
+
+/**
+ * How much of the federal net operating loss deduction the other additions typed as a total may already add back: none when
+ * the filer says the loss is not in them.
+ */
+function caFederalLossInTypedAdditions(contextOfReturn: StateContext): number {
+  const additionsTypedByFiler = pos(panelSum(contextOfReturn, 'ca-other-adjustments', 'otherAdditions'));
+  const isLossInTypedAdditions = (panelRows(contextOfReturn, 'ca-other-adjustments')[0] || {}).federalNolInOtherAdditions;
+  if (isLossInTypedAdditions === 'no') return 0;
+  return isLossInTypedAdditions === 'yes' ? Math.min(additionsTypedByFiler, federalNetOperatingLossDeduction(contextOfReturn.federal)) : additionsTypedByFiler;
+}
 
 /** One row of a tax rate schedule as printed: over, the tax on that amount, the rate on the excess. */
 type ScheduleRow = [number, number, number];
@@ -462,26 +490,18 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
   // Section B line 8a (540 and 540NR): "Enter the amount of the federal NOL included on line 8a,
   // column A, as a positive number in column C". Additions typed as a total may hold it already, so they win unless the filer says they do not.
   const federalLossDeduction = pos(-num(s1['8a']));
-  const typedAdditions = pos(panelSum(ctx, 'ca-other-adjustments', 'otherAdditions'));
-  const typedAdditionsHoldLoss = (panelRows(ctx, 'ca-other-adjustments')[0] || {}).federalNolInOtherAdditions;
-  if (addsFederalAmountBesideTyped(typedAdditions, typedAdditionsHoldLoss)) add(Cc, 's1-8a', federalLossDeduction);
-  else if (federalLossDeduction && typedAdditionsHoldLoss !== 'yes') notes.push(`Schedule CA line 8a: the federal net operating loss of ${federalLossDeduction.toLocaleString('en-US')} is not added back, because you typed other additions, which may already include it. Answer the question beside them: "No" adds it.`);
+  if (!caFederalLossInTypedAdditions(ctx)) add(Cc, 's1-8a', federalLossDeduction);
   // Section B lines 9b1 and 9b2: the California loss carryovers from form FTB 3805V, typed. The one on line 9b2 is
   // suspended for 2024 to 2026 "if your net business income is $1,000,000 or more and modified AGI is $1,000,000 or more"
   // (R&TC 17276.24; FTB 3805V instructions 2024, 2025 and 2026); a disaster loss is not.
   const otherAdjustments = panelRows(ctx, 'ca-other-adjustments')[0] || {};
   const typedCaliforniaLoss = pos(otherAdjustments.californiaNetOperatingLossDeduction);
-  // "Net business income": Schedule CA Section B lines 3, 4 and 6, Schedule E and Form 4797 line 9 (line 10 in 2026).
-  const netBusinessIncome = num(s1['3']) + num(s1['4']) + num(s1['5']) + num(s1['6']) + num(fed.form4797?.longTermCapitalGain);
-  // "Modified AGI": line 13 "without regard to the federal NOL carryover deduction".
-  const lossSuspended = netBusinessIncome >= CA_LOSS_SUSPENSION_INCOME && fedAgi + federalLossDeduction >= CA_LOSS_SUSPENSION_INCOME;
+  const lossSuspended = isCaliforniaLossSuspended(ctx);
   const lossCarryovers: Record<string, number> = {
     '9b1': dollars(pos(otherAdjustments.californiaDisasterLossDeduction)),
     '9b2': lossSuspended ? 0 : dollars(typedCaliforniaLoss),
   };
   if (lossSuspended && typedCaliforniaLoss) notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more, so the California loss you entered (Schedule CA line 9b2) is not deducted. It carries forward for longer (form FTB 3805V).');
-  else if (lossSuspended && federalLossDeduction) notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more. Do not enter a California loss, except a disaster loss, as a subtraction.');
-  else if (federalLossDeduction && !typedCaliforniaLoss && !lossCarryovers['9b1']) notes.push('California does not take the federal net operating loss deduction. If you have a California loss carryover from form FTB 3805V, enter it under "Other California adjustments" (Schedule CA line 9b2), unless it is already in the other subtractions there.');
   // Section B line 8p: the federal excess business loss in column B, California's own (form FTB 3461) in column C; the loss
   // carried from earlier years in column B of line 8z.
   const businessLossLimit = caBusinessLossLimit(ctx);
@@ -1303,10 +1323,25 @@ export const CA: StateModule<CaYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: caScheduleTax(taxable, rules.schedules[st.schedule]), deduction };
   },
-  // California has no reciprocal agreements (Schedule S credits instead).
   treatmentOfFederalLossAmounts: {
+    // Schedule CA line 8a, column C, adds the federal deduction back; the California loss is on form FTB 3805V and
+    // line 9b2.
+    netOperatingLoss: {
+      kind: 'left_out',
+      addBackLine: {
+        formLineName: 'Schedule CA (other additions)', amountTypedByFiler: caFederalLossInTypedAdditions,
+        sentenceOnOtherAmount: 'If the loss is not in the other additions you typed, answer "No" to the question beside them, and all of it is added back.',
+      },
+      sentenceOnReturn: contextOfReturn => 'California adds it back (Schedule CA line 8a) and allows its own loss from form FTB 3805V.'
+        + (isCaliforniaLossSuspended(contextOfReturn) && !hasCaliforniaLossEntered(contextOfReturn) ? ' That deduction is suspended for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more, as on this return: do not enter a California loss, except a disaster loss.' : ''),
+      ownLossOfState: {
+        isEnteredByFiler: contextOfReturn => hasCaliforniaLossEntered(contextOfReturn) || isCaliforniaLossSuspended(contextOfReturn),
+        sentenceAskingForLoss: 'This app does not figure form FTB 3805V: enter that loss (line 9b2) under "Other California adjustments".',
+      },
+    },
     excessBusinessLoss: { kind: 'own_amount', amountInStateIncome: caExcessBusinessLossInIncome },
   },
+  // California has no reciprocal agreements (Schedule S credits instead).
   reciprocalWith: [],
   panels: PANELS,
 };

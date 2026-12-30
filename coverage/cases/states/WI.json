@@ -3952,6 +3952,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in WI; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the WI period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The WI part leaves out the net operating loss deduction: total 60,000 + 1,000 - 40,000 = 21,000. \"The excess business loss limitation does not apply for Wisconsin\" (Schedule I instructions 2025 item 6, read 2026-12-29), so line 8p comes out: column A = 76,000 - 15,000 = 61,000. Form 1NPR line 15: the federal amount is in column A only.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.part_year"
       ],
       "input": {
@@ -4049,6 +4050,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in WI; an earlier year's net operating loss of 20,000 assigned to the WI period, and the same 20,000 typed as the state's add-back. The state column never held the loss, so the add-back does not raise it: Form 1NPR line 16 column B stays 60,000.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.part_year"
       ],
       "input": {
@@ -4134,6 +4136,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleAD-Inst.pdf",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule AD line 5: \"Fill in the amount of the federal net operating loss deduction from line 8a of federal Schedule 1 (Form 1040).\" Form 1 line 1 = 90,000, line 4 = 10,000, line 5 = 100,000.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.additions_subtractions"
       ],
       "input": {
@@ -4172,6 +4175,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleAD-Inst.pdf",
       "sourceNote": "Schedule AD line 5. Wages 100,000, federal net operating loss deduction 10,000, and 10,000 typed on line 5: counted once, Form 1 line 5 = 90,000 + 10,000 = 100,000.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.additions_subtractions"
       ],
       "input": {
@@ -4389,6 +4393,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. WI keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.part_year"
       ],
       "input": {
@@ -4458,6 +4463,7 @@
       "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1 line 1 -40,000 (\"To indicate a negative number, use a negative sign\"); Schedule AD line 5 adds 100,000 (line 4); line 5 = 60,000 of income; sliding-scale standard deduction 8,676; less 700: line 11 = 50,624.",
       "covers": [
+        "WI.business_income.net_operating_loss",
         "WI.starting_point"
       ],
       "input": {
@@ -5638,6 +5644,123 @@
         "stateReturnsCalc.WI.lines.OS-NY-33": 37663,
         "stateReturnsCalc.WI.lines.OS-NY-34": 12553,
         "stateReturnsCalc.WI.lines.OS-NY-38": 12553
+      }
+    },
+    {
+      "id": "WI.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line AD-5: 10,000; line 5: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-5": 10000,
+        "stateReturnsCalc.WI.lines.5": 100000
+      }
+    },
+    {
+      "id": "WI.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line AD-5: 10,000; line 5: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-5": 10000,
+        "stateReturnsCalc.WI.lines.5": 100000
+      }
+    },
+    {
+      "id": "WI.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleAD-Inst.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line AD-5: 10,000; line 5: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "WI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.AD-5": 10000,
+        "stateReturnsCalc.WI.lines.5": 100000
       }
     }
   ]

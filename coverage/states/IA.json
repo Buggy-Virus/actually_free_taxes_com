@@ -229,6 +229,24 @@
       }
     },
     {
+      "id": "IA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction for losses from 2023 on; an earlier loss is added back (Schedule 1 line 10)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+      "status": "partial",
+      "gap": "Form IA 124, line 17, for losses from before 2023: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "S['10A'] = lossFromBefore2023.amountAddedBack;",
+      "testFile": "coverage/cases/states/IA.json",
+      "testAnchor": "IA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+        "finding": "Iowa Code 422.7(3): a loss from a tax year that began before January 1, 2023 is added back. Expanded Instructions 2024 and 2025, Schedule 1 lines 10 and 17 (form IA 124); Form IA 126: \"Carryover net operation losses should not be used in the calculation\". Later losses have the federal carry years."
+      }
+    },
+    {
       "id": "IA.credit_other_states",
       "category": "credit_other_states",
       "title": "Out-of-state tax credit (IA 130)",
@@ -240,7 +258,7 @@
       "verified": {
         "date": "2026-12-03",
         "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "IA 130 line instructions in the 2025 Expanded Instructions (media/4435) and 2024 (media/4152), read 2026-12-03, the same lines both years: only residents and part-year residents (part-year: only income on the IA 126 earned while an Iowa resident); one IA 130 per state; lines 1-12 income received while an Iowa resident and taxed by the other state (W-2 income from Illinois: see the reciprocal agreement), line 13 total; line 14 federal total income (IA 1040 line 1a), line 15 Schedule 1 line 13 less the federal NOL, line 16 = 14 + 15 (or IA 126 line 13 for part-year residents); line 17 = 13 / 16 to the nearest ten-thousandth of a percent, not over 100%; line 18 IA 1040 line 14; line 19 = 18 x 17; line 20 the other state's tax shown due less nonrefundable credits (not withholding); line 21 pass-through entity and mutual fund taxes; line 22 = 20 + 21; full-year line 23 smaller of 19 and 22; part-year line 24 gross income taxed by the other state, line 25 = 13 / 24, line 26 = 22 x 25, line 27 smaller of 19 and 26; to IA 1040 line 15."
+        "finding": "IA 130 line instructions in the 2025 Expanded Instructions (media/4435) and 2024 (media/4152), read 2026-12-03, the same lines both years: only residents and part-year residents (part-year: only income on the IA 126 earned while an Iowa resident); one IA 130 per state; lines 1-12 income received while an Iowa resident and taxed by the other state (W-2 income from Illinois: see the reciprocal agreement), line 13 total; line 14 federal total income (IA 1040 line 1a), line 15 Schedule 1 line 13 less the federal NOL, line 16 = 14 + 15 (or IA 126 line 13 for part-year residents); line 17 = 13 / 16 to the nearest ten-thousandth of a percent, not over 100%; line 18 IA 1040 line 14; line 19 = 18 x 17; line 20 the other state's tax shown due less nonrefundable credits (not withholding); line 21 pass-through entity and mutual fund taxes; line 22 = 20 + 21; full-year line 23 smaller of 19 and 22; part-year line 24 gross income taxed by the other state, line 25 = 13 / 24, line 26 = 22 x 25, line 27 smaller of 19 and 26; to IA 1040 line 15. 2026-12-30, a loss from an earlier year (Expanded Instructions 2024 and 2025): IA 130 lines 1 to 12 have no line for it, so line 13 leaves it out; line 14 is IA 1040 line 1, after the deduction, and line 15 is Schedule 1 line 13 less line 10. The credit \"must not exceed the amount of the Iowa tax imposed on the same income that was taxed by the other state\" (Iowa Code 422.8(1)(a)), so a loss that Iowa adds back does not raise it."
       },
       "engineFile": "src/state-rules/ia.ts",
       "testFile": "coverage/cases/states/IA.json",

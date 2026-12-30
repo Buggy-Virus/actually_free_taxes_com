@@ -301,6 +301,23 @@
       }
     },
     {
+      "id": "MO.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction, up to 20 years forward and 2 back",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://revisor.mo.gov/main/OneSection.aspx?section=143.121",
+      "status": "implemented",
+      "engineFile": "src/state-rules/mo.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/MO.json",
+      "testAnchor": "MO.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://revisor.mo.gov/main/OneSection.aspx?section=143.121",
+        "finding": "RSMo 143.121.2(4): only a loss carried back more than 2 years (not a farming loss) or forward more than 20 years is added back. In 2024 to 2026 no such loss is on a federal return: losses from before 2018 end after 20 years, and later ones are under 20 years old."
+      }
+    },
+    {
       "id": "MO.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit (Form MO-CR), each spouse in their own column",

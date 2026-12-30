@@ -281,6 +281,24 @@
       }
     },
     {
+      "id": "GA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule 1 line 4); Georgia loss on line 15b",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download",
+      "status": "partial",
+      "gap": "Form 500 Schedule 4, line 15b: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "'Schedule 1 line 4'",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download",
+        "finding": "IT-511 booklets 2024, 2025 and 2026: \"Net operating loss carryover deducted on Federal return\" is an addition; Form 500 line 15b takes the Georgia loss, for losses of 2018 and later no more than 80% of Georgia income; forward without end, a farm loss back 2 years (Schedule 4)."
+      }
+    },
+    {
       "id": "GA.credit_other_states",
       "category": "credit_other_states",
       "title": "Other state(s) tax credit (Form 500 line 18, Worksheet for Other State(s) Tax Credit)",

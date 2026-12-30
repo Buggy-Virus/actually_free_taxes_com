@@ -267,6 +267,24 @@
       }
     },
     {
+      "id": "IN.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule 1 line 2); Indiana loss from Schedule IT-40NOL",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "gap": "Schedule IT-40NOL, Schedule 2 line 9: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/in.ts",
+      "engineAnchor": "'Schedule 1 line 2'",
+      "testFile": "coverage/cases/states/IN.json",
+      "testAnchor": "IN.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "IT-40 booklets 2024 and 2025: Schedule 1 line 2 adds the federal deduction back, Schedule 2 line 9 takes the Indiana loss (Schedules IT-40NOL and NOL-MOD). IT-40PNR line 20: Column A only. No 2026 booklet yet. Instructions for Schedule IT-40NOL (booklet 2025 p. 49): \"Indiana NOLs may be carried forward for up to 20 years\"; no carryback claim after 2011. The loss is the part of the federal one from Indiana sources, with Indiana's changes."
+      }
+    },
+    {
       "id": "IN.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states",

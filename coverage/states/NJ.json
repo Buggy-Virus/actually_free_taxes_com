@@ -255,6 +255,23 @@
       }
     },
     {
+      "id": "NJ.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: none: no carryback or carryover of losses",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Form NJ-1040 and NJ-1040NR instructions 2024, 2025 and 2026: \"No carryback or carryover of losses is allowed when reporting income\". Schedule NJ-BUS-2 is a separate adjustment with a carryforward of its own."
+      }
+    },
+    {
       "id": "NJ.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to other jurisdictions (Schedule NJ-COJ)",

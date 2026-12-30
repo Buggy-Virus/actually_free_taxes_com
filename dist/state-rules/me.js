@@ -721,6 +721,10 @@ export const ME = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: meTax(taxable, st.sched, rules), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // 36 M.R.S. 5122(1)(H), (1)(DD): Maine adds back only losses carried back, and carryovers used in 2009 to 2011.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

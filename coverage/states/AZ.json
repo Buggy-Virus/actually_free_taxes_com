@@ -249,6 +249,24 @@
       }
     },
     {
+      "id": "AZ.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction, less a loss from outside Arizona in a year lived elsewhere (line 18K)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.azleg.gov/ars/43/01021.htm",
+      "status": "partial",
+      "gap": "The part of the loss from outside Arizona in a year of nonresidence (line 18K): not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "const typedNonArizonaLoss = (contextOfReturn: StateContext): number =>",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.azleg.gov/ars/43/01021.htm",
+        "finding": "Form 140 instructions 2024 and 2025, line 18K; A.R.S. 43-1021: the part of a carryover that came from a year of nonresidence and not from Arizona sources is added back. Form 140PY: only the Arizona part. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "AZ.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states (Form 309)",
