@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.7 (federal lane) after 1.16.2, and 1.3.2 (state lane) after 1.3.1; both are being built
+**Next:** 1.7 (federal lane) after 1.16.2, and 1.3.3 (state lane) after 1.3.2; 1.16.2 and 1.3.2 are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -40,7 +40,7 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  The cloud coordinator built and merged 1.2 and 1.16.1, and has 1.16.2 and 1.3.1 in helpers
+  The cloud coordinator built and merged 1.2, 1.3.1 and 1.16.1, and has 1.16.2 and 1.3.2 in helpers
   (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is gone and the
   item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
@@ -212,12 +212,20 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   earlier depreciation add-backs in a loss year. Settle whether an operating loss bars the Nebraska
   earned income credit. Split by the cloud
   coordinator (2026-12-29), because figuring every state's own form is too much for one helper:
-  - [~] **1.3.1. What each state does with an operating loss, and the known faults.** (2026-12-29;
-    started 2026-12-29 in a helper) Every state's rule from its source, stated on its module beside
-    1.2's; the Colorado, Iowa, Ohio and Nebraska faults above. Done when: no state deducts a federal
-    loss it doesn't allow, or leaves out one it does, and the list for 1.3.2 is written.
-  - [ ] **1.3.2. The states' own loss forms.** (2026-12-29) Figure them from facts, most filers
-    first, from 1.3.1's list. May need more than one helper.
+  - [x] **1.3.1. What each state does with an operating loss, and the known faults.** (2026-12-29;
+    done 2026-12-30) Every income tax state's rule, from its source, on its module beside 1.2's
+    (`treatmentOfFederalLossAmounts.netOperatingLoss`), read by its income, its part-year column and
+    its credit for another state's tax. Readings: `docs/owner_actions.md` B90. The list for the
+    rest is `docs/state_operating_loss_forms.md`.
+  - [~] **1.3.2. Shared inputs for a state's own loss, with Nebraska and New Mexico.** (2026-12-29,
+    split 2026-12-30; started that day in a helper) One set of inputs for each state and loss year,
+    settled on two short forms. Also a fault from 1.3.1 (needed: a wrong tax without a word): an
+    operating loss assigned to a state as a positive amount raises income. Done when: both states'
+    losses are figured from facts for a resident, a mover and a nonresident.
+  - [ ] **1.3.3. California, Georgia and North Carolina.** (2026-12-30) FTB 3805V, Form 500 Schedule 4
+    and Form NC-NOL, with 1.3.2's inputs. After 1.3.2. Done when: the three forms are figured.
+  - [ ] **1.3.4. The other states' own losses.** (2026-12-30) The rest of the list. Kentucky, Michigan,
+    Mississippi and Arkansas wait for `docs/owner_actions.md` A11. After 1.3.3.
   From 1.2: California carries its excess on FTB 3461 line 14b, never on 3805V; Georgia's goes to
   Schedule 4 line 7; Indiana's code 151 lowers the loss through Schedule NOL-MOD Part 2; Idaho's
   becomes an Idaho loss. Alabama and Wisconsin have no excess, so a federal carryover that came from
