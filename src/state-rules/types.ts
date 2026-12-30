@@ -224,10 +224,10 @@ export interface RulesOfStateNetOperatingLosses {
   explanationOnPanel: string;
   /**
    * The lines of the loss year that the loss is worked out from, in the words of the state's form. A state asks only for
-   * what its form uses: the changes the state makes to the federal loss, and the loss from sources in the state for a filer
-   * who wasn't a resident all that year (the smaller loss counts then).
+   * what its form uses: the amount its form starts from, the changes the state makes to it (non-business items included),
+   * and the loss from sources in the state for a filer who wasn't a resident all that year (the smaller loss counts then).
    */
-  questionsOnLossYear: { federalLossOfYear: { label: string; title: string } } & Partial<Record<'changesMakingLossLarger' | 'changesMakingLossSmaller' | 'lossFromStateSources', { label: string; title: string }>>;
+  questionsOnLossYear: { lossBeforeStateChanges: { label: string; title: string } } & Partial<Record<'changesMakingLossLarger' | 'changesMakingLossSmaller' | 'lossFromStateSources', { label: string; title: string }>>;
   /** Questions on a loss that only some states need. */
   furtherQuestionsAsked: ('lossYearReturnFiling' | 'personWithLoss' | 'incomeOfSpouseWithLoss')[];
   /** The last tax year a loss of the given year can be used in, undefined where there is no end. */

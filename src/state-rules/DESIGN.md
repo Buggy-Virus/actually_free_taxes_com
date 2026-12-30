@@ -33,9 +33,17 @@ any federal figure.
   whether its state takes the federal deduction, takes part of it or leaves it out, with the source
   beside it, and the same shared code reads it. A form that leaves the loss out of the income it
   compares between states leaves it out of the income taxed twice as well. An amount the filer typed
-  counts the same in the income and in the credit, and the return has one note on the loss. A state's
-  own loss is not figured yet: the filer enters it, and the return asks for it until then. (agent's
-  reading, 2026-12-30)
+  counts the same in the income and in the credit, and the return has one note on the loss. The
+  return asks for the state's own loss until the filer enters it. (agent's reading, 2026-12-30)
+- **A state's own losses** have one panel and one calculation for all states. The filer adds one row
+  for each loss year: the loss, or the lines of that year it is worked out from, and what earlier years
+  used up. The shared code drops the losses that ended, uses the rest from the earliest year, applies
+  the limit and gives what is carried to next year. A module states only its rules and gives this
+  year's income in its form's words. Losses by year replace the one amount an older draft holds for
+  the form line; the two are never added. (agent's reading, 2026-12-30)
+- **A part of a loss assigned to a state lowers income**, whether or not the filer typed a minus sign.
+  Only an item that can earn money in one place and lose it in another, such as a business, asks which
+  it was. (agent's reading, 2026-12-30)
 - **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
 
 ## Promises

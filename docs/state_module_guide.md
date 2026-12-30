@@ -30,7 +30,11 @@ Do not edit `src/tax-engine.ts`, `src/state-panel-catalog.ts`, `src/app.ts` or `
 - `isPartNotAllowedFromOutsideState`: the part not allowed is the part from outside the state, so the state's column takes the smaller of what is assigned to it and the allowed amount. Without it, each part keeps the allowed share.
 - `addBackLine`: the form line on which the filer can type the add-back, and what they typed. `federalNetOperatingLossAddBack` gives the amount for the line; the module writes it there. Never add a second note about it.
 - `comparedIncomeWithoutDeduction`: the form leaves the deduction out of the income it compares between states, for the returns named. The part-year and nonresident columns and the credit for another state's tax both follow it.
-- `ownLossOfState`: whether the filer entered the state's own loss, and the sentence that asks for it until then. The app figures none yet (`docs/state_operating_loss_forms.md`).
+- `ownLossOfState`: whether the filer entered the state's own loss, and the sentence that asks for it until then. With `rulesOfLosses` the app figures the loss from the losses by year; without it the filer types one amount (`docs/state_operating_loss_forms.md` lists the forms to build). To add a state:
+  1. Write its `RulesOfStateNetOperatingLosses` (`src/state-rules/types.ts`): names, the questions its form needs, the last year of a loss, the limit.
+  2. Put `ownNetOperatingLossPanel(code, rules)` in the module's `PANELS`, and make `isEnteredByFiler` true for `areOwnLossesEnteredByYear(ctx)` or the typed amount.
+  3. In `computeResident` and the part-year return, call `useOwnNetOperatingLosses` with this year's income before the loss, and use `lossDeducted` on the form line, `linesOfLosses` in `lines`, `stepsOfLosses` before the taxable income step and `notesOfLosses` in the notes. No label of a loss step may contain "taxable income": the screen ends the income block at the first one.
+  4. `src/tests/test-own-net-operating-losses.ts` then checks the state by itself. Nebraska (`ne.ts`) has a yearly limit and a nonresident rule; New Mexico (`nm.ts`) is the short example.
 
 A module that has no yearly limit on business losses must leave the federal deduction out too: the carried loss was deducted there in the year it arose. `src/tests/test-state-framework.ts` checks the statement against taxable income for every state and year, and against the tax of a person who moved and the credit for another state's tax for 2025. It can't see a part the filer types, so a `part_allowed` state needs cases for its part-year return and its credit.
 
@@ -157,7 +161,7 @@ Put them in `coverage/cases/states/XX.json`. `covers` is `["XX.part_year"]`, plu
 
 - Dates must be in the case's `year`. Pair the state with a no-income-tax state (TX, NV) so the other return is simple. A state without a hook gives a "not figured" return, which does not break your case.
 - Make the days split land on whole dollars when you use it: 3,650 of interest over 365 days is $10 a day (366 and 3,660 in 2024).
-- Use the item references above in `incomeAssignments`. A row with no `amount` takes all of the item, or what the other rows leave.
+- Use the item references above in `incomeAssignments`. A row with no `amount` takes all of the item, or what the other rows leave. The amount of an item that is a loss counts as a part of that loss with or without a minus sign; give the sign for an item that can be income in one place and a loss in another (a business, a K-1, a rental, capital gains).
 - `expect` paths: `stateReturnsCalc.XX.residentStatus` (`"part_year"`), `stateReturnsCalc.XX.lines.<line>` for your part-year lines, and the usual `totalTax`, `refund`, `amountOwed`. Write each step of the hand calculation in `sourceNote`, including the days and the split. Prefer an official figure for any line you can: the IL, CA and PA booklets have no part-year worked example, but CA's line 31 comes from the booklet's tax rate schedule example and a tax table row.
 
 ### Working in parallel

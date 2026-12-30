@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1187 | 0 | 276 | 42 | 869 | 260 | 5 |
-| States + DC | 3808 | 22 | 185 | 405 | 3196 | 332 | 15 |
+| States + DC | 3828 | 22 | 185 | 405 | 3216 | 333 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 5190 | 22 | 480 | 452 | 4236 | 601 | 20 |
+| All | 5210 | 22 | 480 | 452 | 4256 | 602 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1347 | 6 | 144 | 196 | 1001 |
-| 2025 | 2776 | 8 | 273 | 208 | 2287 |
-| 2026 | 1067 | 8 | 63 | 48 | 948 |
+| 2024 | 1349 | 6 | 144 | 196 | 1003 |
+| 2025 | 2792 | 8 | 273 | 208 | 2303 |
+| 2026 | 1069 | 8 | 63 | 48 | 950 |
 
 ## By jurisdiction
 
@@ -55,11 +55,11 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Mississippi (MS) | 102 | 0 | 3 | 0 | 99 | 7 | 0 |
 | Missouri (MO) | 79 | 0 | 6 | 3 | 70 | 9 | 0 |
 | Montana (MT) | 85 | 0 | 3 | 0 | 82 | 3 | 0 |
-| Nebraska (NE) | 62 | 0 | 0 | 0 | 62 | 11 | 0 |
+| Nebraska (NE) | 72 | 0 | 0 | 0 | 72 | 12 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 148 | 0 | 3 | 10 | 135 | 17 | 0 |
-| New Mexico (NM) | 68 | 0 | 9 | 3 | 56 | 9 | 0 |
+| New Mexico (NM) | 77 | 0 | 9 | 3 | 65 | 9 | 0 |
 | New York (NY) | 126 | 0 | 2 | 18 | 106 | 11 | 1 |
 | North Carolina (NC) | 91 | 0 | 0 | 16 | 75 | 9 | 0 |
 | North Dakota (ND) | 95 | 0 | 0 | 15 | 80 | 11 | 0 |
@@ -74,7 +74,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 76 | 0 | 0 | 0 | 76 | 10 | 0 |
 | Vermont (VT) | 104 | 0 | 2 | 16 | 86 | 8 | 0 |
-| Virginia (VA) | 110 | 0 | 8 | 6 | 96 | 15 | 0 |
+| Virginia (VA) | 111 | 0 | 8 | 6 | 97 | 15 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
 | West Virginia (WV) | 98 | 0 | 8 | 18 | 72 | 8 | 0 |
 | Wisconsin (WI) | 117 | 0 | 5 | 21 | 91 | 12 | 0 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (421)
+## 2. Implemented entries whose only cases are hand calculations (422)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -446,6 +446,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.rates_brackets` | NE tax calculation schedules (top rate 5.84% 2024, 5.20% 2025, 4.55% 2026) | `NE.2024.single_50k`, `NE.2024.mfj_90k_two_children`, `NE.2024.hoh_45k_one_child_eic`, `NE.2024.mfs_40k`, `NE.2024.mfj_65_and_blind_chart`, `NE.2024.single_200k_top_rate`, `NE.2025.single_60k`, `NE.2025.mfj_100k_two_children`, `NE.2025.hoh_40k_one_child_eic`, `NE.2025.mfs_50k`, `NE.2025.qss_70k_one_child`, `NE.2025.single_bracket_edge`, `NE.2025.zero_income`, `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.itemizer_less_state_income_tax`, `NE.2026.single_60k`, `NE.2026.mfj_100k`, `NE.2026.hoh_60k_one_child` |
 | `NE.surtaxes_amt_recapture` | NE tax on lump-sum distributions and other federal taxes | `NE.2025.early_distribution_other_tax`, `NE.2024.lump_sum_from_federal_form_4972` |
 | `NE.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `NE.2024.excess_business_loss_follows_federal_limit`, `NE.2025.excess_business_loss_follows_federal_limit`, `NE.2026.excess_business_loss_follows_federal_limit` |
+| `NE.business_income.net_operating_loss` | Loss carried from an earlier year: added back (Schedule I line 7); the Nebraska loss from Form NOL, by loss year | `NE.2025.part_year_net_operating_loss_and_excess_business_loss`, `NE.2025.part_year_nebraska_net_operating_loss_on_schedule_iii`, `NE.2026.resident_federal_net_operating_loss_added_back`, `NE.2025.resident_federal_net_operating_loss_larger_than_income`, `NE.2025.resident_net_operating_loss_by_year_larger_than_income`, `NE.2024.net_operating_loss_of_earlier_year`, `NE.2025.net_operating_loss_of_earlier_year`, `NE.2026.net_operating_loss_of_earlier_year`, `NE.2025.credit_other_state_with_smaller_typed_loss_add_back`, `NE.2025.own_loss_limited_to_80_percent`, `NE.2025.own_losses_before_and_after_2018`, `NE.2025.own_loss_in_its_last_year`, `NE.2024.own_loss_from_lines_of_loss_year`, `NE.2026.own_loss_of_year_as_nonresident`, `NE.2025.part_year_own_loss_larger_than_nebraska_income`, `NE.2025.nonresident_own_loss_on_schedule_iii`, `NE.2025.credit_other_state_with_own_loss`, `NE.2025.own_loss_by_year_and_as_one_amount`, `NE.2025.own_loss_of_spouse_before_marriage` |
 | `NE.child_dependent_credits` | Child and dependent care credit (refundable at low income) | `NE.2025.child_care_refundable_2441n`, `NE.2025.child_care_nonrefundable_25pct`, `NE.2026.child_care_refundable_2441n` |
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) | `NE.2025.nest_contribution_cap` |
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
@@ -535,7 +536,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `VA.retirement_income.age_deduction` | Age deduction (up to $12,000 per taxpayer age 65+, income-tested for those born after 1939-01-01) | `VA.2025.age_deduction_income_tested_single`, `VA.2025.age_deduction_full_born_1938_social_security`, `VA.2025.age_deduction_married_both_income_tested`, `VA.2024.age_deduction_income_tested_single`, `VA.2025.born_1961_01_02_not_65`, `VA.2025.savers_529_owner_70`, `VA.2025.age_deduction_kept_when_credit_no_better` |
 | `VA.retirement_income.military_retirement` | Military retirement income subtraction | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.military_benefits_40000` |
 | `VA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `VA.2024.excess_business_loss_follows_federal_limit`, `VA.2025.excess_business_loss_follows_federal_limit`, `VA.2026.excess_business_loss_follows_federal_limit` |
-| `VA.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction | `VA.2025.part_year_net_operating_loss_and_excess_business_loss`, `VA.2025.net_operating_loss_stays_in_federal_income`, `VA.2025.part_year_net_operating_loss_larger_than_income`, `VA.2024.net_operating_loss_of_earlier_year`, `VA.2025.net_operating_loss_of_earlier_year`, `VA.2026.net_operating_loss_of_earlier_year` |
+| `VA.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction | `VA.2025.part_year_net_operating_loss_and_excess_business_loss`, `VA.2025.net_operating_loss_stays_in_federal_income`, `VA.2025.part_year_net_operating_loss_larger_than_income`, `VA.2024.net_operating_loss_of_earlier_year`, `VA.2025.net_operating_loss_of_earlier_year`, `VA.2026.net_operating_loss_of_earlier_year`, `VA.2025.part_year_part_of_loss_assigned_as_positive_amount` |
 | `VA.reciprocity` | Reciprocal agreements with DC, KY, MD, PA and WV (Form VA-4 / 763-S refund) | `VA.2024.nonresident_md_reciprocity_rent` |
 | `VA.eitc` | Virginia Earned Income Credit (20% nonrefundable or refundable 15% (2024) / 20% (2025-2026)) and low-income credit alternative | `VA.2025.hoh_two_children_refundable_eic`, `VA.2024.hoh_two_children_refundable_eic_15pct` |
 | `VA.child_dependent_credits` | Child and dependent care expense subtraction | `VA.2025.child_care_deduction_form_2441` |

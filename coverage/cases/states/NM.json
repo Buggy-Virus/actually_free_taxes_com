@@ -3517,7 +3517,7 @@
                 "id": 1,
                 "lossYear": 2022,
                 "sourceOfStateLoss": "linesOfLossYear",
-                "federalLossOfYear": 20000,
+                "lossBeforeStateChanges": 20000,
                 "changesMakingLossLarger": 1500,
                 "amountUsedBeforeThisYear": 4000,
                 "lossYearReturnFiling": "filedOnTime"

@@ -21,8 +21,11 @@ export interface StateNetOperatingLossRow {
   /** Whether the filer knows the state's loss, or gives the lines of the loss year to work it out from. */
   sourceOfStateLoss?: 'knownStateLoss' | 'linesOfLossYear';
   knownStateLoss?: number;
-  /** The rest of the loss year's lines count only when the loss is worked out from them. */
-  federalLossOfYear?: number;
+  /**
+   * The lines of the loss year count only when the loss is worked out from them. This is the amount the state's form starts
+   * from: the federal loss, or the state's own negative income of that year.
+   */
+  lossBeforeStateChanges?: number;
   changesMakingLossLarger?: number;
   changesMakingLossSmaller?: number;
   residencyInLossYear?: 'fullYearResident' | 'nonresidentOrPartYear';
@@ -54,7 +57,7 @@ export function ownNetOperatingLossPanel(codeOfState: string, rulesOfLosses: Rul
     { key: 'lossYear', label: 'Year of the loss', kind: 'number' },
     { key: 'sourceOfStateLoss', label: 'How to enter the loss', kind: 'select', changesFieldsShown: true, options: [['knownStateLoss', `I know the ${nameOfLoss}`], ['linesOfLossYear', 'Work it out from that year\'s returns']] },
     { key: 'knownStateLoss', label: `${nameOfLoss} of that year`, kind: 'money', title: `The whole loss of that year, before any of it was used, as a positive number (${nameOfLossForm} of that year).`, isShownFor: rowOfPanel => !isWorkedOutFromLossYear(rowOfPanel) },
-    ...questionOnLossYear('federalLossOfYear', isWorkedOutFromLossYear),
+    ...questionOnLossYear('lossBeforeStateChanges', isWorkedOutFromLossYear),
     ...questionOnLossYear('changesMakingLossLarger', isWorkedOutFromLossYear),
     ...questionOnLossYear('changesMakingLossSmaller', isWorkedOutFromLossYear),
     ...(questionsOnLossYear.lossFromStateSources ? [{ key: 'residencyInLossYear', label: 'Where you lived that year', kind: 'select' as const, changesFieldsShown: true, isShownFor: isWorkedOutFromLossYear, options: [['fullYearResident', 'In this state all year'], ['nonresidentOrPartYear', 'Elsewhere for all or part of the year']] as [string, string][] }] : []),
@@ -84,7 +87,7 @@ const rulesOfOwnLosses = (stateReturnContext: StateContext): RulesOfStateNetOper
 /** The rows that hold a loss. An empty row, or a year without an amount, doesn't replace an amount typed for the form line. */
 const rowsWithLoss = (stateReturnContext: StateContext): StateNetOperatingLossRow[] =>
   (panelRows(stateReturnContext, keyOfLossPanel(stateReturnContext.code)) as unknown as StateNetOperatingLossRow[])
-    .filter(rowOfPanel => pos(isWorkedOutFromLossYear(rowOfPanel as unknown as Record<string, unknown>) ? rowOfPanel.federalLossOfYear : rowOfPanel.knownStateLoss) > 0);
+    .filter(rowOfPanel => pos(isWorkedOutFromLossYear(rowOfPanel as unknown as Record<string, unknown>) ? rowOfPanel.lossBeforeStateChanges : rowOfPanel.knownStateLoss) > 0);
 
 /** Whether the filer entered the state's losses by year on the shared panel. */
 export const areOwnLossesEnteredByYear = (stateReturnContext: StateContext): boolean => rowsWithLoss(stateReturnContext).length > 0;
@@ -94,14 +97,14 @@ function stateLossOfRow(rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: Rul
   const labelOfLoss = `${rulesOfLosses.nameOfLoss} of ${rowOfPanel.lossYear}`;
   const recordOfRow = rowOfPanel as unknown as Record<string, unknown>;
   if (!isWorkedOutFromLossYear(recordOfRow)) return { label: labelOfLoss, amount: dollars(pos(rowOfPanel.knownStateLoss)) };
-  const federalLossPart: PartOfFormula = { label: `Federal net operating loss of ${rowOfPanel.lossYear}`, amount: dollars(pos(rowOfPanel.federalLossOfYear)) };
+  const lossPartToStartFrom: PartOfFormula = { label: `${rulesOfLosses.questionsOnLossYear.lossBeforeStateChanges.label} (${rowOfPanel.lossYear})`, amount: dollars(pos(rowOfPanel.lossBeforeStateChanges)) };
   const largerByChanges = rulesOfLosses.questionsOnLossYear.changesMakingLossLarger ? dollars(pos(rowOfPanel.changesMakingLossLarger)) : 0;
   const smallerByChanges = rulesOfLosses.questionsOnLossYear.changesMakingLossSmaller ? dollars(pos(rowOfPanel.changesMakingLossSmaller)) : 0;
-  let lossSoFar = federalLossPart;
+  let lossSoFar = lossPartToStartFrom;
   if (largerByChanges) {
     lossSoFar = {
       label: 'Loss after the changes that make it larger', amount: lossSoFar.amount + largerByChanges,
-      formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [federalLossPart, { label: 'State changes that make it larger', amount: largerByChanges }] },
+      formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [lossPartToStartFrom, { label: 'State changes that make it larger', amount: largerByChanges }] },
     };
   }
   if (smallerByChanges) {

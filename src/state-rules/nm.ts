@@ -688,7 +688,7 @@ const RULES_OF_NEW_MEXICO_LOSSES: RulesOfStateNetOperatingLosses = {
   nameOfLoss: 'New Mexico net operating loss', nameOfLossForm: 'New Mexico RPD-41369',
   explanationOnPanel: 'A business loss larger than that year\'s income, carried to this year. New Mexico counts its own amount of it, not the federal one. Add one row for each loss year.',
   questionsOnLossYear: {
-    federalLossOfYear: { label: 'Federal net operating loss of that year', title: 'RPD-41369 Worksheet 1 line 1, as a positive number: the loss on federal Form 172 (Form 1045 Schedule A in older years). Without a federal loss there is no New Mexico loss.' },
+    lossBeforeStateChanges: { label: 'Federal net operating loss of that year', title: 'RPD-41369 Worksheet 1 line 1, as a positive number: the loss on federal Form 172 (Form 1045 Schedule A in older years). Without a federal loss there is no New Mexico loss.' },
     changesMakingLossLarger: { label: 'U.S. bond interest that year', title: 'RPD-41369 Worksheet 1 line 2: interest on U.S. government obligations, less related expenses, that your New Mexico return of that year subtracted (Schedule PIT-ADJ).' },
   },
   furtherQuestionsAsked: ['lossYearReturnFiling'],

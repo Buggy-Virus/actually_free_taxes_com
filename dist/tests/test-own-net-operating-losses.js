@@ -125,9 +125,9 @@ for (const moduleOfState of statesWithLossRules) {
                 assert.ok(returnNotUsable.notes.some(noteOnReturn => noteOnReturn.includes('not used: ')) && returnNotUsable.steps.some(stepOfReturn => stepOfReturn.label.includes('not used: ')), `${nameOfCheck}: and the return says why`);
             }
             // Answers to questions that are no longer shown don't count.
-            const answersOfBothWays = { ...rowWithKnownLoss(2021, 15000), federalLossOfYear: 90000, changesMakingLossLarger: 700, changesMakingLossSmaller: 800, residencyInLossYear: 'nonresidentOrPartYear', lossFromStateSources: 40 };
+            const answersOfBothWays = { ...rowWithKnownLoss(2021, 15000), lossBeforeStateChanges: 90000, changesMakingLossLarger: 700, changesMakingLossSmaller: 800, residencyInLossYear: 'nonresidentOrPartYear', lossFromStateSources: 40 };
             assert.deepStrictEqual(incomeAndTaxOf(returnWithPanels(panelWithLosses(answersOfBothWays))), incomeAndTaxOf(returnWithLoss), `${nameOfCheck}: a known loss is not worked out again`);
-            const workedOutAsResident = returnWithPanels(panelWithLosses({ ...answersOfBothWays, sourceOfStateLoss: 'linesOfLossYear', federalLossOfYear: 15000, changesMakingLossLarger: 0, changesMakingLossSmaller: 0, residencyInLossYear: 'fullYearResident' }));
+            const workedOutAsResident = returnWithPanels(panelWithLosses({ ...answersOfBothWays, sourceOfStateLoss: 'linesOfLossYear', lossBeforeStateChanges: 15000, changesMakingLossLarger: 0, changesMakingLossSmaller: 0, residencyInLossYear: 'fullYearResident' }));
             assert.deepStrictEqual(incomeAndTaxOf(workedOutAsResident), incomeAndTaxOf(returnWithLoss), `${nameOfCheck}: a loss worked out from its year gives the same return`);
         }
     }
@@ -138,9 +138,9 @@ console.log('✓ The states\' own losses: once, from the earliest year, for resi
     const rulesOfNebraska = STATE_MODULES.NE.treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.rulesOfLosses;
     const keysOfFieldsShown = (rulesOfLosses, rowOfPanel) => ownNetOperatingLossPanel('XX', rulesOfLosses).fields.filter(fieldOfPanel => !fieldOfPanel.isShownFor || fieldOfPanel.isShownFor(rowOfPanel)).map(fieldOfPanel => fieldOfPanel.key);
     assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, {}), ['lossYear', 'sourceOfStateLoss', 'knownStateLoss', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'incomeOfSpouseWithLoss']);
-    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'federalLossOfYear', 'changesMakingLossLarger', 'changesMakingLossSmaller', 'residencyInLossYear', 'lossFromStateSources', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'incomeOfSpouseWithLoss']);
-    const rulesOfOtherState = { ...rulesOfNebraska, questionsOnLossYear: { federalLossOfYear: rulesOfNebraska.questionsOnLossYear.federalLossOfYear }, furtherQuestionsAsked: ['personWithLoss'] };
-    assert.deepStrictEqual(keysOfFieldsShown(rulesOfOtherState, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'federalLossOfYear', 'amountUsedBeforeThisYear', 'personWithLoss']);
+    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'changesMakingLossLarger', 'changesMakingLossSmaller', 'residencyInLossYear', 'lossFromStateSources', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'incomeOfSpouseWithLoss']);
+    const rulesOfOtherState = { ...rulesOfNebraska, questionsOnLossYear: { lossBeforeStateChanges: rulesOfNebraska.questionsOnLossYear.lossBeforeStateChanges }, furtherQuestionsAsked: ['personWithLoss'] };
+    assert.deepStrictEqual(keysOfFieldsShown(rulesOfOtherState, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'amountUsedBeforeThisYear', 'personWithLoss']);
     const rulesOfNewMexico = STATE_MODULES.NM.treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.rulesOfLosses;
     assert.ok(keysOfFieldsShown(rulesOfNewMexico, { lossYearReturnFiling: 'filedLate' }).includes('dateLateReturnWasFiled') && !keysOfFieldsShown(rulesOfNewMexico, {}).includes('dateLateReturnWasFiled'));
     console.log('✓ The panel for a state\'s own losses asks what the state\'s rules need');
