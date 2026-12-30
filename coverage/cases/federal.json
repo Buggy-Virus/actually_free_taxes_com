@@ -51887,6 +51887,949 @@
         "rentalProperties.0.worksheet51.4c": 2400,
         "itemizedCalc.scheduleALines.5e": 39100
       }
+    },
+    {
+      "id": "FED.2025.home_office_and_rented_out_home_divide_one_payment",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2025) chapter 4, Renting Part of Property (\"as though you actually had two separate pieces of property\"), chapter 5, Dividing Expenses, and Pub. 587 (2025), Rental use (the same area can't count for the business and the rental). An office of 20%; the rest, 80%, is rented 90 days and lived in 200 days. Rental part 80% x 90/290 = 24.827586%. Interest 10,000: business 2,000, rental 2,482.76, Schedule A 5,517.24, together 10,000. Taxes 4,000: 800, 993.10, 2,206.90. Utilities 4,000: 800 and 993.10. How the two percentages combine is this app's reading.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 60000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 400
+              },
+              "placeOfInterestAndTaxes": "onlyHere",
+              "mortgageInterestIndirect": 10000,
+              "realEstateTaxesIndirect": 4000,
+              "utilitiesIndirect": 4000
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "The same house",
+              "homeThisRentalIsPartOf": "home:1",
+              "fairRentalDays": 90,
+              "personalUseDays": 200,
+              "rentsReceived": 5000
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.14": 2800,
+        "scheduleC.0.form8829.lines.24": 800,
+        "scheduleC.0.form8829.lines.36": 3600,
+        "rentalProperties.0.lines.12": 2482.76,
+        "rentalProperties.0.lines.16": 993.1,
+        "rentalProperties.0.lines.17": 993.1,
+        "rentalProperties.0.lines.21": 531.04,
+        "itemizedCalc.scheduleALines.8a": 5517.24,
+        "itemizedCalc.scheduleALines.5b": 2206.9
+      }
+    },
+    {
+      "id": "FED.2024.simplified_method_home_with_a_rented_room",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p587--2024.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 587 (2024), simplified method, Rental use and Expenses deductible without regard to business use: the interest and taxes are divided between the rented room and personal use, and personal use includes the business. A room of 10% rented all year, no personal days: 10% of 12,000 interest and of 3,000 taxes on Schedule E, 10,800 and 2,700 on Schedule A; line 30 is 250 x 5 = 1,250.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 60000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "homeExpenseMethod": "simplifiedMethod",
+              "areaUsedOnlyForBusiness": {
+                "1": 250
+              },
+              "mortgageInterestIndirect": 12000,
+              "realEstateTaxesIndirect": 3000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Room",
+              "homeThisRentalIsPartOf": "home:1",
+              "percentOfHomeRented": 10,
+              "fairRentalDays": 366,
+              "rentsReceived": 7000
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.lines.30": 1250,
+        "rentalProperties.0.lines.12": 1200,
+        "rentalProperties.0.lines.16": 300,
+        "rentalProperties.0.lines.21": 5500,
+        "itemizedCalc.scheduleALines.8a": 10800,
+        "itemizedCalc.scheduleALines.5b": 2700
+      }
+    },
+    {
+      "id": "FED.2025.home_first_used_in_december_counts_31_days",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), Columns (a) and (b): \"If you did not operate a business for the entire year, you can deduct only the expenses paid or incurred for the portion of the year you used your home for business.\" First used December 1, 20% of the home; the Form 1098 for the year has 24,000 interest and 6,000 taxes. 31 of 365 days: 2,038.36 and 509.59; 2,547.95 x 20% = 509.59.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 400
+              },
+              "placeOfInterestAndTaxes": "onlyHere",
+              "dateFirstUsedForBusiness": "2025-12-01"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "deductionMethod": "standard",
+        "itemizedDeductions": {
+          "form1098s": [
+            {
+              "lender": "Bank",
+              "averageBalance": 300000,
+              "debtCategory": "after_dec_15_2017",
+              "propertySecuringLoan": "home:1",
+              "mortgageInterest": 24000,
+              "realEstateTaxes": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.16b": 2038.36,
+        "scheduleC.0.form8829.lines.17b": 509.59,
+        "scheduleC.0.form8829.lines.36": 509.59
+      }
+    },
+    {
+      "id": "FED.2026.home_first_used_in_december_amounts_of_those_days",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2026), Columns (a) and (b): the same home, with the interest 2,000 and taxes 500 of December only, typed as such: they aren't divided by days again. 2,500 x 20% = 500; the personal 1,600 and 400 are on Schedule A.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 400
+              },
+              "placeOfInterestAndTaxes": "onlyHere",
+              "dateFirstUsedForBusiness": "2026-12-01",
+              "periodOfInterestAndTaxesEntered": "onlyBusinessUse",
+              "mortgageInterestIndirect": 2000,
+              "realEstateTaxesIndirect": 500
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.10b": 2000,
+        "scheduleC.0.form8829.lines.11b": 500,
+        "scheduleC.0.form8829.lines.36": 500,
+        "itemizedCalc.scheduleALines.8a": 1600,
+        "itemizedCalc.scheduleALines.5b": 400
+      }
+    },
+    {
+      "id": "FED.2025.home_bought_and_used_from_june",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), Columns (a) and (b): bought June 1 and used for business from July 1. The interest 10,700 is for the 214 days owned; 184 of them are business days: 9,200 x 20% = 1,840.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 400
+              },
+              "placeOfInterestAndTaxes": "onlyHere",
+              "dateFirstUsedForBusiness": "2025-07-01",
+              "firstDayHomeOwned": "2025-06-01",
+              "mortgageInterestIndirect": 10700
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.10b": 9200,
+        "scheduleC.0.form8829.lines.36": 1840,
+        "itemizedCalc.scheduleALines.8a": 8860
+      }
+    },
+    {
+      "id": "FED.2025.daycare_direct_taxes_divided_by_time",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), line 11 and Real estate taxes reported on Schedule A: Schedule A has the taxes without the business part. A daycare in rooms the family also uses, 2,190 of 8,760 hours = .25. Taxes of 2,000 only for those rooms: 500 for the business, 1,500 on line 5b.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Daycare",
+              "otherReceipts": 60000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "daycareRoomsUse": "sharedWithFamily",
+              "areaSharedWithFamily": {
+                "1": 1000
+              },
+              "daycareHoursInYear": 2190,
+              "realEstateTaxesDirect": 2000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.11a": 500,
+        "scheduleC.0.form8829.lines.36": 500,
+        "itemizedCalc.scheduleALines.5b": 1500
+      }
+    },
+    {
+      "id": "FED.2025.simplified_method_keeps_all_taxes_on_schedule_a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p587--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 587 (2025), simplified method: mortgage interest and real estate taxes are treated as personal expenses. Taxes of 3,000 for the whole home and 400 only for the business rooms: 3,400 on Schedule A line 5b.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 60000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "homeExpenseMethod": "simplifiedMethod",
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "realEstateTaxesIndirect": 3000,
+              "realEstateTaxesDirect": 400,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "deductionMethod": "itemized"
+      },
+      "expect": {
+        "scheduleC.0.lines.30": 1000,
+        "itemizedCalc.scheduleALines.5b": 3400
+      }
+    },
+    {
+      "id": "FED.2025.form8829_line_8_less_form_4797_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), line 8: Schedule C line 29 (3,000) minus a loss shown on Form 4797 that is allocable to the business but not to the home (2,500) = 500. The rent, 6,000, is limited to it.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 3000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 1000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "rentIndirect": 30000
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "usedIn": "business:1",
+              "description": "Tool",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-01-01",
+              "dateSold": "2025-03-01",
+              "grossSalesPrice": 0,
+              "costOrOtherBasis": 2500,
+              "depreciation": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ]
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.8": 500,
+        "scheduleC.0.form8829.lines.36": 500,
+        "scheduleC.0.form8829.lines.43": 5500
+      }
+    },
+    {
+      "id": "FED.2025.form8829_line_8_plus_form_4797_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), line 8: Schedule C line 29 (3,000) plus the gain of the business shown on Form 4797 (700) = 3,700. The rent, 6,000, is limited to it.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 3000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 1000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "rentIndirect": 30000
+            }
+          ],
+          "form4797Sales": [
+            {
+              "id": 1,
+              "usedIn": "business:1",
+              "description": "Tool",
+              "propertyType": "section1245",
+              "dateAcquired": "2020-01-01",
+              "dateSold": "2025-03-01",
+              "grossSalesPrice": 700,
+              "costOrOtherBasis": 0,
+              "depreciation": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ]
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.8": 3700,
+        "scheduleC.0.form8829.lines.36": 3700,
+        "scheduleC.0.form8829.lines.43": 2300
+      }
+    },
+    {
+      "id": "FED.2025.form8829_each_spouse_has_their_depreciation_carryover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Form 8829 (2025) is for one proprietor, so line 31 is each spouse's own carryover: 50 and 120. 10% and 5% of 20,000 rent: 2,050 and 1,120.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 9000
+            },
+            {
+              "id": 2,
+              "name": "Business 2",
+              "otherReceipts": 4000,
+              "owner": "spouse"
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200,
+                "2": 100
+              },
+              "rentIndirect": 20000,
+              "depreciationCarryover": 50,
+              "depreciationCarryoverOfSpouse": 120
+            }
+          ]
+        }
+      },
+      "expect": {
+        "homesUsedForBusiness.0.form8829.lines.36": 2050,
+        "homesUsedForBusiness.1.form8829.lines.31": 120,
+        "homesUsedForBusiness.1.form8829.lines.36": 1120
+      }
+    },
+    {
+      "id": "FED.2025.simplified_method_only_one_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sc--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Schedule C (2025), line 30, Business use of more than one home: \"you may elect to use the simplified method for only one home\". 200 square feet in each of two homes: 200 x 5 = 1,000 for the first and nothing for the second.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schC.net_profit"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 20000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "homeExpenseMethod": "simplifiedMethod",
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              }
+            },
+            {
+              "id": 2,
+              "homeExpenseMethod": "simplifiedMethod",
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.30": 1000
+      }
+    },
+    {
+      "id": "FED.2026.mortgage_insurance_premiums_personal_part",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8829.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2026), lines 10 and 16, and Schedule A (2026 draft) line 8d: 20% of the home. Interest 10,000 and premiums 3,000, all allowed (income under 100,000): line 10 13,000, line 13 2,600. Schedule A has the other 80%: 8,000 on line 8a and 2,400 on line 8d.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 20000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 400
+              },
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "form1098s": [
+            {
+              "lender": "Bank",
+              "averageBalance": 300000,
+              "debtCategory": "after_dec_15_2017",
+              "propertySecuringLoan": "home:1",
+              "mortgageInterest": 10000,
+              "mortgageInsurancePremiums": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.10b": 13000,
+        "scheduleC.0.form8829.lines.36": 2600,
+        "itemizedCalc.scheduleALines.8a": 8000,
+        "itemizedCalc.scheduleALines.8d": 2400
+      }
+    },
+    {
+      "id": "FED.2025.points_of_a_rented_home_not_deducted_at_once",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2025) chapter 1, Points: points are prepaid interest, deducted over the term of the loan. 60 rental and 40 personal days; interest 10,000 and points 500: 6,000 on Schedule E line 12 and 4,000 on Schedule A line 8a, without the points.",
+      "covers": [
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "form1098s": [
+            {
+              "lender": "Bank",
+              "averageBalance": 300000,
+              "debtCategory": "after_dec_15_2017",
+              "propertySecuringLoan": "rental:1",
+              "mortgageInterest": 10000,
+              "points": 500
+            }
+          ]
+        },
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Lake house",
+              "fairRentalDays": 60,
+              "personalUseDays": 40,
+              "rentsReceived": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.lines.12": 6000,
+        "rentalProperties.0.lines.21": 6000,
+        "itemizedCalc.scheduleALines.8a": 4000
+      }
+    },
+    {
+      "id": "FED.2025.form8829_improvement_leaves_with_the_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), lines 41 and 42, and Pub. 946: use ended in April, so the percentage counts for 3.5 of 12 months, for the home and for its roof of 2022. Home 100,000 x 10% x 2.564% x 3.5/12 = 74.78; roof 20,000 x 10% x 2.564% x 3.5/12 = 14.96; line 42 89.74.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "homeBasis": 120000,
+              "landValue": 20000,
+              "dateFirstUsedForBusiness": "2020-03-01",
+              "partOfYearInBusinessUse": "partOfYear",
+              "lastDayOfBusinessUse": "2025-04-20"
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Roof",
+              "usedIn": "home:1",
+              "recoveryPeriod": "39",
+              "datePlacedInService": "2022-03-10",
+              "cost": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.42": 89.74,
+        "scheduleC.0.form8829.lines.36": 89.74
+      }
+    },
+    {
+      "id": "FED.2025.form8829_home_first_used_before_1987",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), line 41: first used before 1987, \"the percentage given in Pub. 534\", typed by the filer; 4% is this case's own figure. 100,000 x 10% x 4% = 400.",
+      "covers": [
+        "FED.f8829.form"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "homeBasis": 120000,
+              "landValue": 20000,
+              "dateFirstUsedForBusiness": "1986-05-01",
+              "percentWhenFirstUsedBefore1987": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.lines.41": 4,
+        "scheduleC.0.form8829.lines.42": 400,
+        "scheduleC.0.form8829.lines.36": 400
+      }
+    },
+    {
+      "id": "FED.2025.carried_expenses_without_use_as_a_home_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2025) chapter 5, Limit on deductions: \"Any expenses carried forward to the next year will be subject to any limits that apply for that year. This limitation will apply to expenses carried forward to another year even if you don't use the property as your home for that subsequent year.\" No personal days this year, so this year's expenses are not limited (Worksheet 5-1 is for a year of use as a home): 10,000 - 15,000 = -5,000. They leave no rent for the 1,000 carried, which goes on to next year.",
+      "covers": [
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "standard",
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Cabin",
+              "fairRentalDays": 300,
+              "rentsReceived": 10000,
+              "repairs": 15000,
+              "priorYearOperatingExpenseCarryover": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.lines.21": -5000,
+        "rentalProperties.0.operatingExpenseCarryover": 1000,
+        "agiCalc.result": 55000
+      }
+    },
+    {
+      "id": "FED.2024.carried_expenses_without_use_as_a_home_part",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2024.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2024) chapter 5, Limit on deductions: \"Any expenses carried forward to the next year will be subject to any limits that apply for that year. This limitation will apply to expenses carried forward to another year even if you don't use the property as your home for that subsequent year.\" Rents 10,000 less this year's 9,000 leave 1,000: the carried operating expenses 800 are deducted, then 200 of the carried depreciation 500; 300 goes on to next year. The order is that of Worksheet 5-1. Line 21 is 0.",
+      "covers": [
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "standard",
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Cabin",
+              "fairRentalDays": 300,
+              "rentsReceived": 10000,
+              "repairs": 9000,
+              "priorYearOperatingExpenseCarryover": 800,
+              "priorYearDepreciationCarryover": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.lines.19": 800,
+        "rentalProperties.0.lines.18": 200,
+        "rentalProperties.0.lines.21": 0,
+        "rentalProperties.0.operatingExpenseCarryover": 0,
+        "rentalProperties.0.depreciationCarryover": 300
+      }
+    },
+    {
+      "id": "FED.2025.fourteen_personal_days_are_not_use_as_a_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2025) chapter 5, Dwelling Unit Used as a Home: personal use must be more than the greater of 14 days or 10% of the rental days. 14 days with 86 rental days is not: 86% of 10,000 repairs is deducted in full, 4,000 - 8,600 = -4,600.",
+      "covers": [
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "standard",
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Cabin",
+              "fairRentalDays": 86,
+              "personalUseDays": 14,
+              "rentsReceived": 4000,
+              "repairs": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.usedAsHome": false,
+        "rentalProperties.0.lines.21": -4600
+      }
+    },
+    {
+      "id": "FED.2025.home_rented_fifteen_days_is_reported",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p527--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Pub. 527 (2025) chapter 5, Used as a home and rented 15 days or more: the rent is income and the expenses are divided. 15 rental and 35 personal days: 30% of 5,000 repairs = 1,500; 3,000 - 1,500 = 1,500.",
+      "covers": [
+        "FED.schE.rental",
+        "FED.sch1.5"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "deductionMethod": "standard",
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Cabin",
+              "fairRentalDays": 15,
+              "personalUseDays": 35,
+              "rentsReceived": 3000,
+              "repairs": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "rentalProperties.0.treatment": "used_as_home",
+        "rentalProperties.0.lines.21": 1500
+      }
     }
   ]
 }

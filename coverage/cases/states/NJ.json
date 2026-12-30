@@ -7487,6 +7487,102 @@
         "itemizedCalc.scheduleALines.5b": 4500,
         "stateReturnsCalc.NJ.lines.40a": 5000
       }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.property_taxes_without_a_rented_vacation_home",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 40a: \"Enter the amount of property taxes due and paid to the municipality on your main home.\" 11,000 is typed: 9,000 of the main home and the personal part, 40 of 100 days, of 5,000 on a rented vacation home. Line 40a is 9,000.",
+      "covers": [
+        "NJ.property_rent_credits.deduction"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 150000
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 11000
+        },
+        "otherIncome": {
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Lake house",
+              "fairRentalDays": 60,
+              "personalUseDays": 40,
+              "rentsReceived": 15000,
+              "taxes": 5000,
+              "placeOfInterestAndTaxes": "personalPartOnScheduleA"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5b": 11000,
+        "stateReturnsCalc.NJ.lines.40a": 9000
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.property_taxes_on_the_form_1098_of_a_home_office",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 40a: the property taxes paid on the main home, here only on a Form 1098 (box 10, 8,000) for a home used 10% for business. Line 40a is the whole 8,000; the federal Schedule A has 7,200.",
+      "covers": [
+        "NJ.property_rent_credits.deduction"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "itemizedDeductions": {
+          "form1098s": [
+            {
+              "lender": "Bank",
+              "averageBalance": 300000,
+              "debtCategory": "after_dec_15_2017",
+              "propertySecuringLoan": "home:1",
+              "mortgageInterest": 9000,
+              "realEstateTaxes": 8000
+            }
+          ]
+        },
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5b": 7200,
+        "stateReturnsCalc.NJ.lines.40a": 8000
+      }
     }
   ]
 }
