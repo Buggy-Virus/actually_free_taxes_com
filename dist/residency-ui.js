@@ -1,4 +1,4 @@
-import { canItemMixIncomeAndLoss, incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
+import { canItemMixIncomeAndLoss, incomeItems, incomeItemSourceMayDiffer, sentenceOnAssignedAmounts } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, displayOf, searchableInput, SELECT_LIMIT } from './locality-input.js';
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -112,8 +112,17 @@ export function renderIncomeAssignments(state, summary) {
     // Redraw only when the items, periods or kinds of split change. An amount or a state typed here is on the screen
     // already, and redrawing would take the field the filer moves to next from under them.
     const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount), modeOf(i.ref)]), periods]);
-    if (key === lastAssignmentKey)
+    const showSentencesOnAmounts = () => box.querySelectorAll('[data-asg-sentence]').forEach(boxOfSentence => {
+        const itemOfBox = items.find(incomeItemListed => incomeItemListed.ref === boxOfSentence.dataset.asgSentence);
+        const sentenceToCheck = (itemOfBox && sentenceOnAssignedAmounts(itemOfBox, rows)) || '';
+        if (boxOfSentence.textContent !== sentenceToCheck)
+            boxOfSentence.textContent = sentenceToCheck;
+        boxOfSentence.hidden = !sentenceToCheck;
+    });
+    if (key === lastAssignmentKey) {
+        showSentencesOnAmounts();
         return;
+    }
     lastAssignmentKey = key;
     if (!items.length) {
         box.innerHTML = '';
@@ -142,8 +151,10 @@ export function renderIncomeAssignments(state, summary) {
           ${mode === 'split' ? periods.map((p, i) => assignedAmountFields(it, p, pLabel(p, i), amountAssignedToPeriod(p.id), i === periods.length - 1 ? 'the rest' : '0')).join('') : ''}
           <label title="Only when the income came from another state than the one you lived in (wages for work done there, rent from property there). Used for nonresident returns.">Sourced to state <input type="text" maxlength="2" class="w2-input" data-asg-field="state" value="${esc(src)}" placeholder="—" style="width: 4em;"></label>
         </div>
+        <p class="dependent-notes" role="status" data-asg-sentence="${esc(it.ref)}" hidden></p>
       </div>`;
     }).join('')}`;
+    showSentencesOnAmounts();
     if (focused && focusedRow) {
         const row = Array.from(box.querySelectorAll('[data-asg-item]')).find(r => r.dataset.asgItem === focusedRow.dataset.asgItem);
         const twin = row && Array.from(row.querySelectorAll('[data-asg-field]'))

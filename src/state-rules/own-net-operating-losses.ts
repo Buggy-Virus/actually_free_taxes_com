@@ -6,8 +6,8 @@
  * The amounts of a loss are typed as positive numbers.
  */
 import type { StateLineFormula } from '../types.js';
-import { useLossesFromEarliestYear } from '../losses-carried-forward.js';
-import { dollars, panelRows, pos } from './common.js';
+import { sentencesOnDifferentIncomesOfOneSpouse, useLossesFromEarliestYear } from '../losses-carried-forward.js';
+import { amountTypedOnFormLine, dollars, panelRows, pos } from './common.js';
 import { netOperatingLossOfThisYear } from './net-operating-loss.js';
 import type { RulesOfStateNetOperatingLosses, StateContext, StateLine, StatePanelDef, StatePanelField } from './types.js';
 
@@ -35,9 +35,9 @@ export interface StateNetOperatingLossRow {
   amountUsedBeforeThisYear?: number;
   lossYearReturnFiling?: 'filedOnTime' | 'filedLate' | 'notFiled';
   dateLateReturnWasFiled?: string;
-  /** Whose loss it is, for a state that taxes spouses separately. */
-  personWithLoss?: 'both' | 'taxpayer' | 'spouse';
-  /** This year's income of the spouse who had the loss, when the spouses weren't married to each other in the loss year. */
+  /** Who had the loss, only when it is from before the marriage of a couple filing together. */
+  personWithLoss?: '' | 'taxpayer' | 'spouse';
+  /** This year's income of that spouse: the most that all of that spouse's losses may take. */
   incomeOfSpouseWithLoss?: number;
 }
 
@@ -67,8 +67,10 @@ export function ownNetOperatingLossPanel(codeOfState: string, rulesOfLosses: Rul
       { key: 'lossYearReturnFiling', label: 'This state\'s return for that year', kind: 'select' as const, changesFieldsShown: true, options: (rulesOfLosses.firstYearAfterLateFiling ? [['filedOnTime', 'Filed on time'], ['filedLate', 'Filed late'], ['notFiled', 'Not filed']] : [['filedOnTime', 'Filed'], ['notFiled', 'Not filed']]) as [string, string][] },
       { key: 'dateLateReturnWasFiled', label: 'Date it was filed', kind: 'date' as const, isShownFor: (rowOfPanel: Record<string, unknown>) => rowOfPanel.lossYearReturnFiling === 'filedLate' },
     ] : []),
-    ...(isQuestionAsked('personWithLoss') ? [{ key: 'personWithLoss', label: 'Whose loss', kind: 'select' as const, options: [['both', 'Both spouses, or not married'], ['taxpayer', 'You'], ['spouse', 'Your spouse']] as [string, string][] }] : []),
-    ...(isQuestionAsked('incomeOfSpouseWithLoss') ? [{ key: 'incomeOfSpouseWithLoss', label: 'Only if you married after the loss: this year\'s income of the spouse who had it', kind: 'money' as const, title: 'A loss from before the marriage lowers only the income of the spouse who had it. Leave it blank otherwise.' }] : []),
+    ...(isQuestionAsked('lossBeforeMarriage') ? [
+      { key: 'personWithLoss', label: 'Loss from before you two married', kind: 'select' as const, changesFieldsShown: true, title: 'On a joint return, a loss from before the marriage lowers only the income of the spouse who had it.', options: [['', 'No'], ['taxpayer', 'Yes, mine'], ['spouse', 'Yes, my spouse\'s']] as [string, string][] },
+      { key: 'incomeOfSpouseWithLoss', label: 'This year\'s income of the spouse who had the loss', kind: 'money' as const, title: 'The same amount in every row for this spouse: together those losses can take no more than it.', isShownFor: (rowOfPanel: Record<string, unknown>) => !!rowOfPanel.personWithLoss },
+    ] : []),
   ];
   return {
     key: keyOfLossPanel(codeOfState), section: 'adjustments', title: `${nameOfLoss.charAt(0).toUpperCase()}${nameOfLoss.slice(1)}es of earlier years`,
@@ -89,8 +91,13 @@ const rowsWithLoss = (stateReturnContext: StateContext): StateNetOperatingLossRo
   (panelRows(stateReturnContext, keyOfLossPanel(stateReturnContext.code)) as unknown as StateNetOperatingLossRow[])
     .filter(rowOfPanel => pos(isWorkedOutFromLossYear(rowOfPanel as unknown as Record<string, unknown>) ? rowOfPanel.lossBeforeStateChanges : rowOfPanel.knownStateLoss) > 0);
 
-/** Whether the filer entered the state's losses by year on the shared panel. */
-export const areOwnLossesEnteredByYear = (stateReturnContext: StateContext): boolean => rowsWithLoss(stateReturnContext).length > 0;
+/** The one amount typed for the form line, as in drafts from before the losses by year. */
+const amountTypedForFormLine = (stateReturnContext: StateContext, { lineForTypedAmount }: RulesOfStateNetOperatingLosses): number =>
+  dollars(amountTypedOnFormLine(stateReturnContext, lineForTypedAmount.keyOfPanel, lineForTypedAmount.keyOfLine));
+
+/** Whether the filer entered the state's own losses, by year or as one amount. For `ownLossOfState.isEnteredByFiler`. */
+export const areOwnLossesEntered = (stateReturnContext: StateContext, rulesOfLosses: RulesOfStateNetOperatingLosses): boolean =>
+  rowsWithLoss(stateReturnContext).length > 0 || amountTypedForFormLine(stateReturnContext, rulesOfLosses) > 0;
 
 /** The state's loss of one year with the formula that gives it, from the row's answer or the lines of the loss year. */
 function stateLossOfRow(rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: RulesOfStateNetOperatingLosses): PartOfFormula {
@@ -123,19 +130,32 @@ function stateLossOfRow(rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: Rul
   return { ...lossSoFar, label: labelOfLoss };
 }
 
+const isBeforeMarriage = (rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: RulesOfStateNetOperatingLosses): boolean =>
+  rulesOfLosses.furtherQuestionsAsked.includes('lossBeforeMarriage') && !!rowOfPanel.personWithLoss;
+
+const wasFiledLate = (rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: RulesOfStateNetOperatingLosses): boolean =>
+  rulesOfLosses.furtherQuestionsAsked.includes('lossYearReturnFiling') && !!rulesOfLosses.firstYearAfterLateFiling && rowOfPanel.lossYearReturnFiling === 'filedLate';
+
+const yearLateReturnWasFiled = (rowOfPanel: StateNetOperatingLossRow): number => Number(String(rowOfPanel.dateLateReturnWasFiled || '').slice(0, 4)) || 0;
+
+/** The first tax year the loss can be used in: the next one, or a later one after a late return. */
+function firstYearLossCounts(rowOfPanel: StateNetOperatingLossRow, rulesOfLosses: RulesOfStateNetOperatingLosses): number {
+  const yearAfterLoss = Number(rowOfPanel.lossYear) + 1;
+  return wasFiledLate(rowOfPanel, rulesOfLosses) ? Math.max(yearAfterLoss, rulesOfLosses.firstYearAfterLateFiling!(yearLateReturnWasFiled(rowOfPanel))) : yearAfterLoss;
+}
+
 /** Why a loss can't be used this year, as a sentence that says what to do about it, or null when it can. */
 function reasonLossIsNotUsed(rowOfPanel: StateNetOperatingLossRow, taxYearOfReturn: number, rulesOfLosses: RulesOfStateNetOperatingLosses): string | null {
   const yearOfLoss = Number(rowOfPanel.lossYear) || 0;
   if (yearOfLoss < 1900 || yearOfLoss >= taxYearOfReturn) return 'enter the earlier year it comes from';
-  const lastYearOfUse = rulesOfLosses.lastYearLossCounts(yearOfLoss);
-  if (lastYearOfUse !== undefined && lastYearOfUse < taxYearOfReturn) return `it could be used only up to ${lastYearOfUse}`;
-  if (!rulesOfLosses.furtherQuestionsAsked.includes('lossYearReturnFiling')) return null;
-  if (rowOfPanel.lossYearReturnFiling === 'notFiled') return `file the state's return for ${yearOfLoss} first; a loss counts only once it is on a return`;
-  if (rowOfPanel.lossYearReturnFiling !== 'filedLate' || !rulesOfLosses.firstYearAfterLateFiling) return null;
-  const yearReturnWasFiled = Number(String(rowOfPanel.dateLateReturnWasFiled || '').slice(0, 4)) || 0;
-  if (yearReturnWasFiled <= yearOfLoss) return `enter the date the return for ${yearOfLoss} was filed`;
-  const firstYearOfUse = Math.max(yearOfLoss + 1, rulesOfLosses.firstYearAfterLateFiling(yearReturnWasFiled));
-  return firstYearOfUse > taxYearOfReturn ? `the return for ${yearOfLoss} was filed late, in ${yearReturnWasFiled}, so it can first be used in ${firstYearOfUse}` : null;
+  if (isBeforeMarriage(rowOfPanel, rulesOfLosses) && String(rowOfPanel.incomeOfSpouseWithLoss ?? '') === '') return 'enter this year\'s income of the spouse who had it';
+  const isFilingAsked = rulesOfLosses.furtherQuestionsAsked.includes('lossYearReturnFiling');
+  if (isFilingAsked && rowOfPanel.lossYearReturnFiling === 'notFiled') return `file the state's return for ${yearOfLoss} first; a loss counts only once it is on a return`;
+  if (wasFiledLate(rowOfPanel, rulesOfLosses) && yearLateReturnWasFiled(rowOfPanel) <= yearOfLoss) return `enter the date the return for ${yearOfLoss} was filed`;
+  const firstYearOfUse = firstYearLossCounts(rowOfPanel, rulesOfLosses);
+  if (firstYearOfUse > taxYearOfReturn) return `the return for ${yearOfLoss} was filed late, in ${yearLateReturnWasFiled(rowOfPanel)}, so it can first be used in ${firstYearOfUse}`;
+  const lastYearOfUse = rulesOfLosses.lastYearLossCounts(yearOfLoss, firstYearOfUse);
+  return lastYearOfUse !== undefined && lastYearOfUse < taxYearOfReturn ? `it could be used only up to ${lastYearOfUse}` : null;
 }
 
 /** The state's own losses on this year's return. */
@@ -158,7 +178,6 @@ const wholeDollarsText = (amountInDollars: number): string => `$${dollars(amount
  * line stands; with them it never counts.
  */
 export function useOwnNetOperatingLosses(stateReturnContext: StateContext, factsOfReturn: {
-  amountTypedForFormLine: number;
   /** The form line that takes the loss: 'Schedule I line 27'. */
   nameOfFormLine: string;
   incomeBeforeLosses: PartOfFormula;
@@ -173,7 +192,8 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
   const lossOfThisYear = rulesOfLosses ? netOperatingLossOfThisYear(stateReturnContext) : 0;
   if (rulesOfLosses && lossOfThisYear > 0) notesOfLosses.push(`This year has a federal net operating loss of ${wholeDollarsText(lossOfThisYear)}. Fill in ${rulesOfLosses.nameOfLossForm} for ${taxYearOfReturn} as well and keep it: next year's return starts from it.`);
   const enteredLossRows = rowsWithLoss(stateReturnContext);
-  if (!rulesOfLosses || !enteredLossRows.length) return { lossDeducted: dollars(factsOfReturn.amountTypedForFormLine), linesOfLosses, stepsOfLosses, notesOfLosses };
+  const amountTypedAsOne = rulesOfLosses ? amountTypedForFormLine(stateReturnContext, rulesOfLosses) : 0;
+  if (!rulesOfLosses || !enteredLossRows.length) return { lossDeducted: amountTypedAsOne, linesOfLosses, stepsOfLosses, notesOfLosses };
 
   const addToLine = (keyOfLine: string, amountOfLine: number) => { linesOfLosses[keyOfLine] = (linesOfLosses[keyOfLine] || 0) + amountOfLine; };
   const usableLossRows = enteredLossRows.filter(rowOfPanel => {
@@ -195,17 +215,14 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
     };
     stepsOfLosses.push({ line: '', ...leftAtStart });
     if (!wholeLossOfYear.amount) notesOfLosses.push(`${rulesOfLosses.nameOfLoss} of ${yearOfLoss}: the amounts entered for that year leave no loss. Check ${isNonresidentLossRow(rowOfPanel as unknown as Record<string, unknown>) ? 'the loss from sources in the state' : 'them'}.`);
-    const isSpouseIncomeGiven = rulesOfLosses.furtherQuestionsAsked.includes('incomeOfSpouseWithLoss') && String(rowOfPanel.incomeOfSpouseWithLoss ?? '') !== '';
-    const incomeOfSpouseWithLoss = isSpouseIncomeGiven ? dollars(pos(rowOfPanel.incomeOfSpouseWithLoss)) : Infinity;
-    const mayBeUsed: PartOfFormula = incomeOfSpouseWithLoss >= leftAtStart.amount ? leftAtStart : {
-      label: `Part of the ${yearOfLoss} loss that one spouse's income can take`, amount: incomeOfSpouseWithLoss,
-      formulaOfAmount: { operationOnParts: 'min', partsOfFormula: [leftAtStart, { label: 'Income of the spouse who had the loss', amount: incomeOfSpouseWithLoss }] },
-    };
-    if (mayBeUsed !== leftAtStart) stepsOfLosses.push({ line: '', ...mayBeUsed });
-    return { yearOfLoss, leftAtStart, mayBeUsed, isLimitedByIncome: rulesOfLosses.isLossLimitedByIncome(yearOfLoss) };
+    return { yearOfLoss, leftAtStart, isLimitedByIncome: rulesOfLosses.isLossLimitedByIncome(yearOfLoss), lastYearOfUse: rulesOfLosses.lastYearLossCounts(yearOfLoss, firstYearLossCounts(rowOfPanel, rulesOfLosses)) };
   });
 
-  const lossesFromEarliestYear = lossesAtStart.map(lossAtStart => ({ amountOfLoss: lossAtStart.mayBeUsed.amount, isLimitedByIncome: lossAtStart.isLimitedByIncome }));
+  const lossesFromEarliestYear = lossesAtStart.map((lossAtStart, i) => ({
+    amountOfLoss: lossAtStart.leftAtStart.amount, isLimitedByIncome: lossAtStart.isLimitedByIncome,
+    ...(isBeforeMarriage(usableLossRows[i], rulesOfLosses) ? { spouseWithLoss: { personWithLoss: usableLossRows[i].personWithLoss as 'taxpayer' | 'spouse', incomeOfPerson: dollars(pos(usableLossRows[i].incomeOfSpouseWithLoss)) } } : {}),
+  }));
+  notesOfLosses.push(...sentencesOnDifferentIncomesOfOneSpouse(lossesFromEarliestYear));
   const { incomeBeforeLosses, incomeUsingUpLosses = factsOfReturn.incomeBeforeLosses, otherIncomeUsingUpLosses } = factsOfReturn;
   const partOfIncomeDeductible = rulesOfLosses.partOfIncomeDeductible;
   const useOfLossesWith = (incomeOfForm: PartOfFormula, leavesOutIncomeKeptByLimit: boolean) => useLossesFromEarliestYear({
@@ -218,8 +235,24 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
   const useOfLosses = isOtherWayBetter ? useByOtherWay! : useByFirstWay;
   const incomeOfWayUsed = isOtherWayBetter ? otherIncomeUsingUpLosses! : incomeUsingUpLosses;
 
+  // What may be used of each loss: all that is left, or what the income of the spouse who had it leaves.
+  const partsThatMayBeUsed = lossesAtStart.map(({ yearOfLoss, leftAtStart }, i): PartOfFormula => {
+    const { amountThatMayBeUsed, incomeOfSpouse, incomeTakenByEarlierLosses } = useOfLosses.useOfEachLoss[i];
+    if (incomeOfSpouse === undefined) return leftAtStart;
+    const incomeOfSpousePart: PartOfFormula = { label: 'Income of the spouse who had the loss', amount: incomeOfSpouse };
+    const partThatMayBeUsed: PartOfFormula = {
+      label: `Part of the ${yearOfLoss} loss that one spouse's income can take`, amount: amountThatMayBeUsed,
+      formulaOfAmount: { operationOnParts: 'min', partsOfFormula: [leftAtStart, !incomeTakenByEarlierLosses ? incomeOfSpousePart : {
+        label: 'Income of that spouse still open', amount: incomeOfSpouse - incomeTakenByEarlierLosses,
+        formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [incomeOfSpousePart, { label: 'Earlier losses of that spouse', amount: incomeTakenByEarlierLosses }] },
+      }] },
+    };
+    stepsOfLosses.push({ line: '', ...partThatMayBeUsed });
+    return partThatMayBeUsed;
+  });
+
   // The limit in the words of the form: a part of the income that the losses without a limit leave.
-  const sumOfUnlimitedLosses = lossesFromEarliestYear.reduce((sumSoFar, lossOfYear) => sumSoFar + (lossOfYear.isLimitedByIncome ? 0 : lossOfYear.amountOfLoss), 0);
+  const sumOfUnlimitedLosses = lossesAtStart.reduce((sumSoFar, lossAtStart, i) => sumSoFar + (lossAtStart.isLimitedByIncome ? 0 : partsThatMayBeUsed[i].amount), 0);
   const incomeForLimitedLosses: PartOfFormula = sumOfUnlimitedLosses ? {
     label: `${incomeBeforeLosses.label}, less the losses without a limit`, amount: Math.max(0, incomeBeforeLosses.amount - sumOfUnlimitedLosses),
     formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [incomeBeforeLosses, { label: 'Losses without a limit', amount: sumOfUnlimitedLosses }] },
@@ -239,14 +272,14 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
   let limitedDeductedSoFar = 0;
   let usedUpSoFar = 0;
   const outcomeOfEachLoss = lossesAtStart.map((lossAtStart, i) => {
-    const deductedAmountOfLoss = lossAtStart.isLimitedByIncome ? Math.min(lossAtStart.mayBeUsed.amount, limitOnLosses.amount - limitedDeductedSoFar) : lossAtStart.mayBeUsed.amount;
+    const deductedAmountOfLoss = lossAtStart.isLimitedByIncome ? Math.min(partsThatMayBeUsed[i].amount, limitOnLosses.amount - limitedDeductedSoFar) : partsThatMayBeUsed[i].amount;
     const limitStillOpen: PartOfFormula = limitedDeductedSoFar ? {
       label: 'Room left under the limit', amount: limitOnLosses.amount - limitedDeductedSoFar,
       formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [limitOnLosses, { label: 'Losses of earlier years', amount: limitedDeductedSoFar }] },
     } : limitOnLosses;
     const partOfDeduction: PartOfFormula = {
       label: `${lossAtStart.yearOfLoss} loss used`, amount: deductedAmountOfLoss,
-      ...(lossAtStart.isLimitedByIncome ? { formulaOfAmount: { operationOnParts: 'min' as const, partsOfFormula: [lossAtStart.mayBeUsed, limitStillOpen] } } : {}),
+      ...(lossAtStart.isLimitedByIncome ? { formulaOfAmount: { operationOnParts: 'min' as const, partsOfFormula: [partsThatMayBeUsed[i], limitStillOpen] } } : {}),
     };
     if (lossAtStart.isLimitedByIncome) limitedDeductedSoFar += deductedAmountOfLoss;
     deductedSoFar += deductedAmountOfLoss;
@@ -262,11 +295,11 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
     };
     const partUsedUp: PartOfFormula = {
       label: 'Used up by this year\'s income', amount: amountUsedUp,
-      formulaOfAmount: { operationOnParts: 'min', partsOfFormula: [lossAtStart.mayBeUsed, incomeStillUsingUp] },
+      formulaOfAmount: { operationOnParts: 'min', partsOfFormula: [partsThatMayBeUsed[i], incomeStillUsingUp] },
     };
     usedUpSoFar += amountUsedUp;
 
-    const lastYearOfUse = rulesOfLosses.lastYearLossCounts(lossAtStart.yearOfLoss);
+    const { lastYearOfUse } = lossAtStart;
     const isLastYearOfUse = lastYearOfUse !== undefined && lastYearOfUse <= taxYearOfReturn;
     const amountLeftAfterwards = lossAtStart.leftAtStart.amount - amountUsedUp;
     const keyOfLossYear = `NOL-${lossAtStart.yearOfLoss}`;
@@ -291,8 +324,8 @@ export function useOwnNetOperatingLosses(stateReturnContext: StateContext, facts
   const lossesToCarry = lossesAtStart.map(({ yearOfLoss }) => yearOfLoss).filter((yearOfLoss, i, allYearsOfLosses) => allYearsOfLosses.indexOf(yearOfLoss) === i && linesOfLosses[`NOL-${yearOfLoss}-carried`] > 0);
   if (lossesToCarry.length) notesOfLosses.push(`${rulesOfLosses.nameOfLoss} to carry to ${taxYearOfReturn + 1}: ${lossesToCarry.map(yearOfLoss => `${wholeDollarsText(linesOfLosses[`NOL-${yearOfLoss}-carried`])} of the ${yearOfLoss} loss`).join(', ')}. Keep these amounts for next year's return.`);
   if (lossesAtStart.length) notesOfLosses.push(rulesOfLosses.sentenceOnFiling);
-  if (pos(factsOfReturn.amountTypedForFormLine) > 0) {
-    const sentenceOnTypedAmount = `The ${wholeDollarsText(factsOfReturn.amountTypedForFormLine)} typed for ${factsOfReturn.nameOfFormLine} is not used, because the losses are entered by year: delete it`;
+  if (amountTypedAsOne > 0) {
+    const sentenceOnTypedAmount = `The ${wholeDollarsText(amountTypedAsOne)} typed for ${factsOfReturn.nameOfFormLine} is not used, because the losses are entered by year: delete it`;
     stepsOfLosses.push({ line: '', label: sentenceOnTypedAmount, amount: 0 });
     notesOfLosses.push(`${sentenceOnTypedAmount}.`);
   }

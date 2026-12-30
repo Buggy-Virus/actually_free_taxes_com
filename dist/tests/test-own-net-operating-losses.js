@@ -9,7 +9,7 @@ import { useLossesFromEarliestYear } from '../losses-carried-forward.js';
 import { STATE_MODULES } from '../state-rules/index.js';
 import { buildModuleStateCalcBlocks } from '../state-rules/engine.js';
 import { ownNetOperatingLossPanel } from '../state-rules/own-net-operating-losses.js';
-import { allocateIncome, assignedAmountWithSign, sourcingPlan } from '../state-rules/residency.js';
+import { allocateIncome, assignedAmountWithSign, sentenceOnAssignedAmounts, sourcingPlan } from '../state-rules/residency.js';
 import { makeState } from './helpers.js';
 const returnOfState = (codeOfState, inputOfReturn) => calculateTaxes(makeState(inputOfReturn)).stateReturnsCalc.find(returnOfOneState => returnOfOneState.state === codeOfState);
 // (a) A part of a loss lowers income however it is typed; an item that can be income in one place and a loss in another
@@ -35,15 +35,32 @@ const returnOfState = (codeOfState, inputOfReturn) => calculateTaxes(makeState(i
     assert.strictEqual(returnOfState('VA', moverWithLoss(8000)).stateTaxableIncome, returnOfState('VA', moverWithLoss(-8000)).stateTaxableIncome);
     assert.ok(returnOfState('VA', moverWithLoss(8000)).stateTaxableIncome < returnOfState('VA', moverWithLoss(1000)).stateTaxableIncome, 'more of the loss, less income');
     assert.strictEqual(assignedAmountWithSign({ ref: 'w2:0', line: '1z', amount: 60000 }, 25000, 60000), 25000);
+    // A part with the other sign than the whole item is possible, so it counts, but the return and the panel say what follows.
+    const notesOfMover = (amountTypedByFiler, itemOfReturn = 'source:7') => returnOfState('VA', moverWithLoss(amountTypedByFiler, itemOfReturn)).notes.join(' ');
+    assert.ok(/a loss of \$3,000 in all, but \$5,000 of it is assigned as income, so its other parts count as a loss of \$8,000\. .*choose "Loss"/.test(notesOfMover(5000)));
+    assert.ok(/a loss of \$3,000 in all, but \$5,000 is assigned, so the rest counts as income of \$2,000\. .*lower the amounts/.test(notesOfMover(-5000)));
+    assert.ok(!/in all, but/.test(notesOfMover(-2000)), 'a part of the loss needs no note');
+    assert.ok(/\$26,000 is assigned, but the loss is \$20,000/.test(notesOfMover(26000, 'netOperatingLoss')));
+    assert.ok(!/is assigned, but the loss/.test(notesOfMover(-20000, 'netOperatingLoss')));
+    const wagesOfYear = { ref: 'w2:0', line: '1z', label: 'Wages', amount: 60000 };
+    assert.strictEqual(sentenceOnAssignedAmounts(wagesOfYear, [{ id: 1, item: 'w2:0', periodId: 1, amount: 60000 }]), undefined);
+    assert.ok(/income of \$60,000 in all, but \$70,000 is assigned/.test(sentenceOnAssignedAmounts(wagesOfYear, [{ id: 1, item: 'w2:0', periodId: 1, amount: 70000 }])));
     console.log('✓ An assigned part of a loss lowers income with or without a minus sign');
 }
 // (b) The order of losses: the ones without a limit first take their full amount, the others share what the limit leaves,
 // and a loss is never both deducted and carried forward.
 {
     const useOfTwoLosses = useLossesFromEarliestYear({ lossesFromEarliestYear: [{ amountOfLoss: 20000, isLimitedByIncome: false }, { amountOfLoss: 100000, isLimitedByIncome: true }], incomeBeforeLosses: 70000, partOfIncomeDeductible: 0.8, incomeUsingUpLosses: 70000 });
-    assert.deepStrictEqual(useOfTwoLosses, { limitOnLosses: 40000, useOfEachLoss: [{ deductedAmountOfLoss: 20000, amountUsedUp: 20000 }, { deductedAmountOfLoss: 40000, amountUsedUp: 40000 }] });
+    assert.deepStrictEqual(useOfTwoLosses, { limitOnLosses: 40000, useOfEachLoss: [{ amountThatMayBeUsed: 20000, deductedAmountOfLoss: 20000, amountUsedUp: 20000 }, { amountThatMayBeUsed: 100000, deductedAmountOfLoss: 40000, amountUsedUp: 40000 }] });
     const useWithoutIncome = useLossesFromEarliestYear({ lossesFromEarliestYear: [{ amountOfLoss: 5000, isLimitedByIncome: true }], incomeBeforeLosses: -9000, partOfIncomeDeductible: 1, incomeUsingUpLosses: -9000 });
-    assert.deepStrictEqual(useWithoutIncome.useOfEachLoss, [{ deductedAmountOfLoss: 0, amountUsedUp: 0 }]);
+    assert.deepStrictEqual(useWithoutIncome.useOfEachLoss, [{ amountThatMayBeUsed: 5000, deductedAmountOfLoss: 0, amountUsedUp: 0 }]);
+    // The income of the spouse who had the losses is one limit for all of them; the smallest counts when the rows differ.
+    const lossOfPerson = (personWithLoss, incomeOfPerson) => ({ amountOfLoss: 50000, isLimitedByIncome: true, spouseWithLoss: { personWithLoss, incomeOfPerson } });
+    const amountsDeductedAndUsed = (...lossesFromEarliestYear) => useLossesFromEarliestYear({ lossesFromEarliestYear, incomeBeforeLosses: 500000, partOfIncomeDeductible: 0.8, incomeUsingUpLosses: 500000 }).useOfEachLoss.map(useOfLoss => [useOfLoss.deductedAmountOfLoss, useOfLoss.amountUsedUp]);
+    assert.deepStrictEqual(amountsDeductedAndUsed(lossOfPerson('taxpayer', 70000), lossOfPerson('taxpayer', 70000), lossOfPerson('spouse', 30000)), [[50000, 50000], [20000, 20000], [30000, 30000]]);
+    assert.deepStrictEqual(amountsDeductedAndUsed(lossOfPerson('spouse', 70000), lossOfPerson('spouse', 60000)), [[50000, 50000], [10000, 10000]]);
+    const returnWithDifferentIncomes = calculateTaxes(makeState({ year: 2025, filingStatus: 'married_joint', w2s: [{ box1: 200000 }], otherIncome: { ...makeState({}).otherIncome, netOperatingLosses: [{ id: 1, lossYear: 2021, amount: 50000, incomeOfSpouseWithLoss: 70000 }, { id: 2, lossYear: 2022, amount: 50000, incomeOfSpouseWithLoss: 60000 }] } }));
+    assert.ok(returnWithDifferentIncomes.form172.carriedToYear.notes.some(noteOnReturn => /different incomes for you, and the smallest is used/.test(noteOnReturn)));
     console.log('✓ Losses are used from the earliest year');
 }
 // (c) For every state with rules for its own losses, in every year and for each kind of return.
@@ -70,8 +87,8 @@ const checkFormulaOfAmount = (labelOfAmount, amountOnScreen, formulaOfLine) => {
 for (const moduleOfState of statesWithLossRules) {
     const codeOfState = moduleOfState.code;
     const panelOfLosses = moduleOfState.panels.find(panelOfState => panelOfState.key === `${codeOfState.toLowerCase()}-net-operating-losses`);
+    const { lineForTypedAmount } = moduleOfState.treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.rulesOfLosses;
     assert.ok(panelOfLosses && panelOfLosses.repeatable, `${codeOfState}: the panel for the losses by year is on the module`);
-    const typedLinePanel = { NE: ['ne-schedule-i', 'nebraskaNol'], NM: ['nm-schedules', 'ADJ8'] }[codeOfState];
     const panelWithLosses = (...rowsOfLosses) => ({ id: 1, state: codeOfState, section: 'adjustments', itemKey: panelOfLosses.key, amount: 0, rows: rowsOfLosses.map((rowOfLoss, i) => ({ id: i + 1, ...rowOfLoss })) });
     const rowWithKnownLoss = (yearOfLoss, amountOfLoss) => ({ lossYear: yearOfLoss, sourceOfStateLoss: 'knownStateLoss', knownStateLoss: amountOfLoss, lossYearReturnFiling: 'filedOnTime' });
     for (const taxYearOfReturn of [2024, 2025, 2026]) {
@@ -91,8 +108,8 @@ for (const moduleOfState of statesWithLossRules) {
             const returnWithLoss = returnWithPanels(panelWithLosses(rowWithKnownLoss(2021, 15000)));
             assert.ok(returnWithLoss.stateTaxLiability < returnWithoutLoss.stateTaxLiability, `${nameOfCheck}: the loss lowers the tax`);
             assert.strictEqual(returnWithoutLoss.stateTaxableIncome - returnWithLoss.stateTaxableIncome, 15000, `${nameOfCheck}: by the loss, once`);
-            if (typedLinePanel) {
-                const panelWithTypedAmount = (amountTypedByFiler) => ({ id: 2, state: codeOfState, section: 'adjustments', itemKey: typedLinePanel[0], amount: 0, rows: [{ id: 1, line: typedLinePanel[1], amount: amountTypedByFiler }] });
+            {
+                const panelWithTypedAmount = (amountTypedByFiler) => ({ id: 2, state: codeOfState, section: 'adjustments', itemKey: lineForTypedAmount.keyOfPanel, amount: 0, rows: [{ id: 1, line: lineForTypedAmount.keyOfLine, amount: amountTypedByFiler }] });
                 assert.deepStrictEqual(incomeAndTaxOf(returnWithPanels(panelWithTypedAmount(15000))), incomeAndTaxOf(returnWithLoss), `${nameOfCheck}: one amount typed for the line, as in older drafts, gives the same return`);
                 const returnWithBoth = returnWithPanels(panelWithLosses(rowWithKnownLoss(2021, 15000)), panelWithTypedAmount(9000));
                 assert.deepStrictEqual(incomeAndTaxOf(returnWithBoth), incomeAndTaxOf(returnWithLoss), `${nameOfCheck}: the typed amount never joins the losses by year`);
@@ -137,10 +154,11 @@ console.log('✓ The states\' own losses: once, from the earliest year, for resi
 {
     const rulesOfNebraska = STATE_MODULES.NE.treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.rulesOfLosses;
     const keysOfFieldsShown = (rulesOfLosses, rowOfPanel) => ownNetOperatingLossPanel('XX', rulesOfLosses).fields.filter(fieldOfPanel => !fieldOfPanel.isShownFor || fieldOfPanel.isShownFor(rowOfPanel)).map(fieldOfPanel => fieldOfPanel.key);
-    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, {}), ['lossYear', 'sourceOfStateLoss', 'knownStateLoss', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'incomeOfSpouseWithLoss']);
-    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'changesMakingLossLarger', 'changesMakingLossSmaller', 'residencyInLossYear', 'lossFromStateSources', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'incomeOfSpouseWithLoss']);
-    const rulesOfOtherState = { ...rulesOfNebraska, questionsOnLossYear: { lossBeforeStateChanges: rulesOfNebraska.questionsOnLossYear.lossBeforeStateChanges }, furtherQuestionsAsked: ['personWithLoss'] };
-    assert.deepStrictEqual(keysOfFieldsShown(rulesOfOtherState, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'amountUsedBeforeThisYear', 'personWithLoss']);
+    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, {}), ['lossYear', 'sourceOfStateLoss', 'knownStateLoss', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'personWithLoss']);
+    assert.ok(keysOfFieldsShown(rulesOfNebraska, { personWithLoss: 'spouse' }).includes('incomeOfSpouseWithLoss'));
+    assert.deepStrictEqual(keysOfFieldsShown(rulesOfNebraska, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'changesMakingLossLarger', 'changesMakingLossSmaller', 'residencyInLossYear', 'lossFromStateSources', 'amountUsedBeforeThisYear', 'lossYearReturnFiling', 'personWithLoss']);
+    const rulesOfOtherState = { ...rulesOfNebraska, questionsOnLossYear: { lossBeforeStateChanges: rulesOfNebraska.questionsOnLossYear.lossBeforeStateChanges }, furtherQuestionsAsked: [] };
+    assert.deepStrictEqual(keysOfFieldsShown(rulesOfOtherState, { sourceOfStateLoss: 'linesOfLossYear', residencyInLossYear: 'nonresidentOrPartYear' }), ['lossYear', 'sourceOfStateLoss', 'lossBeforeStateChanges', 'amountUsedBeforeThisYear']);
     const rulesOfNewMexico = STATE_MODULES.NM.treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.rulesOfLosses;
     assert.ok(keysOfFieldsShown(rulesOfNewMexico, { lossYearReturnFiling: 'filedLate' }).includes('dateLateReturnWasFiled') && !keysOfFieldsShown(rulesOfNewMexico, {}).includes('dateLateReturnWasFiled'));
     console.log('✓ The panel for a state\'s own losses asks what the state\'s rules need');

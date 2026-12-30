@@ -17,7 +17,7 @@
  * - The deduction for seniors is in section 151, so it is an exemption here, as it is on Form 6251 line 1a.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { useLossesFromEarliestYear } from './losses-carried-forward.js';
+import { lossesWithinIncomeOfEachSpouse, sentencesOnDifferentIncomesOfOneSpouse, useLossesFromEarliestYear } from './losses-carried-forward.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 /** Losses of tax years beginning before this year are deducted in full and expire after 20 years. */
@@ -45,18 +45,24 @@ export function computeNetOperatingLossDeduction(input) {
         }
         return true;
     }).sort((a, b) => Number(a.lossYear) - Number(b.lossYear));
-    // "The NOL deduction is limited to the income of that spouse" (Change in Marital Status).
-    const spouseLimit = (row) => (row.incomeOfSpouseWithLoss === undefined || row.incomeOfSpouseWithLoss === null || String(row.incomeOfSpouseWithLoss) === ''
-        ? Infinity : positive(row.incomeOfSpouseWithLoss));
+    // "The NOL deduction is limited to the income of that spouse" (Change in Marital Status): one income for all of that
+    // spouse's losses. A loss with nobody chosen counts as the taxpayer's, as everywhere on the return.
+    const isAmountGiven = (amountInRow) => amountInRow !== undefined && amountInRow !== null && String(amountInRow) !== '';
+    const spouseWithLossOfRow = (rowOfLoss) => (!isAmountGiven(rowOfLoss.incomeOfSpouseWithLoss) ? {}
+        : { spouseWithLoss: { personWithLoss: rowOfLoss.owner === 'spouse' ? 'spouse' : 'taxpayer', incomeOfPerson: positive(rowOfLoss.incomeOfSpouseWithLoss) } });
     const isBefore2018 = (row) => Number(row.lossYear) < FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES;
-    const allowedBeforeLimit = (row) => r2(Math.min(positive(row.amount), spouseLimit(row)));
-    const lossesBefore2018 = r2(usable.filter(isBefore2018).reduce((t, row) => t + allowedBeforeLimit(row), 0));
-    const lossesAfter2017 = r2(usable.filter(row => !isBefore2018(row)).reduce((t, row) => t + allowedBeforeLimit(row), 0));
     const { limitOnLosses: eightyPercentLimit, useOfEachLoss } = useLossesFromEarliestYear({
-        lossesFromEarliestYear: usable.map(row => ({ amountOfLoss: allowedBeforeLimit(row), isLimitedByIncome: !isBefore2018(row) })),
+        lossesFromEarliestYear: usable.map(row => ({ amountOfLoss: r2(positive(row.amount)), isLimitedByIncome: !isBefore2018(row), ...spouseWithLossOfRow(row) })),
         incomeBeforeLosses: input.taxableIncomeBeforeDeduction, partOfIncomeDeductible: PART_OF_INCOME_DEDUCTIBLE_BY_LATER_LOSSES,
         incomeUsingUpLosses: input.modifiedTaxableIncome,
     });
+    const sumOfLossesThatMayBeUsed = (isOfOlderYears) => r2(usable.reduce((sumSoFar, rowOfLoss, i) => sumSoFar + (isBefore2018(rowOfLoss) === isOfOlderYears ? useOfEachLoss[i].amountThatMayBeUsed : 0), 0));
+    const lossesBefore2018 = sumOfLossesThatMayBeUsed(true);
+    const lossesAfter2017 = sumOfLossesThatMayBeUsed(false);
+    notes.push(...sentencesOnDifferentIncomesOfOneSpouse(usable.map(spouseWithLossOfRow)));
+    const alternativeTaxLosses = lossesWithinIncomeOfEachSpouse(usable.map(rowOfLoss => ({
+        amountOfLoss: isAmountGiven(rowOfLoss.alternativeTaxAmount) ? positive(rowOfLoss.alternativeTaxAmount) : r2(positive(rowOfLoss.amount)), ...spouseWithLossOfRow(rowOfLoss),
+    })));
     const losses = usable.map((row, i) => {
         const amount = r2(positive(row.amount));
         const { deductedAmountOfLoss: deducted, amountUsedUp: absorbed } = useOfEachLoss[i];
@@ -64,11 +70,9 @@ export function computeNetOperatingLossDeduction(input) {
         const unused = r2(amount - absorbed);
         if (expires && unused > 0)
             notes.push(`${dollarsAndCents(unused)} of the net operating loss from ${row.lossYear} expires with this return: its 20 years are over.`);
-        const alternativeTaxAmount = row.alternativeTaxAmount === undefined || row.alternativeTaxAmount === null || String(row.alternativeTaxAmount) === ''
-            ? amount : positive(row.alternativeTaxAmount);
         return {
             lossYear: Number(row.lossYear), ...(row.owner === 'taxpayer' || row.owner === 'spouse' ? { owner: row.owner } : {}), amount, deducted, absorbed, carriedForward: expires ? 0 : unused,
-            alternativeTaxAmount: r2(Math.min(alternativeTaxAmount, spouseLimit(row))),
+            alternativeTaxAmount: r2(alternativeTaxLosses[i].amountThatMayBeUsed),
             netInvestmentIncomeDeduction: r2(deducted * Math.min(100, positive(row.netInvestmentIncomePercent)) / 100),
             qualifiedBusinessLossDeducted: r2(deducted * Math.min(1, positive(row.excessBusinessLossPart) / amount)),
         };

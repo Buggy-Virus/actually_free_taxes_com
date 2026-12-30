@@ -12,17 +12,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1187 |
-| States + DC | 1298 | 0 | 333 | 639 | 65 | 72 | 189 | 240 | 3828 |
+| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1189 |
+| States + DC | 1298 | 0 | 333 | 639 | 65 | 72 | 189 | 240 | 3833 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1810 | 0 | 602 | 809 | 73 | 130 | 196 | 304 | 5210 |
+| All | 1810 | 0 | 602 | 809 | 73 | 130 | 196 | 304 | 5217 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1349 |
-| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2792 |
+| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2799 |
 | 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 1069 |
 
 ## Federal forms
@@ -30,7 +30,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 59 | 16 | 0 | 0 | 3 | 7 | 9 | 379 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 2 | 11 | 266 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 2 | 11 | 268 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 34 | 7 | 0 | 4 | 0 | 1 | 10 | 78 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 23 | 7 | 0 | 2 | 1 | 0 | 9 | 75 |
@@ -160,11 +160,11 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | MS | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 8 | 102 |
 | MO | 🟡 | 🟡 | 🟡 | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | 🟡 | 🟡 | 🟡 | ❌ | 9 | 9 | 79 |
 | MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 11 | 9 | 85 |
-| NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 72 |
+| NE | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 6 | 7 | 75 |
 | NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 | NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
 | NJ | ✅ | 🟡 | ✅ | ✅ | ➖ | 🟡 | ✅ | ✅ | ✅ | ➖ | ✍️ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✍️ | ✅ | ➖ | 🟡 | ✍️ | ❌ | 4 | 8 | 148 |
-| NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 8 | 77 |
+| NM | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ❌ | 9 | 8 | 79 |
 | NY | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ✍️ | ❌ | ❌ | ✍️ | ✅ | 🟡 | 🟡 | ✍️ | ❌ | 12 | 11 | 126 |
 | NC | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ➖ | ✅ | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ✅ | ➖ | ➖ | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 4 | 7 | 91 |
 | ND | ✅ | ✅ | 🟡 | ✅ | ✅ | ✅ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ❌ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 4 | 8 | 95 |

@@ -43,7 +43,8 @@ any federal figure.
   the form line; the two are never added. (agent's reading, 2026-12-30)
 - **A part of a loss assigned to a state lowers income**, whether or not the filer typed a minus sign.
   Only an item that can earn money in one place and lose it in another, such as a business, asks which
-  it was. (agent's reading, 2026-12-30)
+  it was. When an assigned part doesn't fit the whole item, the panel and the return say what the
+  other parts then come to. (agent's reading, 2026-12-30)
 - **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
 
 ## Promises

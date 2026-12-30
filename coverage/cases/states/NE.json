@@ -3809,6 +3809,7 @@
                 "knownStateLoss": 50000,
                 "amountUsedBeforeThisYear": 0,
                 "lossYearReturnFiling": "filedOnTime",
+                "personWithLoss": "spouse",
                 "incomeOfSpouseWithLoss": 15000
               }
             ]
@@ -3818,6 +3819,223 @@
       "expect": {
         "stateReturnsCalc.NE.lines.13": 15000,
         "stateReturnsCalc.NE.lines.NOL-2022-carried": 35000
+      }
+    },
+    {
+      "id": "NE.2025.two_own_losses_of_one_spouse_before_marriage",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+      "sourceNote": "Married filing jointly, wages 40,000 and 100,000; the first spouse has Nebraska losses of 50,000 from 2021 and 50,000 from 2022, both from before the marriage. Form NOL sends a change in marital status to the federal rules (Form 172 instructions): \"the NOL deduction is limited to the income of that spouse\", one amount for both losses. Schedule I line 27 = 40,000, all from the 2021 loss; 10,000 of it and all of the 2022 loss are left. Line 14 = 140,000 - 17,200 - 40,000 = 82,800. (Read 2026-12-30.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-net-operating-losses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lossYear": 2021,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 50000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime",
+                "personWithLoss": "taxpayer",
+                "incomeOfSpouseWithLoss": 40000
+              },
+              {
+                "id": 2,
+                "lossYear": 2022,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 50000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime",
+                "personWithLoss": "taxpayer",
+                "incomeOfSpouseWithLoss": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.13": 40000,
+        "stateReturnsCalc.NE.lines.14": 82800,
+        "stateReturnsCalc.NE.lines.NOL-2021-deducted": 40000,
+        "stateReturnsCalc.NE.lines.NOL-2022-deducted": 0,
+        "stateReturnsCalc.NE.lines.NOL-2021-carried": 10000,
+        "stateReturnsCalc.NE.lines.NOL-2022-carried": 50000
+      }
+    },
+    {
+      "id": "NE.2025.own_loss_of_each_spouse_before_marriage",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+      "sourceNote": "As the case with two losses of one spouse, but the 2022 loss is the other spouse's, whose income is 100,000. Each loss is limited to its own spouse's income: 40,000 + 50,000 = 90,000, below 80% of 122,800. 10,000 of the 2021 loss is left. (Read 2026-12-30.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-net-operating-losses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lossYear": 2021,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 50000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime",
+                "personWithLoss": "taxpayer",
+                "incomeOfSpouseWithLoss": 40000
+              },
+              {
+                "id": 2,
+                "lossYear": 2022,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 50000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime",
+                "personWithLoss": "spouse",
+                "incomeOfSpouseWithLoss": 100000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.13": 90000,
+        "stateReturnsCalc.NE.lines.14": 32800,
+        "stateReturnsCalc.NE.lines.NOL-2021-carried": 10000,
+        "stateReturnsCalc.NE.lines.NOL-2022-carried": 0
+      }
+    },
+    {
+      "id": "NE.2025.own_loss_with_special_capital_gains",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+      "sourceNote": "Single, wages 150,000, a special capital gains deduction of 100,000 (Form 4797N) and a Nebraska loss of 300,000 from 2021. Income before the loss: 150,000 - 8,600 - 100,000 = 41,400; 80% of it is 33,120. Form NOL starts Nebraska modified taxable income from the federal one, 150,000 - 15,750 = 134,250, and doesn't list the special capital gains deduction, so 134,250 uses the loss up, less the 8,280 that the limit keeps taxed: 125,970. Left: 174,030. (Read 2026-12-30.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 150000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 150000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-net-operating-losses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lossYear": 2021,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 300000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-schedule-i",
+            "rows": [
+              {
+                "id": 1,
+                "line": "specialCapitalGains",
+                "amount": 100000
+              }
+            ],
+            "amount": 0
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.NOL-income": 41400,
+        "stateReturnsCalc.NE.lines.SchI-nebraskaNol": 33120,
+        "stateReturnsCalc.NE.lines.14": 8280,
+        "stateReturnsCalc.NE.lines.NOL-2021-used": 125970,
+        "stateReturnsCalc.NE.lines.NOL-2021-carried": 174030
       }
     }
   ]

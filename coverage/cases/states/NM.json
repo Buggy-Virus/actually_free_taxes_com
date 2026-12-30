@@ -3539,7 +3539,7 @@
       "year": 2024,
       "kind": "hand_calculation",
       "source": "https://www.nmlegis.gov/Sessions/14%20Regular/final/SB0106.pdf",
-      "sourceNote": "Single, wages 40,000: net income before the loss 40,000 - 14,600 = 25,400. Losses of 30,000 from 2020, 10,000 from 2015 and 8,000 from 2012. The 2012 loss had five years and isn't used; the earliest of the others goes first: 10,000, then 15,400 of the 2020 loss. PIT-ADJ line 8 = 25,400; 14,600 of the 2020 loss is left. NMSA 7-2-2: a loss of 2013 or later has 19 years, an older one 5. (Read 2026-12-30.)",
+      "sourceNote": "Single, wages 40,000: net income before the loss 40,000 - 14,600 = 25,400. Losses of 30,000 from 2020, 10,000 from 2015 and 8,000 from 2012. The 2012 loss had five years and isn't used; the earliest of the others goes first: 10,000, then 15,400 of the 2020 loss. PIT-ADJ line 8 = 25,400; 14,600 of the 2020 loss is left. NMSA 7-2-2 N(7) as printed in SB 106 of 2014: a loss from before 2013 counts in the first year and the four after it, so the 2012 loss ended with 2017. For a loss of 2013 or later Form RPD-41369 says 19 years. (Read 2026-12-30.)",
       "covers": [
         "NM.business_income.net_operating_loss"
       ],
@@ -3978,6 +3978,132 @@
       "expect": {
         "stateReturnsCalc.NM.lines.ADJ-8": 12000,
         "stateReturnsCalc.NM.lines.17": 72250
+      }
+    },
+    {
+      "id": "NM.2025.own_loss_before_2013_filed_late",
+      "jurisdiction": "NM",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nmlegis.gov/Sessions/14%20Regular/final/SB0106.pdf",
+      "sourceNote": "Single, wages 60,000; a New Mexico loss of 20,000 from 2012, on a return filed late, on 2020-06-01. NMSA 7-2-2 N(7) as printed in SB 106 of 2014: first excluded \"in the first taxable year beginning after the date on which the return ... establishing the net operating loss is filed\" (2021), and in no year \"after the fourth taxable year beginning after the taxable year to which the exclusion first applies\" (2025). Line 17 = 60,000 - 15,750 - 20,000 = 24,250. (Read 2026-12-30.)",
+      "covers": [
+        "NM.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NM",
+            "section": "adjustments",
+            "itemKey": "nm-net-operating-losses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lossYear": 2012,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 20000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedLate",
+                "dateLateReturnWasFiled": "2020-06-01"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.ADJ-8": 20000,
+        "stateReturnsCalc.NM.lines.17": 24250,
+        "stateReturnsCalc.NM.lines.NOL-carried": 0
+      }
+    },
+    {
+      "id": "NM.2025.own_loss_with_state_tax_refund",
+      "jurisdiction": "NM",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://realfile.tax.newmexico.gov/2025rpd-41369.pdf",
+      "sourceNote": "Single, wages 100,000 and a taxable state tax refund of 3,000, which PIT-ADJ line 21 takes out; a New Mexico loss of 100,000 from 2022. Worksheet 2 line 7: PIT-1 line 9 (103,000) less line 12 (15,750) less PIT-ADJ line 21 (3,000) = 84,250, all of it used. Left: 15,750. (Read 2026-12-30.)",
+      "covers": [
+        "NM.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NM",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NM",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 9000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 20000,
+            "filingStatus": "single",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 3000,
+              "refundTaxYear": 2024
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NM",
+            "section": "adjustments",
+            "itemKey": "nm-net-operating-losses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lossYear": 2022,
+                "sourceOfStateLoss": "knownStateLoss",
+                "knownStateLoss": 100000,
+                "amountUsedBeforeThisYear": 0,
+                "lossYearReturnFiling": "filedOnTime"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NM.lines.ADJ-21": 3000,
+        "stateReturnsCalc.NM.lines.NOL-income": 84250,
+        "stateReturnsCalc.NM.lines.ADJ-8": 84250,
+        "stateReturnsCalc.NM.lines.17": 0,
+        "stateReturnsCalc.NM.lines.NOL-2022-carried": 15750
       }
     }
   ]

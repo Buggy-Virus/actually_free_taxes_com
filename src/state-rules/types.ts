@@ -229,9 +229,14 @@ export interface RulesOfStateNetOperatingLosses {
    */
   questionsOnLossYear: { lossBeforeStateChanges: { label: string; title: string } } & Partial<Record<'changesMakingLossLarger' | 'changesMakingLossSmaller' | 'lossFromStateSources', { label: string; title: string }>>;
   /** Questions on a loss that only some states need. */
-  furtherQuestionsAsked: ('lossYearReturnFiling' | 'personWithLoss' | 'incomeOfSpouseWithLoss')[];
-  /** The last tax year a loss of the given year can be used in, undefined where there is no end. */
-  lastYearLossCounts: (yearOfLoss: number) => number | undefined;
+  furtherQuestionsAsked: ('lossYearReturnFiling' | 'lossBeforeMarriage')[];
+  /** The panel and its line on which the filer can type the loss as one amount instead, as drafts from before do. */
+  lineForTypedAmount: { keyOfPanel: string; keyOfLine: string };
+  /**
+   * The last tax year a loss of the given year can be used in, undefined where there is no end. `firstYearOfUse` is the
+   * year after the loss, or later when its return was filed late.
+   */
+  lastYearLossCounts: (yearOfLoss: number, firstYearOfUse: number) => number | undefined;
   /** The first tax year for a loss whose return was filed late, where that delays it. */
   firstYearAfterLateFiling?: (yearReturnWasFiled: number) => number;
   /** Whether the losses of the given year may take only `partOfIncomeDeductible` of the income. The others count in full. */
@@ -308,6 +313,8 @@ export interface StateComputation {
   lines: Record<string, number>;
   /** The lines in form order, for display. */
   steps: StateLine[];
+  /** Those of `steps` that work out the state's own losses, for a part-year return that lists its own steps. */
+  stepsOfOwnLosses?: StateLine[];
   notes: string[];
   /**
    * WP-M2: the income this state's tax is imposed on and the tax net of credits other than credits for tax paid to

@@ -104,6 +104,33 @@ export function assignedAmountWithSign(incomeItemAssigned, assignedAmountTyped, 
     const amountWithSign = Math.sign(incomeItemAssigned.amount) * Math.abs(assignedAmountTyped) + 0;
     return incomeItemAssigned.ref === NET_OPERATING_LOSS_ITEM ? Math.min(0, Math.max(amountWithSign, amountNotAssignedYet)) : amountWithSign;
 }
+const wholeDollarsText = (amountInDollars) => `$${Math.round(Math.abs(amountInDollars)).toLocaleString('en-US')}`;
+/**
+ * What to check when the amounts assigned from an item don't fit the whole item: a part that is income of an item that is
+ * a loss, or the reverse, or parts that add up to more than the item. The rest of the item, which nobody typed, then makes
+ * up the difference. It can be right for an item that made money in one place and lost it in another.
+ */
+export function sentenceOnAssignedAmounts(incomeItemAssigned, assignmentRowsOfReturn = []) {
+    const { amount: wholeAmount, label } = incomeItemAssigned;
+    const amountsTypedForItem = assignmentRowsOfReturn.filter(rowOfItem => rowOfItem.item === incomeItemAssigned.ref && rowOfItem.amount !== undefined && rowOfItem.amount !== null && rowOfItem.amount !== '').map(rowOfItem => num(rowOfItem.amount));
+    if (!wholeAmount || !amountsTypedForItem.length)
+        return undefined;
+    const signOfItem = Math.sign(wholeAmount);
+    const nameOfAmount = (amountWithSign) => `${amountWithSign < 0 ? 'a loss' : 'income'} of ${wholeDollarsText(amountWithSign)}`;
+    if (incomeItemAssigned.ref === NET_OPERATING_LOSS_ITEM) {
+        const sumOfPartsTyped = amountsTypedForItem.reduce((sumSoFar, amountTypedInRow) => sumSoFar + Math.abs(amountTypedInRow), 0);
+        return sumOfPartsTyped <= Math.abs(wholeAmount) + 0.5 ? undefined : `${label}: ${wholeDollarsText(sumOfPartsTyped)} is assigned, but the loss is ${wholeDollarsText(wholeAmount)}. No more than the loss counts, the first amounts first. Lower the amounts.`;
+    }
+    const amountsWithSign = amountsTypedForItem.map(amountTypedInRow => assignedAmountWithSign(incomeItemAssigned, amountTypedInRow, wholeAmount));
+    const amountOfOtherSign = amountsWithSign.reduce((sumSoFar, amountWithSign) => sumSoFar + (amountWithSign * signOfItem < 0 ? amountWithSign : 0), 0);
+    if (amountOfOtherSign) {
+        return `${label} is ${nameOfAmount(wholeAmount)} in all, but ${wholeDollarsText(amountOfOtherSign)} of it is assigned as ${amountOfOtherSign < 0 ? 'a loss' : 'income'}, `
+            + `so its other parts count as ${nameOfAmount(wholeAmount - amountOfOtherSign)}. If that is wrong, choose "${wholeAmount < 0 ? 'Loss' : 'Income'}" beside the amount under "Moved During the Year?".`;
+    }
+    const amountLeftOver = wholeAmount - amountsWithSign.reduce((sumSoFar, amountWithSign) => sumSoFar + amountWithSign, 0);
+    return amountLeftOver * signOfItem >= -0.5 ? undefined : `${label} is ${nameOfAmount(wholeAmount)} in all, but ${wholeDollarsText(wholeAmount - amountLeftOver)} is assigned, `
+        + `so the rest counts as ${nameOfAmount(amountLeftOver)}. If that is wrong, lower the amounts under "Moved During the Year?".`;
+}
 const MS_DAY = 86400000;
 /** Days in a tax year. */
 export function daysInYear(year) {
@@ -388,7 +415,8 @@ export function allocateIncome(input, federal, plan) {
             else if (Math.abs(rest) > 0.004 && it.line !== 's1-8a')
                 parts.push(...byDays(rest, periods, it.ownState, 'days'));
         }
-        return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
+        const sentenceToCheck = sentenceOnAssignedAmounts(it, mine);
+        return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts, ...(sentenceToCheck ? { sentenceOnAssignedAmounts: sentenceToCheck } : {}) };
     });
     const wageParts = allocated.filter(x => x.line === '1z').flatMap(x => x.parts);
     const wagesSplit = wageParts.reduce((t, p) => t + p.amount, 0);
@@ -464,6 +492,8 @@ export function partYearInfo(code, plan, items, federal, year) {
         federal: r2(lines['9'].federal - lines['adj'].federal), resident: r2(lines['9'].resident - lines['adj'].resident),
         sourced: r2(lines['9'].sourced - lines['adj'].sourced), state: r2(lines['9'].state - lines['adj'].state), basis: 'items',
     };
+    items.forEach(itemAllocated => { if (itemAllocated.sentenceOnAssignedAmounts)
+        notes.push(itemAllocated.sentenceOnAssignedAmounts); });
     const byDay = items.filter(i => i.parts.some(p => p.how === 'days') && i.amount);
     const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
     if (daySplitNote)
