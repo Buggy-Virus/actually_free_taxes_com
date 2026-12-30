@@ -173,8 +173,26 @@ export type StateTreatmentOfFederalLossAmount =
   | { kind: 'own_amount'; amountInStateIncome: (stateReturnContext: StateContext) => number }
   | { kind: 'own_rule_not_figured'; fromTaxYear: TaxYear; sentenceOnReturn: string };
 
+/**
+ * What a state does with the federal net operating loss deduction, a loss carried from an earlier year (Schedule 1 line
+ * 8a). Every state with an income tax says which, because the states differ and none is the usual case.
+ * - 'follows_federal': the deduction lowers the state's income as it lowers the federal one.
+ * - 'part_allowed': the state takes `amountOfFederalDeductionAllowed` of it; the module adds the rest back on its form.
+ * - 'left_out': none of it counts. The state allows no carryover, or a loss of its own that the filer enters.
+ */
+export type StateTreatmentOfNetOperatingLoss = (
+  | { kind: 'follows_federal'; sentenceOnReturn?: (taxYearOfReturn: TaxYear) => string }
+  | { kind: 'part_allowed'; amountOfFederalDeductionAllowed: (stateReturnContext: StateContext) => number; sentenceOnReturn: (taxYearOfReturn: TaxYear) => string }
+  | { kind: 'left_out'; sentenceOnReturn: (taxYearOfReturn: TaxYear) => string }
+) & {
+  /** Set where the form's part-year and nonresident columns leave the deduction out although the state takes it. */
+  sentenceWhereSplitLeavesDeductionOut?: string;
+};
+
 /** The federal loss amounts a state can treat in its own way. */
 export interface StateTreatmentOfFederalLossAmounts {
+  /** The deduction of a loss carried from an earlier year (IRC 172, Schedule 1 line 8a). */
+  netOperatingLoss: StateTreatmentOfNetOperatingLoss;
   /** The excess business loss adjustment (IRC 461(l), Schedule 1 line 8p). */
   excessBusinessLoss?: StateTreatmentOfFederalLossAmount;
 }

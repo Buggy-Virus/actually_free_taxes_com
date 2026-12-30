@@ -229,6 +229,24 @@
       }
     },
     {
+      "id": "IA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction for losses from 2023 on; an earlier loss is added back (Schedule 1 line 10)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+      "status": "partial",
+      "gap": "Form IA 124, line 17, for losses from before 2023: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "S['10A'] = lossFromBefore2023.amountAddedBack;",
+      "testFile": "coverage/cases/states/IA.json",
+      "testAnchor": "IA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+        "finding": "Iowa Code 422.7(3): a loss from a tax year that began before January 1, 2023 is added back. Expanded Instructions 2024 and 2025, Schedule 1 lines 10 and 17 (form IA 124); Form IA 126: \"Carryover net operation losses should not be used in the calculation\". Later losses have the federal carry years."
+      }
+    },
+    {
       "id": "IA.credit_other_states",
       "category": "credit_other_states",
       "title": "Out-of-state tax credit (IA 130)",

@@ -1909,6 +1909,7 @@
    "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
    "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in AL; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the AL period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The AL part leaves out the net operating loss deduction: other income 0, total 60,000 + 1,000 - 40,000 = 21,000. Line 8p is read as not being Alabama income in 2025 (docs/owner_actions.md B89): Code of Alabama 40-18-15(a) allows business losses and names no limit under IRC 461(l); the Department says \"Tied to Federal: No\" of 461(l) for tax years after 2025 (read 2026-12-29). Form 40NR booklet: net operating losses are not allowed as a deduction on Other Income.",
    "covers": [
+    "AL.business_income.net_operating_loss",
     "AL.part_year"
    ],
    "input": {
@@ -2006,6 +2007,7 @@
    "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
    "sourceNote": "\"Net operating losses are not allowed as a deduction on line 8 (Other Income). Net operating losses can only be claimed on Form NOL-85A\" (Form 40NR booklet; Form 40 line 17 has the same Form NOL-85A box). Wages 100,000, other income 5,000, federal net operating loss deduction 10,000: Part I line 7 = 5,000, line 10 = 105,000.",
    "covers": [
+    "AL.business_income.net_operating_loss",
     "AL.starting_point"
    ],
    "input": {
@@ -3924,6 +3926,120 @@
         "stateReturnsCalc.AL.lines.OC-A1": 200000,
         "stateReturnsCalc.AL.lines.OC-A2": 600000,
         "stateReturnsCalc.AL.lines.OC-A3-x10000": 3333
+      }
+    },
+    {
+      "id": "AL.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 100000
+      }
+    },
+    {
+      "id": "AL.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 100000
+      }
+    },
+    {
+      "id": "AL.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "AL",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line 10: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "AL.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "AL",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AL.lines.10": 100000
       }
     }
   ]

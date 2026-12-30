@@ -8,7 +8,7 @@ import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_T
 import { STATE_MODULES } from '../state-rules/index.js';
 import { azForm309 } from '../state-rules/az.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
-import { incomeSplitWithStateLossRule } from '../state-rules/excess-business-loss.js';
+import { incomeSplitWithStateLossRules } from '../state-rules/income-with-state-loss-rules.js';
 import { collectStateDocuments, legacyOtherStateCredit } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
@@ -353,8 +353,35 @@ const moverLossReturn = returnWithBusinessLoss(2025, 'AL', moverWithLoss);
 const moverLossInput = makeState({ year: 2025, residentState: 'AL', ...moverWithLoss });
 const moverLossPlan = residencyPlan(moverLossInput, 'AL');
 const moverLossContext = { code: 'AL', year: 2025, residency: 'part_year', federal: moverLossReturn, treatmentOfFederalLossAmounts: STATE_MODULES.AL.treatmentOfFederalLossAmounts };
-const partOfAdjustment = (homeStateCode) => incomeSplitWithStateLossRule(partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025), moverLossContext).lines['s1-8p'];
+const partOfAdjustment = (homeStateCode) => incomeSplitWithStateLossRules(partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025), moverLossContext).lines['s1-8p'];
 assert.strictEqual(partOfAdjustment('AL').federal, 187000);
 assert.strictEqual(partOfAdjustment('AL').state, 0, 'Alabama has no limit, so no part of the adjustment');
 console.log('✓ The federal excess business loss: states without a limit leave it out, and states whose own limit is not figured say so');
+// (l) The federal net operating loss deduction (Schedule 1 line 8a): every module with an income tax states what the state
+// does with it, and its income does as stated. The amounts on each state's lines are cases in coverage/cases/states/.
+const returnWithEarlierLoss = (taxYearOfReturn, homeStateCode, lossDeductionAmount) => calculateTaxes(makeState({
+    year: taxYearOfReturn, residentState: homeStateCode, w2s: [{ box1: 100000, states: [{ state: homeStateCode, stateWages: 100000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, otherIncomeItems: lossDeductionAmount ? [{ id: 1, line: '8a', amount: lossDeductionAmount }] : [] },
+})).stateReturnsCalc.find(r => r.state === homeStateCode);
+for (const [moduleStateCode, moduleOfState] of Object.entries(STATE_MODULES)) {
+    if (moduleOfState.noWageTax)
+        continue;
+    const treatmentOfLosses = moduleOfState.treatmentOfFederalLossAmounts;
+    assert.ok(treatmentOfLosses?.netOperatingLoss, `${moduleStateCode}: the module must state what it does with the federal net operating loss deduction`);
+    // A state without the yearly limit deducted the whole loss in its own year, so what the federal return carries over is not deducted again.
+    if (treatmentOfLosses.excessBusinessLoss?.kind === 'left_out')
+        assert.strictEqual(treatmentOfLosses.netOperatingLoss.kind, 'left_out', `${moduleStateCode}: a loss over the yearly limit would count twice`);
+    for (const taxYearOfReturn of SUPPORTED_TAX_YEARS) {
+        const returnWithDeduction = returnWithEarlierLoss(taxYearOfReturn, moduleStateCode, 10000);
+        const incomeLoweredBy = returnWithEarlierLoss(taxYearOfReturn, moduleStateCode, 0).stateTaxableIncome - returnWithDeduction.stateTaxableIncome;
+        // A smaller federal income also means less federal income tax, which Alabama and Missouri deduct: hence no exact 10,000.
+        if (treatmentOfLosses.netOperatingLoss.kind === 'left_out') {
+            assert.ok(incomeLoweredBy <= 0, `${moduleStateCode} ${taxYearOfReturn}: the deduction is left out, but lowers taxable income by ${incomeLoweredBy}`);
+            assert.strictEqual((returnWithDeduction.notes || []).filter(n => n.includes('is not part of your income on this return')).length, 1, `${moduleStateCode} ${taxYearOfReturn}: one note says the deduction is left out`);
+        }
+        else
+            assert.ok(incomeLoweredBy > 9000, `${moduleStateCode} ${taxYearOfReturn}: the deduction is kept, but lowers taxable income by ${incomeLoweredBy}`);
+    }
+}
+console.log('✓ The federal net operating loss deduction: every income tax module states its treatment, and its income follows it in every year');
 console.log('\nState framework checks passed.');

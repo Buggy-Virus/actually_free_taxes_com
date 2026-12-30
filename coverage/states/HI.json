@@ -231,6 +231,24 @@
       }
     },
     {
+      "id": "HI.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows section 172 as of December 31, 2019, with Hawaii's own changes",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf",
+      "status": "partial",
+      "gap": "Form N-139: Hawaii figures the loss without bonus depreciation, for example. The federal amount is kept, and the return says so.",
+      "engineFile": "src/state-rules/hi.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/HI.json",
+      "testAnchor": "HI.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://files.hawaii.gov/tax/legal/hrs/hrs_235.pdf",
+        "finding": "HRS 235-2.4(n): section 172 \"shall be operative ... in the form that it existed as of December 31, 2019, and as further provided in section 235-7(d)\". Form N-11 instructions 2024 to 2026 (Form N-139). Forward without end, 80% of taxable income for losses after 2017; back 2 years for a farming loss only."
+      }
+    },
+    {
       "id": "HI.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to other states (Schedule CR line 12; line 11 in 2024)",

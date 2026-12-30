@@ -825,6 +825,11 @@ export const MO = {
         return { taxable, tax: moChartTax(taxable, rules.chart), deduction };
     },
     // Missouri has no reciprocal agreements: nonresidents report all Missouri-source income on MO-NRI (MO-1040 Instructions).
+    treatmentOfFederalLossAmounts: {
+        // RSMo 143.121.2(4): only a loss carried back more than 2 years or forward more than 20 years is added back, and
+        // the federal rules allow no such carryforward in 2024 to 2026.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

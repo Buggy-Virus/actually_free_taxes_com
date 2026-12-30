@@ -3908,6 +3908,7 @@
       "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in CT; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the CT period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In CT: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "CT.business_income.net_operating_loss",
         "CT.part_year"
       ],
       "input": {
@@ -4174,6 +4175,7 @@
       "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal AGI and no addition names the loss. Starting point 40,000.",
       "covers": [
+        "CT.business_income.net_operating_loss",
         "CT.starting_point"
       ],
       "input": {
@@ -4212,6 +4214,7 @@
       "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. CT keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "CT.business_income.net_operating_loss",
         "CT.part_year"
       ],
       "input": {
@@ -5063,6 +5066,123 @@
       },
       "expect": {
         "stateReturnsCalc.CT.lines.1": 344000
+      }
+    },
+    {
+      "id": "CT.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.cga.ct.gov/current/pub/chap_229.htm",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "CT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 90000,
+        "stateReturnsCalc.CT.lines.3": 90000
+      }
+    },
+    {
+      "id": "CT.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.cga.ct.gov/current/pub/chap_229.htm",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "CT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 90000,
+        "stateReturnsCalc.CT.lines.3": 90000
+      }
+    },
+    {
+      "id": "CT.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.cga.ct.gov/current/pub/chap_229.htm",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "CT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 90000,
+        "stateReturnsCalc.CT.lines.3": 90000
       }
     }
   ]

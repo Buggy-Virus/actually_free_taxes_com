@@ -39,8 +39,10 @@ import type { FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import type { PartYearInfo } from './residency.js';
-import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
-import { creditableReturns, dollars, federalNetOperatingLossUse, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { incomeTaxedByHomeAndSourceState } from './income-with-state-loss-rules.js';
+import { ALLOCATION_LINES, formRatio } from './residency.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossUse } from './net-operating-loss.js';
 import { studentLoanDebtTaxedFederally } from './canceled-debt.js';
 import { computeEic, type EicResult } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
@@ -331,7 +333,7 @@ const SCHEDULE_M_SUBTRACTIONS: [string, string][] = [
  */
 const shareOfFederalNetOperatingLossUsed = (fed: StateContext['federal']): number => {
   const loss = federalNetOperatingLossUse(fed);
-  return loss.deduction ? loss.used / loss.deduction : 1;
+  return loss.lossDeductionAmount ? loss.partThatWasUsed / loss.lossDeductionAmount : 1;
 };
 
 /**
@@ -344,7 +346,8 @@ export function ilScheduleNr(py: PartYearInfo, il: Record<string, number>, fed: 
   const lossShare = shareOfFederalNetOperatingLossUsed(fed);
   const col = (k: string) => {
     const line = py.lines[k] || { federal: 0, state: 0, resident: 0, sourced: 0, basis: 'days' as const };
-    return k === 's1-8a' && lossShare !== 1 ? { ...line, federal: line.federal * lossShare, state: line.state * lossShare, resident: line.resident * lossShare, sourced: line.sourced * lossShare } : line;
+    // The Illinois part already holds only what Illinois allows (`treatmentOfFederalLossAmounts`); the federal column is cut here.
+    return k === 's1-8a' ? { ...line, federal: line.federal * lossShare } : line;
   };
   // Step 3, Lines 5-19: federal Form 1040 / Schedule 1 lines, as the schedule lists them.
   const map: [string, string[]][] = [
@@ -435,11 +438,12 @@ const CR_INCOME: [string, string[]][] = [
 /**
  * Column B lines that can hold income (instructions): wages not shown as Illinois wages (Line 1), business, capital
  * gains on property outside Illinois, other gains, rents and royalties from outside Illinois, farm income (Lines 6-8,
- * 11, 12), unemployment from another state (Line 13), other states' gambling winnings (Line 15). Lines 2-5, 9, 10 and 14
+ * 11, 12), unemployment from another state (Line 13), a loss carryforward of a business outside Illinois and other
+ * states' gambling winnings (Line 15). Lines 2-5, 9, 10 and 14
  * (nonbusiness interest and dividends, refunds, alimony, IRA, pensions, Social Security): "Do not enter an amount" or
  * not non-Illinois income for a resident.
  */
-const CR_B_KEYS = ['1z', 's1-3', '7', 's1-4', 's1-5', 's1-6', 's1-7', 's1-8b', 's1-8p'];
+const CR_B_KEYS = ['1z', 's1-3', '7', 's1-4', 's1-5', 's1-6', 's1-7', 's1-8a', 's1-8b', 's1-8p'];
 /** Schedule CR, Line 1 Column B: "do not include any wages you received for working in Iowa, Kentucky, Michigan, or Wisconsin". */
 const IL_RECIPROCAL = ['IA', 'KY', 'MI', 'WI'];
 
@@ -462,7 +466,7 @@ export function ilScheduleCr(ctx: StateContext, rules: IlYearRules, il: Record<s
   const fed = ctx.federal;
   const v = (k: string) => num(il[k]);
   const fedLine = (k: string) => num(ALLOCATION_LINES.find(l => l.key === k)?.federal(fed));
-  const colA = (k: string) => (py ? num(py.lines[k]?.resident) : fedLine(k)) * (k === 's1-8a' ? shareOfFederalNetOperatingLossUsed(fed) : 1);
+  const colA = (k: string) => (py ? num(py.lines[k]?.resident) : fedLine(k) * (k === 's1-8a' ? shareOfFederalNetOperatingLossUsed(fed) : 1));
   // Column B by allocation line: income of the Illinois resident period sourced to another state.
   const b: Record<string, number> = {};
   const items = ctx.allocation?.items;
@@ -470,7 +474,7 @@ export function ilScheduleCr(ctx: StateContext, rules: IlYearRules, il: Record<s
     const others = new Set<string>();
     items.forEach(i => i.parts.forEach(p => { if (p.periodState === 'IL' && p.sourceState && p.sourceState !== 'IL') others.add(p.sourceState); }));
     others.forEach(s => {
-      const by = incomeSourcedWhileResident(items, fed, 'IL', s);
+      const by = incomeTaxedByHomeAndSourceState(ctx, 'IL', s);
       CR_B_KEYS.forEach(k => { if (!(k === '1z' && IL_RECIPROCAL.includes(s))) b[k] = (b[k] || 0) + num(by[k]); });
     });
   } else {
@@ -584,8 +588,7 @@ function computeIl(ctx: StateContext, rules: IlYearRules): StateComputation {
   const lines: Record<string, number> = {};
   const M: Record<string, number> = {};
   const federalLoss = federalNetOperatingLossUse(fed);
-  const agi = r2(federalAdjustedGrossIncomeOnForm(fed) + federalLoss.notUsed);
-  if (federalLoss.notUsed) notes.push(`Line 1: Illinois takes only the part of your net operating loss deduction that lowered your federal taxable income this year, $${dollars(federalLoss.used).toLocaleString('en-US')} of $${dollars(federalLoss.deduction).toLocaleString('en-US')}. The rest carries to next year.`);
+  const agi = r2(federalAdjustedGrossIncomeOnForm(fed) + federalLoss.partNotUsed);
   const fedLines = fed.incomeLines || {};
   const overAgiLimit = agi > (joint ? rules.agiLimit.joint : rules.agiLimit.other);
 
@@ -1083,6 +1086,15 @@ export const IL: StateModule<IlYearRules> = {
   },
   // Booklet, "Who must file", and Schedule NR Lines 3 and 5 (2024, 2025): reciprocal agreements with Iowa, Kentucky,
   // Michigan and Wisconsin cover wages, salaries, tips and other employee compensation only.
+  treatmentOfFederalLossAmounts: {
+    // Form IL-1040 instructions, Line 1: "your loss is limited to the amount used in this tax year to reduce your
+    // federal taxable income". Schedules NR and CR have the same limit.
+    netOperatingLoss: {
+      kind: 'part_allowed',
+      amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossUse(contextOfReturn.federal).partThatWasUsed,
+      sentenceOnReturn: () => 'Illinois takes only the part that lowered your federal taxable income this year. The rest carries to next year.',
+    },
+  },
   reciprocalWith: ['IA', 'KY', 'MI', 'WI'],
   panels: PANELS,
 };

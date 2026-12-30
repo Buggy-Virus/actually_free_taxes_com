@@ -1,6 +1,8 @@
 import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { r2, stateWithholding } from './common.js';
-import { excessBusinessLossNote, incomeSplitWithStateLossRule } from './excess-business-loss.js';
+import { excessBusinessLossNote } from './excess-business-loss.js';
+import { incomeSplitWithStateLossRules } from './income-with-state-loss-rules.js';
+import { netOperatingLossNote } from './net-operating-loss.js';
 const money = (n) => {
     const v = Math.round(n * 100) / 100;
     const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
@@ -119,7 +121,7 @@ export function finalizeModuleReturn(module, ctx, comp) {
     const form = formOf(module, ctx);
     const sourceIds = Array.from(new Set(comp.steps.reduce((acc, s) => acc.concat(s.sourceIds || []), [])
         .concat(comp.payments.reduce((acc, p) => acc.concat(p.sourceIds || []), []))));
-    const lossRuleNote = excessBusinessLossNote(ctx, module.treatmentOfFederalLossAmounts?.excessBusinessLoss);
+    const lossRuleNotes = [netOperatingLossNote(ctx, module.treatmentOfFederalLossAmounts?.netOperatingLoss), excessBusinessLossNote(ctx, module.treatmentOfFederalLossAmounts?.excessBusinessLoss)].filter((n) => !!n);
     return {
         result: totalTax,
         state: module.code,
@@ -146,7 +148,7 @@ export function finalizeModuleReturn(module, ctx, comp) {
         localTaxWithheld: local.withheld,
         netOutcome: Math.abs(net),
         isRefund: net >= 0,
-        notes: lossRuleNote ? comp.notes.concat(lossRuleNote) : comp.notes,
+        notes: comp.notes.concat(lossRuleNotes),
         isFlat: undefined,
         stateExemptionAmount: comp.exemptions,
         engine: 'module',
@@ -176,9 +178,9 @@ function contextWithStateLossRule(moduleOfState, contextOfReturn) {
         return contextOfReturn;
     const contextWithRule = { ...contextOfReturn, treatmentOfFederalLossAmounts: moduleOfState.treatmentOfFederalLossAmounts };
     if (contextWithRule.partYear)
-        contextWithRule.partYear = incomeSplitWithStateLossRule(contextWithRule.partYear, contextWithRule);
+        contextWithRule.partYear = incomeSplitWithStateLossRules(contextWithRule.partYear, contextWithRule);
     if (contextWithRule.nonresident)
-        contextWithRule.nonresident = incomeSplitWithStateLossRule(contextWithRule.nonresident, contextWithRule);
+        contextWithRule.nonresident = incomeSplitWithStateLossRules(contextWithRule.nonresident, contextWithRule);
     return contextWithRule;
 }
 /** Run a module's resident (or nonresident) return for the context's year. */
@@ -200,8 +202,8 @@ export function runModuleReturn(module, contextOfReturn) {
     if (ctx.residency === 'nonresident') {
         if (module.nonresident) {
             const comp = module.nonresident.compute(ctx, rules);
-            const sourceNotes = [ctx.nonresident?.netOperatingLossNote, ctx.nonresident?.unknownSourceNote].filter((n) => !!n);
-            return finalizeModuleReturn(module, ctx, sourceNotes.length ? { ...comp, notes: comp.notes.concat(sourceNotes) } : comp);
+            const unknownSourceNote = ctx.nonresident?.unknownSourceNote;
+            return finalizeModuleReturn(module, ctx, unknownSourceNote ? { ...comp, notes: comp.notes.concat(unknownSourceNote) } : comp);
         }
         if (!module.computeNonresident)
             throw new Error(`${module.code}: no nonresident computation`);

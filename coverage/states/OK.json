@@ -248,6 +248,24 @@
       }
     },
     {
+      "id": "OK.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule 511-B line 4); Oklahoma loss on 511-A line 9",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "status": "partial",
+      "gap": "Schedule 511-A line 9: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "'Schedule 511-B line 4'",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "511 packets 2024, 2025 and 2026: Schedule 511-B line 4 adds the federal deduction back, Schedule 511-A line 9 takes the Oklahoma loss; carry years as in section 172, a farm loss back with a limit of $60,000. 511-NR packets: Schedule 511-NR-A line 3 and 511-NR-B line 9."
+      }
+    },
+    {
       "id": "OK.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state (Form 511-TX): personal service income taxed by both states",

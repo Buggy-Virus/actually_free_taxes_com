@@ -2489,6 +2489,7 @@
       "source": "https://revenue.iowa.gov/media/4435/download?inline=",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in IA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the IA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The IA part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Loss carryovers are not used in Form IA 126, so line 14 is 96,000.",
       "covers": [
+        "IA.business_income.net_operating_loss",
         "IA.part_year"
       ],
       "input": {
@@ -2587,6 +2588,7 @@
       "source": "https://revenue.iowa.gov/media/4435/download?inline",
       "sourceNote": "IA 1040 Schedule 1 line 10: \"Enter in column A your federal net operating loss carried forward from a year prior to January 1, 2023.\" Wages 100,000; losses of 6,000 from 2021 and 10,000 from 2024, both under the 80% limit, so federal AGI is 84,000 and federal taxable income 84,000 - 15,750 = 68,250. Only the 6,000 goes back in: line 4 = 74,250.",
       "covers": [
+        "IA.business_income.net_operating_loss",
         "IA.additions_subtractions"
       ],
       "input": {
@@ -2631,6 +2633,7 @@
       "source": "https://revenue.iowa.gov/media/4435/download?inline",
       "sourceNote": "IA 1040 Schedule 1 line 10 takes only a loss from before 2023. A deduction typed as one amount has no year, so nothing is added back and the return says so: line 4 = 90,000 - 15,750 = 74,250.",
       "covers": [
+        "IA.business_income.net_operating_loss",
         "IA.additions_subtractions"
       ],
       "input": {
@@ -3513,6 +3516,269 @@
       },
       "expect": {
         "stateReturnsCalc.IA.lines.2": 327900
+      }
+    },
+    {
+      "id": "IA.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 14,600, federal taxable income is 75,400. The state takes the deduction as it stands, so no line adds it back. line 2: 75,400; line 4: 75,400. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 75400,
+        "stateReturnsCalc.IA.lines.4": 75400
+      }
+    },
+    {
+      "id": "IA.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 15,750, federal taxable income is 74,250. The state takes the deduction as it stands, so no line adds it back. line 2: 74,250; line 4: 74,250. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 74250,
+        "stateReturnsCalc.IA.lines.4": 74250
+      }
+    },
+    {
+      "id": "IA.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 16,100, federal taxable income is 73,900. The state takes the deduction as it stands, so no line adds it back. line 2: 73,900; line 4: 73,900. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 73900,
+        "stateReturnsCalc.IA.lines.4": 73900
+      }
+    },
+    {
+      "id": "IA.2024.resident_federal_loss_from_before_2023_added_back",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "IA 1040 Schedule 1 line 10. Wages 100,000; losses of 6,000 from 2021 and 10,000 from 2023, so federal AGI is 84,000 and federal taxable income 84,000 - 14,600 = 69,400. Only the 6,000 goes back in: line 4 = 75,400. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 6000
+            },
+            {
+              "id": 2,
+              "lossYear": 2023,
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 84000,
+        "stateReturnsCalc.IA.lines.S1-10A": 6000,
+        "stateReturnsCalc.IA.lines.4": 75400
+      }
+    },
+    {
+      "id": "IA.2026.resident_federal_loss_from_before_2023_added_back",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.legis.iowa.gov/docs/code/422.7.pdf",
+      "sourceNote": "IA 1040 Schedule 1 line 10. Wages 100,000; losses of 6,000 from 2021 and 10,000 from 2023, so federal AGI is 84,000 and federal taxable income 84,000 - 16,100 = 67,900. Only the 6,000 goes back in: line 4 = 73,900. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 6000
+            },
+            {
+              "id": 2,
+              "lossYear": 2023,
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 84000,
+        "stateReturnsCalc.IA.lines.S1-10A": 6000,
+        "stateReturnsCalc.IA.lines.4": 73900
+      }
+    },
+    {
+      "id": "IA.2025.credit_other_state_with_loss_from_before_2023",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Single, wages 60,000 in Iowa and 60,000 in North Carolina, and a loss of 10,000 of 2021 from a North Carolina business. Iowa adds it back (Schedule 1 line 10), so the income taxed by the other state is the whole 60,000 (IA 130 line 13). Line 14 is federal total income 110,000 and line 15 leaves the loss out of the modifications: line 16 = 110,000. (Read 2026-12-29.)",
+      "covers": [
+        "IA.business_income.net_operating_loss",
+        "IA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.130-NC-13": 60000,
+        "stateReturnsCalc.IA.lines.130-NC-16": 110000
       }
     }
   ]

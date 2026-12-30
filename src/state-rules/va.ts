@@ -1261,6 +1261,10 @@ export const VA: StateModule<VaYearRules> = {
   },
   // Form 763 instructions, "Exceptions for Certain Nonresidents" (2024 and 2025): salaries and wages of residents of KY
   // and DC (daily commuters without a Virginia abode) and of MD, PA and WV (taxed at home) are exempt. Wages only.
+  treatmentOfFederalLossAmounts: {
+    // 23VAC10-110-81: there is no separate Virginia net operating loss.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   reciprocalWith: ['DC', 'KY', 'MD', 'PA', 'WV'],
   panels: PANELS,
 };

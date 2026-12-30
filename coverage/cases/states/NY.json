@@ -3055,6 +3055,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NY; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NY period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In NY: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. The loss is under the limit (New York income before it is 36,000).",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.part_year"
       ],
       "input": {
@@ -3154,6 +3155,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
       "sourceNote": "Single, Texas resident all year. Wages 60,000 in Texas and 60,000 in NY; a K-1 business loss of 40,000 from NY, an earlier year's net operating loss of 20,000 assigned to NY, and an excess business loss adjustment of 15,000 that follows the K-1 loss; interest 1,000 with no state source. NY other income -5,000, total 60,000 - 40,000 - 5,000 = 15,000 of 76,000. ",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.nonresident_sourcing"
       ],
       "input": {
@@ -3233,6 +3235,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 12,000 in New York; an earlier year's net operating loss of 20,000 assigned to the New York period. IT-203-I line 16: the loss is limited to the New York State amount of federal AGI figured without it, 12,000, so line 16 is -12,000 and line 19 is 0.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.part_year"
       ],
       "input": {
@@ -3924,6 +3927,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
       "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Federal taxable income without the deduction = 60,000 - 15,750 = 44,250. NOL worksheet: line 1 = 100,000, line 2 = 44,250, line 6 = 55,750 (addition A-215). Line 19 = -40,000, line 23 = 55,750, line 24 = 15,750; taxable 15,750 - 8,000 = 7,750.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.starting_point"
       ],
       "input": {
@@ -3965,6 +3969,7 @@
       "source": "https://www.tax.ny.gov/pdf/2024/inc/it225i_2024.pdf",
       "sourceNote": "Wages 60,000; 100,000 net operating loss from 2010. Federal taxable income without the deduction = 60,000 - 14,600 = 45,400; addition A-215 = 100,000 - 45,400 = 54,600. Line 24 = -40,000 + 54,600 = 14,600; taxable 14,600 - 8,000 = 6,600.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.starting_point"
       ],
       "input": {
@@ -4006,6 +4011,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
       "sourceNote": "As NY.2025.net_operating_loss_limited_to_taxable_income, with the 55,750 already typed under other additions and the question not answered: the typed amount counts once.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.starting_point"
       ],
       "input": {
@@ -4060,6 +4066,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
       "sourceNote": "As NY.2025.net_operating_loss_limited_to_taxable_income, with 1,000 of another addition typed and the answer that the loss is not in it: line 23 = 1,000 + 55,750 = 56,750.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.starting_point"
       ],
       "input": {
@@ -4115,6 +4122,7 @@
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf",
       "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; 150,000 loss from 2010 assigned to New York. Federal taxable income without it = 120,000 - 15,750 = 104,250; A-215 = 45,750 in the Federal column only (\"Do not enter an amount in the New York State allocated amount column\"). Line 19 = -30,000, line 23 = 15,750. New York State column: the loss is limited to the 60,000 of New York income, so line 17 = 0.",
       "covers": [
+        "NY.business_income.net_operating_loss",
         "NY.part_year"
       ],
       "input": {
@@ -5889,6 +5897,161 @@
       },
       "expect": {
         "stateReturnsCalc.NY.lines.19": 344000
+      }
+    },
+    {
+      "id": "NY.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 19: 90,000; line 24: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 90000,
+        "stateReturnsCalc.NY.lines.24": 90000
+      }
+    },
+    {
+      "id": "NY.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 19: 90,000; line 24: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 90000,
+        "stateReturnsCalc.NY.lines.24": 90000
+      }
+    },
+    {
+      "id": "NY.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 19: 90,000; line 24: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 90000,
+        "stateReturnsCalc.NY.lines.24": 90000
+      }
+    },
+    {
+      "id": "NY.2026.net_operating_loss_limited_to_taxable_income",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Single, wages 20,000 and 15,000 on federal Schedule 1 line 8a. Federal taxable income without the loss is 20,000 - 16,100 = 3,900; New York allows that much and adds back 15,000 - 3,900 = 11,100 as A-215 (rule of the 2025 instructions). (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-215": 11100
       }
     }
   ]

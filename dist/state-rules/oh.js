@@ -1,4 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
 const ORC_02 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.02';
 const ORC_025 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.025';
@@ -366,6 +367,19 @@ function computeOh(ctx, rules, py) {
             return;
         A[k] += k === '46' ? Math.min(10000, pos(r.amount)) : pos(r.amount);
     });
+    // Line 27: Ohio's deduction of earlier depreciation add-backs "cannot be claimed in any tax year with a federal NOL, NOL
+    // carryback, or NOL carryforward" and is "carried forward to the next year" without one (2024 and 2025 booklets, Schedule
+    // IT NOL). R.C. 5747.01(A)(18)(c) says so only "to the extent" the depreciation makes the loss; the booklet is followed
+    // (agent's reading, 2026-12-29).
+    const federalLossesOfReturn = fed.form172;
+    const netOperatingLossOfYear = pos(federalLossesOfReturn?.ofYear?.netOperatingLoss);
+    const isYearWithNetOperatingLoss = federalNetOperatingLossDeduction(fed) > 0 || netOperatingLossOfYear > 0 || pos(federalLossesOfReturn?.carriedToYear?.carriedForward) > 0;
+    if (A['27'] && isYearWithNetOperatingLoss) {
+        notes.push(`Schedule of Adjustments line ${lineNo(num25, 'SA', '27')}: Ohio does not allow the deduction of earlier depreciation add-backs in a year with a federal net operating loss or loss carryforward, so the $${dollars(A['27']).toLocaleString('en-US')} you entered is not deducted. Carry it to the next year without one.`);
+        A['27'] = 0;
+    }
+    if (A['9'] && netOperatingLossOfYear)
+        notes.push(`Schedule of Adjustments line ${lineNo(num25, 'SA', '9')}: in a year whose federal net operating loss comes from bonus or section 179 depreciation, Ohio adds back all of that depreciation, not five-sixths or two-thirds of it. Check the amount you entered.`);
     // Line 14, reciprocity wages (WP-M2): a full-year nonresident living in Indiana, Kentucky, Michigan, Pennsylvania or
     // West Virginia deducts "compensation amounts earned in Ohio" while a resident there: the W-2 wages the income split
     // sources to Ohio. An amount entered above is kept when larger.
@@ -1028,6 +1042,11 @@ export const OH = {
     // Booklet, "Who Must File" (2024 and 2025): "A full-year nonresident living in Indiana, Kentucky, Michigan,
     // Pennsylvania, or West Virginia does not have to file if the nonresident's only Ohio-sourced income is wages"; IT RC:
     // an Ohio resident's wages earned in those states are not taxed there. Wages only.
+    treatmentOfFederalLossAmounts: {
+        // R.C. 5747.01(A) starts from federal adjusted gross income; booklet: "Ohio does not have its own net operating
+        // loss (NOL)". Schedule IT NOL is for carrybacks.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],
     panels: PANELS,
 };

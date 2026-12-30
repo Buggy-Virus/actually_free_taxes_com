@@ -818,6 +818,11 @@ export const DE = {
         return { taxable, tax: bracketTax(taxable, BRACKETS), deduction };
     },
     // Delaware has no reciprocal agreements.
+    treatmentOfFederalLossAmounts: {
+        // 30 Del. C. 1106: only a deduction of a loss carried back, over $30,000, is added back; a loss carried forward is
+        // not.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

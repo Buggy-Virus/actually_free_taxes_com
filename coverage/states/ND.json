@@ -229,6 +229,23 @@
       }
     },
     {
+      "id": "ND.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://ndlegis.gov/cencode/t57c38.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/nd.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/ND.json",
+      "testAnchor": "ND.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://ndlegis.gov/cencode/t57c38.pdf",
+        "finding": "Form ND-1 starts from federal taxable income; the add-back in N.D.C.C. 57-38-01.3 is for corporations. Booklets 2024 and 2025 name a federal loss only for amended returns. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "ND.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state (Schedule ND-1CR)",

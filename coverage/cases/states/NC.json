@@ -3125,6 +3125,7 @@
       "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NC; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NC period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NC part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. The federal loss is added back on Schedule S line 7 (typed) and a North Carolina loss has its own line.",
       "covers": [
+        "NC.business_income.net_operating_loss",
         "NC.part_year"
       ],
       "input": {
@@ -3224,6 +3225,7 @@
       "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NC; an earlier year's net operating loss of 20,000 assigned to the NC period, and the same 20,000 typed as the state's add-back. The state column never held the loss, so the add-back does not raise it: Schedule PN line 21 Column B stays 60,000.",
       "covers": [
+        "NC.business_income.net_operating_loss",
         "NC.part_year"
       ],
       "input": {
@@ -3310,6 +3312,7 @@
       "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule S line 7: \"If you utilized a federal net operating loss (NOL) in tax year 2025, enter the amount of the loss deducted.\" D-400 line 6 = 90,000, line 7 = 10,000, line 8 = 100,000; line 14 = 100,000 - 12,750 = 87,250.",
       "covers": [
+        "NC.business_income.net_operating_loss",
         "NC.additions_subtractions"
       ],
       "input": {
@@ -3563,6 +3566,7 @@
       "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form D-400 line 6 -40,000 (\"If federal adjusted gross income is negative, enter the amount on Line 6 and fill in the circle\"); Schedule S line 7 adds 100,000; line 8 = 60,000 - 12,750 = 47,250 x 4.25% = 2,008.",
       "covers": [
+        "NC.business_income.net_operating_loss",
         "NC.starting_point"
       ],
       "input": {
@@ -4045,6 +4049,123 @@
       },
       "expect": {
         "stateReturnsCalc.NC.lines.6": 344000
+      }
+    },
+    {
+      "id": "NC.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S-7: 10,000; line 8: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "NC.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-7": 10000,
+        "stateReturnsCalc.NC.lines.8": 100000
+      }
+    },
+    {
+      "id": "NC.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S-7: 10,000; line 8: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "NC.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-7": 10000,
+        "stateReturnsCalc.NC.lines.8": 100000
+      }
+    },
+    {
+      "id": "NC.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NC",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line S-7: 10,000; line 8: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "NC.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NC",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-7": 10000,
+        "stateReturnsCalc.NC.lines.8": 100000
       }
     }
   ]

@@ -2461,6 +2461,7 @@
       "source": "https://revenue.ky.gov/Forms/Schedule%20M%20(2025).pdf",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. Schedule M line 4: \"Enter federal net operating loss reported on Schedule 1, line 8 of 2025 federal Form 1040 or 1040-SR.\" Form 740 line 5 = 90,000, line 6 = 10,000, line 7 = 100,000; line 11 = 100,000 - 3,270 = 96,730.",
       "covers": [
+        "KY.business_income.net_operating_loss",
         "KY.additions_subtractions"
       ],
       "input": {
@@ -2500,6 +2501,7 @@
       "source": "https://revenue.ky.gov/Forms/Schedule%20M%20(2024).pdf",
       "sourceNote": "Schedule M line 4. Wages 100,000, federal net operating loss deduction 10,000, and 8,000 typed on line 4: the typed amount is used, so line 7 = 90,000 + 8,000 = 98,000.",
       "covers": [
+        "KY.business_income.net_operating_loss",
         "KY.additions_subtractions"
       ],
       "input": {
@@ -2601,6 +2603,7 @@
       "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 740 line 5 -40,000; Schedule M line 4 adds 100,000; line 9 = 60,000 - 3,270 = 56,730 x 4% = 2,269.",
       "covers": [
+        "KY.business_income.net_operating_loss",
         "KY.starting_point"
       ],
       "input": {
@@ -2643,6 +2646,7 @@
       "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
       "sourceNote": "Married, federal joint return, status 2 (separately on a combined return): taxpayer's wages 30,000, spouse's 50,000, the taxpayer's net operating loss deduction 100,000. Federal AGI = -20,000 = column A 50,000 (spouse) + column B 30,000 - 100,000 = -70,000 (packet: \"Each spouse must claim his or her own income and deductions\"). Schedule M line 4, column B adds 100,000. Line 9: A 50,000, B 30,000; less 3,270 each: 46,730 and 26,730.",
       "covers": [
+        "KY.business_income.net_operating_loss",
         "KY.starting_point",
         "KY.filing_status_requirements"
       ],
@@ -3978,6 +3982,123 @@
       },
       "expect": {
         "stateReturnsCalc.KY.lines.MGI-d": 30000
+      }
+    },
+    {
+      "id": "KY.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "KY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line M-4: 10,000; line 7: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "KY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-4": 10000,
+        "stateReturnsCalc.KY.lines.7": 100000
+      }
+    },
+    {
+      "id": "KY.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "KY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line M-4: 10,000; line 7: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "KY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-4": 10000,
+        "stateReturnsCalc.KY.lines.7": 100000
+      }
+    },
+    {
+      "id": "KY.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "KY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line M-4: 10,000; line 7: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "KY.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KY",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-4": 10000,
+        "stateReturnsCalc.KY.lines.7": 100000
       }
     }
   ]

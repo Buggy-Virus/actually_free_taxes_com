@@ -24,7 +24,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumLeftOutOfFederalIncome, lumpSumTotal } from './lump-sum-distribution.js';
 import { ageAtEndOfYear } from '../household.js';
 
@@ -322,7 +323,7 @@ function computeMi(ctx: StateContext, rules: MiYearRules): StateComputation {
   const typedLine = (line: string) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
   ['3', '4', '5', '6', '7'].forEach(l => { S[l] = typedLine(l); });
   // Line 7: "Residents, enter the amount of the federal NOL deduction to the extent included in AGI" (MI-1040 book).
-  S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule 1 line 7', 'Enter a Michigan loss (line 30, Form 5674) under the Michigan inputs.'));
+  S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule 1 line 7'));
   // Line 8: non-qualified 529 / MiABLE withdrawals and the other additions.
   const edu = panelRows(ctx, 'mi-529');
   S['8'] = dollars(edu.reduce((s, r) => s + pos(r.nonQualifiedWithdrawals), 0)) + typedLine('8');
@@ -711,6 +712,11 @@ export const MI: StateModule<MiYearRules> = {
   },
   // Booklet p. 7: "Illinois, Indiana, Kentucky, Minnesota, Ohio, and Wisconsin have reciprocal agreements with Michigan."
   treatmentOfFederalLossAmounts: {
+    // MCL 206.30(1)(m) and (n); Schedule 1 line 7 adds the federal deduction back, line 30 is the Michigan loss.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'Michigan adds it back (Schedule 1 line 7) and allows its own loss (line 30, Form 5674), which this app does not figure: enter it under the Michigan inputs.',
+    },
     excessBusinessLoss: {
       kind: 'own_rule_not_figured', fromTaxYear: 2024,
       sentenceOnReturn: 'Michigan has its own form for a limited business loss (Form MI-461), which this app does not fill in: your federal excess business loss is kept. Check Form MI-461 before you file.',

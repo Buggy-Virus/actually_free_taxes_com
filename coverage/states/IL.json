@@ -220,7 +220,7 @@
       "authority": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf",
       "status": "partial",
       "engineFile": "src/state-rules/il.ts",
-      "engineAnchor": "const agi = r2(federalAdjustedGrossIncomeOnForm(fed) + federalLoss.notUsed);",
+      "engineAnchor": "const agi = r2(federalAdjustedGrossIncomeOnForm(fed) + federalLoss.partNotUsed);",
       "testFile": "coverage/cases/states/IL.json",
       "testAnchor": "IL.2025.excess_business_loss_follows_federal_limit",
       "gap": "The Illinois statute was not read (its site could not be reached), so this rests on the form: line 1 is federal adjusted gross income and no Schedule M line names the limit.",
@@ -228,6 +228,23 @@
         "date": "2026-12-29",
         "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040.pdf",
         "finding": "Form IL-1040 line 1 is federal adjusted gross income, and no Schedule M line changes the business loss limit. The Illinois statute site could not be reached. The federal limit did not change its rules for 2024 and 2025, so an older conformity date gives the same result in those years."
+      }
+    },
+    {
+      "id": "IL.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: limited to the part that lowered federal taxable income (line 1)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/il.ts",
+      "engineAnchor": "amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossUse(contextOfReturn.federal).partThatWasUsed,",
+      "testFile": "coverage/cases/states/IL.json",
+      "testAnchor": "IL.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+        "finding": "Form IL-1040 instructions 2024 and 2025, Line 1: the loss \"is limited to the amount used in this tax year to reduce your federal taxable income\". Schedule NR line 19 and Schedule CR line 15 have the same limit; Schedule CR Column B takes \"net operating loss (NOL) carryforwards\" of a business outside Illinois. No 2026 instructions yet: the 2025 rule is used. Carry years are the federal ones."
       }
     },
     {

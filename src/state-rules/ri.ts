@@ -855,6 +855,10 @@ export const RI: StateModule<RiYearRules> = {
     return { taxable, tax: r2(riScheduleTax(taxable, rules)), deduction };
   },
   // Rhode Island has no reciprocal agreements.
+  treatmentOfFederalLossAmounts: {
+    // R.I. Gen. Laws 44-30-87.1: no carryback, and a carryforward as it is used on the federal return.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

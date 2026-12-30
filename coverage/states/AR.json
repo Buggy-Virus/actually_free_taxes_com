@@ -228,6 +228,24 @@
       }
     },
     {
+      "id": "AR.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: left out; Arkansas loss from Form AR1000NOL",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+      "status": "partial",
+      "gap": "Form AR1000NOL: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ar.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/AR.json",
+      "testAnchor": "AR.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
+        "finding": "AR-OI instructions 2024 line 12 and 2025 line 13: \"Net operating loss: Enter the amount claimed as a deduction. Attach Form AR1000NOL.\" Booklets 2024 and 2025: \"NOL carrybacks not allowed.\" No 2026 booklet yet: the 2025 rule is used. The number of years forward was not read (AR1000NOL could not be found, Ark. Code 26-51-427 on law.justia.com answered 403)."
+      }
+    },
+    {
       "id": "AR.credit_other_states",
       "category": "credit_other_states",
       "title": "Other State Tax Credit (AR1000TC line 2): lesser of the other states' tax and the Arkansas tax on that income (Steps 1-3)",

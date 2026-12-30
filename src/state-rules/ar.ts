@@ -1409,6 +1409,14 @@ export const AR: StateModule<ArYearRules> = {
     return { taxable, tax: arTableTax(taxable, rules), deduction };
   },
   // Booklet: Arkansas has no reciprocal agreements (the Texarkana exemption is AR1000ADJ line 1).
+  treatmentOfFederalLossAmounts: {
+    // AR-OI instructions (2024 line 12, 2025 line 13): Arkansas deducts its own loss, from Form AR1000NOL; carrybacks
+    // are not allowed.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: taxYearOfReturn => `Arkansas allows its own loss from an earlier year (AR-OI line ${taxYearOfReturn < 2025 ? 12 : 13}, Form AR1000NOL), which this app does not figure: enter it under Arkansas other income (AR-OI), "Arkansas net operating loss".`,
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

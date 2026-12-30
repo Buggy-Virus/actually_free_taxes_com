@@ -950,6 +950,14 @@ export const MS: StateModule<MsYearRules> = {
   },
   // No reciprocal agreements: Pub 89-700-25 (Income Tax Withholding Instructions, section 5) subjects a nonresident's
   // wages for services in Mississippi to withholding with no exception for any state; the booklets name none.
+  treatmentOfFederalLossAmounts: {
+    // Miss. Code 27-7-17(1)(l): Mississippi figures its own loss (back 2 years, forward 20). Form 80-105 adds up its
+    // own income lines.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'Mississippi allows its own loss from an earlier year, which this app does not figure: enter it as a deduction under "Mississippi other income (Schedule N)".',
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

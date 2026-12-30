@@ -27,7 +27,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack, federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { formRatio } from './residency.js';
 
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
@@ -55,6 +56,8 @@ export interface NeYearRules extends StateYearRulesBase {
   exemptionCredit: number;
   /** Line 44 (2024 line 42): share of the federal EIC. */
   eicRate: number;
+  /** Nebraska Earned Income Worksheet: earned income plus the net operating loss must be less, for 0, 1, 2, 3 or more children. */
+  earnedIncomeWorksheetLimits: { joint: [number, number, number, number]; other: [number, number, number, number] };
   /** Schedule I: Nebraska College Savings Program and Enable contributions, per return (separate: half). */
   savingsCap: number;
   /** Child care: AGI limit for the refundable credit; 25% nonrefundable above it; Form 2441N decimals. */
@@ -131,6 +134,8 @@ export const NE_RULES: Partial<Record<TaxYear, NeYearRules>> = {
       single: { base: 8350, perBox: 1950, maxBoxes: 2 }, joint: { base: 16700, perBox: 1600, maxBoxes: 4 },
       qss: { base: 16700, perBox: 1600, maxBoxes: 2 }, mfs: { base: 8350, perBox: 1600, maxBoxes: 4 }, hoh: { base: 12250, perBox: 1950, maxBoxes: 2 },
     },
+    // Booklet, "Nebraska Earned Income Worksheet for Taxpayers Claiming a Net Operating Loss Deduction".
+    earnedIncomeWorksheetLimits: { joint: [25511, 56004, 62688, 66819], other: [18591, 49084, 55768, 59899] },
     exemptionCredit: 166,
     childCare: { agiLimit: 29000, nonrefRate: 0.25, federalDecimal: fedDecimal(0.35), stateDecimal: STATE_DECIMAL },
     ...COMMON,
@@ -144,6 +149,7 @@ export const NE_RULES: Partial<Record<TaxYear, NeYearRules>> = {
       single: { base: 8600, perBox: 2000, maxBoxes: 2 }, joint: { base: 17200, perBox: 1650, maxBoxes: 4 },
       qss: { base: 17200, perBox: 1650, maxBoxes: 2 }, mfs: { base: 8600, perBox: 1650, maxBoxes: 4 }, hoh: { base: 12600, perBox: 2000, maxBoxes: 2 },
     },
+    earnedIncomeWorksheetLimits: { joint: [26214, 57554, 64430, 68675], other: [19104, 50434, 57310, 61555] },
     exemptionCredit: 171,
     childCare: { agiLimit: 29000, nonrefRate: 0.25, federalDecimal: fedDecimal(0.35), stateDecimal: STATE_DECIMAL },
     ...COMMON,
@@ -157,6 +163,9 @@ export const NE_RULES: Partial<Record<TaxYear, NeYearRules>> = {
       single: { base: 8850, perBox: 2000, maxBoxes: 2 }, joint: { base: 17700, perBox: 1650, maxBoxes: 4 },
       qss: { base: 17700, perBox: 1650, maxBoxes: 2 }, mfs: { base: 8850, perBox: 1650, maxBoxes: 4 }, hoh: { base: 12950, perBox: 2000, maxBoxes: 2 },
     },
+    // The 2026 booklet is not published. In 2024 and 2025 the limits were the federal completed phase-out amounts, so these are
+    // the federal ones of 2026 (Rev. Proc. 2025-32 sec. 4.06) (agent's reading, 2026-12-29).
+    earnedIncomeWorksheetLimits: { joint: [26820, 58863, 65899, 70244], other: [19540, 51593, 58629, 62974] },
     exemptionCredit: 176,
     childCare: { agiLimit: 29000, nonrefRate: 0.25, federalDecimal: fedDecimal(0.50), stateDecimal: STATE_DECIMAL },
     ...COMMON,
@@ -256,7 +265,7 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
   const increases = ['collegeRecapture', 'enableRecapture', 'federalNol', 'scorpLoss', 'ptet', 'relocationRecapture', 'bullionLoss', 'foodDonation', 'bonusDepreciationAddback', 'researchAddback', 'otherIncrease'];
   increases.forEach(k => { I[k] = typedSum(k); });
   // Line 7: "Enter the amount of the federal net operating loss carryforward deduction claimed on your federal return."
-  I['federalNol'] = dollars(federalNetOperatingLossAddBack(ctx, notes, I['federalNol'], 'Schedule I line 7', 'Enter a Nebraska loss carryforward (line 27) under the Nebraska inputs.'));
+  I['federalNol'] = dollars(federalNetOperatingLossAddBack(ctx, notes, I['federalNol'], 'Schedule I line 7'));
   I['increase'] = I['3'] + I['nfc'] + increases.reduce((s, k) => s + I[k], 0);
   lines['12'] = I['increase'];
 
@@ -359,12 +368,19 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
   } else {
     lines[L.childCareRef] = 0;
   }
-  // Earned income credit: 10% of the federal EIC (none when the earned income plus a federal NOL carryforward is over the
-  // worksheet limit; the NOL case is left to the user's entry).
+  // Earned income credit: 10% of the federal EIC. With a net operating loss deduction (Schedule 1 line 8a) the Nebraska
+  // Earned Income Worksheet takes the whole credit away when earned income plus that deduction reaches the limit.
   const fedEic = dollars(pos(fed.creditsCalc.eitc));
   lines['98'] = fedEic;
   lines['97'] = fed.creditsCalc.eic ? fed.creditsCalc.eic.childrenColumn : 0;
-  lines[L.eic] = facts.eicNolDisqualified ? 0 : dollars(fedEic * rules.eicRate);
+  const federalLossDeduction = federalNetOperatingLossDeduction(fed);
+  const earnedIncomeLimit = (joint ? rules.earnedIncomeWorksheetLimits.joint : rules.earnedIncomeWorksheetLimits.other)[Math.min(3, lines['97'])];
+  lines['EIC-1'] = federalLossDeduction ? dollars(num(fed.creditsCalc.eic?.earnedIncome)) : 0;
+  lines['EIC-2'] = dollars(federalLossDeduction);
+  lines['EIC-3'] = lines['EIC-1'] + lines['EIC-2'];
+  const isOverEarnedIncomeLimit = federalLossDeduction > 0 && lines['EIC-3'] >= earnedIncomeLimit;
+  lines[L.eic] = isOverEarnedIncomeLimit ? 0 : dollars(fedEic * rules.eicRate);
+  if (federalLossDeduction && fedEic) notes.push(`Nebraska Earned Income Worksheet: earned income + federal net operating loss deduction = $${lines['EIC-1'].toLocaleString('en-US')} + $${lines['EIC-2'].toLocaleString('en-US')} = $${lines['EIC-3'].toLocaleString('en-US')}. ${isOverEarnedIncomeLimit ? `That is not less than $${earnedIncomeLimit.toLocaleString('en-US')}, so there is no Nebraska earned income credit.` : `That is less than $${earnedIncomeLimit.toLocaleString('en-US')}, so the Nebraska earned income credit is allowed.`}`);
   lines[L.ptc] = credSum('ptc');
   // 2026 line 52: 10% of the federal adoption credit (Schedule 3 line 6c, or the amount entered when it is figured elsewhere).
   if (L.adoption) lines[L.adoption] = dollars((pos(sch3['6c']) || pos(facts.federalAdoptionCredit)) * 0.10);
@@ -723,7 +739,6 @@ const PANELS: StatePanelDef[] = [
       { key: 'enableContributions', label: 'Contributions to Nebraska Enable (ABLE) accounts', kind: 'money' },
       { key: 'lumpSumTax4972', label: 'Line 16a: federal tax on lump-sum distributions (Form 4972; blank: from the federal form)', kind: 'money' },
       { key: 'spouseExemptionMfs', label: 'Married filing separately: you can claim a personal exemption for your spouse (spouse boxes on line 2a count)', kind: 'check' },
-      { key: 'eicNolDisqualified', label: 'Earned income plus a federal NOL carryforward is over the Nebraska Earned Income Worksheet limit', kind: 'check' },
       { key: 'federalAdoptionCredit', label: '2026 line 52: federal adoption credit', kind: 'money' },
     ],
   },
@@ -787,6 +802,14 @@ export const NE: StateModule<NeYearRules> = {
     return { taxable, tax: neTax(taxable, st.schedule, rules), deduction };
   },
   // Nebraska has no reciprocal agreements: nonresidents report all Nebraska-source income on Schedule III.
+  treatmentOfFederalLossAmounts: {
+    // Schedule I line 7 adds the federal deduction back; the Nebraska loss is on line 24 (2024), 27 (2025) or 30 (2026
+    // form). Neb. Rev. Stat. 77-2716(2).
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: taxYearOfReturn => `Nebraska adds it back (Schedule I line 7) and allows its own loss (Form NOL, Schedule I line ${taxYearOfReturn < 2025 ? 24 : taxYearOfReturn < 2026 ? 27 : 30}), which this app does not figure: enter it under the Nebraska inputs.`,
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

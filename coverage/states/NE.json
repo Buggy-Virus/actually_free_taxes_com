@@ -237,6 +237,24 @@
       }
     },
     {
+      "id": "NE.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule I line 7); Nebraska loss from Form NOL",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716",
+      "status": "partial",
+      "gap": "Form NOL, Schedule I line 24, 27 or 30: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ne.ts",
+      "engineAnchor": "'Schedule I line 7'",
+      "testFile": "coverage/cases/states/NE.json",
+      "testAnchor": "NE.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716",
+        "finding": "Neb. Rev. Stat. 77-2716(2): the state allows a loss \"derived from or connected with Nebraska sources\". Booklets 2024 and 2025 and the 2026 schedules: line 7 adds the federal deduction back; the Nebraska loss is on line 24 (2024), 27 (2025), 30 (2026)."
+      }
+    },
+    {
       "id": "NE.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state (Schedule II, full-year residents)",
@@ -310,12 +328,12 @@
       "form": "Form 1040N, line 29",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
-      "engineAnchor": "lines[L.eic] = facts.eicNolDisqualified ? 0 : dollars(fedEic * rules.eicRate);",
-      "gap": "10% of the federal EIC, refundable. The Nebraska Earned Income Worksheet for filers with a federal NOL carryforward is a yes / no the user answers; it is not figured.",
+      "engineAnchor": "lines[L.eic] = isOverEarnedIncomeLimit ? 0 : dollars(fedEic * rules.eicRate);",
+      "gap": "2026: the booklet with the Nebraska Earned Income Worksheet limits is not published, so the federal completed phase-out amounts of 2026 are used, as they were the limits in 2024 and 2025 (docs/owner_actions.md B90).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
-        "finding": "Line 44 (2024 line 42): 10% of the federal credit on line 27a; NOL worksheet limits (2025: 61,555 / 57,310 / 50,434 / 19,104, joint 68,675 / 64,430 / 57,554 / 26,214)."
+        "finding": "Line 44 (2024 line 42): 10% of the federal credit on line 27a; NOL worksheet limits (2025: 61,555 / 57,310 / 50,434 / 19,104, joint 68,675 / 64,430 / 57,554 / 26,214). 2026-12-29: the Nebraska Earned Income Worksheet of the 2024 and 2025 booklets is figured (earned income + Schedule 1 line 8a against the limit by children; 2024: 59,899 / 55,768 / 49,084 / 18,591, joint 66,819 / 62,688 / 56,004 / 25,511). A loss alone does not bar the credit; reaching the limit does."
       },
       "testAnchor": "NE.2025.hoh_40k_one_child_eic",
       "engineFile": "src/state-rules/ne.ts",

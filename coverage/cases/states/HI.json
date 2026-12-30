@@ -3144,6 +3144,7 @@
       "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in HI; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the HI period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In HI: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "HI.business_income.net_operating_loss",
         "HI.part_year"
       ],
       "input": {
@@ -3451,6 +3452,7 @@
       "source": "https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0235/HRS_0235-0007.htm",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: section 235-7(d): \"the net operating loss deduction provisions of the Internal Revenue Code shall apply\". Starting point 40,000.",
       "covers": [
+        "HI.business_income.net_operating_loss",
         "HI.starting_point"
       ],
       "input": {
@@ -3489,6 +3491,7 @@
       "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. HI keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "HI.business_income.net_operating_loss",
         "HI.part_year"
       ],
       "input": {
@@ -6330,6 +6333,123 @@
       },
       "expect": {
         "stateReturnsCalc.HI.lines.7": 344000
+      }
+    },
+    {
+      "id": "HI.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n11ins.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 12: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 90000,
+        "stateReturnsCalc.HI.lines.12": 90000
+      }
+    },
+    {
+      "id": "HI.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 12: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 90000,
+        "stateReturnsCalc.HI.lines.12": 90000
+      }
+    },
+    {
+      "id": "HI.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "HI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2026/n11ins.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 12: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "HI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.lines.7": 90000,
+        "stateReturnsCalc.HI.lines.12": 90000
       }
     }
   ]

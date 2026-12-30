@@ -713,6 +713,10 @@ export const KS: StateModule<KsYearRules> = {
   },
   // Kansas has no reciprocal agreements: employers withhold Kansas tax on all pay for services performed in Kansas
   // (KW-100 Withholding Tax Guide), and a nonresident with Kansas-source income must file whatever the amount (ip25 p. 3).
+  treatmentOfFederalLossAmounts: {
+    // K.S.A. 79-32,117(b)(iii): the add-back of the federal deduction ended with tax year 2016.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

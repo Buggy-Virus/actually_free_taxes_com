@@ -846,6 +846,11 @@ export const DC: StateModule<DcYearRules> = {
   // WP-M1: Form D-40 for the period of DC domicile, deductions and credits prorated by days (computeDc's `py` branches).
   partYear: { method: 'prorated_deductions', form: 'Form D-40 (part-year resident)', compute: computeDcPartYear },
   // Maryland and Virginia list DC in their reciprocal agreements; DC taxes no nonresident's wages at all (see above).
+  treatmentOfFederalLossAmounts: {
+    // D.C. Code 47-1803.02 and 47-1803.03(a)(14): the rules for a District loss are for businesses and corporations,
+    // not individuals.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   reciprocalWith: DC_RECIPROCAL,
   panels: PANELS,
 };

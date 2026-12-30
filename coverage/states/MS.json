@@ -215,6 +215,24 @@
       "verified": null
     },
     {
+      "id": "MS.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: left out; Mississippi loss of its own",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://billstatus.ls.state.ms.us/documents/2023/html/HB/1700-1799/HB1733SG.htm",
+      "status": "partial",
+      "gap": "Entered as a Schedule N deduction: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/MS.json",
+      "testAnchor": "MS.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://billstatus.ls.state.ms.us/documents/2023/html/HB/1700-1799/HB1733SG.htm",
+        "finding": "Miss. Code 27-7-17(1)(l), as printed in 2023 House Bill 1733: \"a net operating loss carryback to each of the two (2) taxable years preceding\" and \"a net operating loss carryover to each of the twenty (20) taxable years following\"; the loss is the excess of Mississippi deductions over gross income. dor.ms.gov answers 403 from here, so no form was read."
+      }
+    },
+    {
       "id": "MS.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state",

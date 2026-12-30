@@ -234,6 +234,23 @@
       }
     },
     {
+      "id": "MT.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction since 2024; left out of the nonresident ratio",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "S['16a'] = dollars(col('9').federal - col('s1-8a').federal",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Form 2 instructions 2024 and 2025: the start is federal taxable income, and the Montana loss was repealed for 2024 on (a one-time transition adjustment is typed). Schedule II line 13: net operating losses \"are not included in the numerator or denominator\". No 2026 instructions yet. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "MT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state or country (Schedule III Part II)",

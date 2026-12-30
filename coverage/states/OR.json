@@ -277,6 +277,23 @@
       }
     },
     {
+      "id": "OR.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction, less a loss from outside Oregon while a nonresident (addition 116)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "const typedNetOperatingLossAddition = (contextOfReturn: StateContext): number =>",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "ORS 316.028; Publication OR-17 2024 and 2025, \"Net operating losses\" [Addition code 116] [Subtraction code 321]: figured as the federal loss, without U.S. interest and without a loss from outside Oregon while a nonresident. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "OR.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to another state (credit code 802)",

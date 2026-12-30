@@ -31,7 +31,8 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
-import { federalNetOperatingLossAddBack, form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { form4797Amounts, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumForms, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { noteForTypedAmountsWithoutPerson, typedAmountsOfEachSpouse } from './typed-amounts-of-each-spouse.js';
 
@@ -289,10 +290,10 @@ function gatherFacts(ctx: StateContext, rules: KyYearRules): KyFacts {
   const lossNotes: string[] = [];
   const typedLossAddBack = M['4'].taxpayer + M['4'].spouse;
   if (!typedLossAddBack) {
-    const lossAddBack = federalNetOperatingLossAddBack(ctx, lossNotes, 0, 'Schedule M line 4', 'Enter a Kentucky loss (line 16, Schedule KNOL) under the Kentucky inputs.');
+    const lossAddBack = federalNetOperatingLossAddBack(ctx, lossNotes, 0, 'Schedule M line 4');
     M['4'].spouse = Math.min(lossAddBack, typedAmountsOfEachSpouse(ctx).netOperatingLoss.spouse);
     M['4'].taxpayer = lossAddBack - M['4'].spouse;
-  } else federalNetOperatingLossAddBack(ctx, lossNotes, typedLossAddBack, 'Schedule M line 4', '');
+  } else federalNetOperatingLossAddBack(ctx, lossNotes, typedLossAddBack, 'Schedule M line 4');
   Object.keys(M).forEach(l => { M[l].taxpayer = dollars(M[l].taxpayer); M[l].spouse = dollars(M[l].spouse); });
 
   // Schedule ITC Section A (business incentive and other credits), typed per line and person; line 13 taxes.
@@ -846,6 +847,11 @@ export const KY: StateModule<KyYearRules> = {
   },
   // Schedule ITC instructions, Reciprocal States: Illinois, Indiana, Michigan, Ohio, Virginia, West Virginia, Wisconsin.
   treatmentOfFederalLossAmounts: {
+    // KRS 141.019; Schedule M line 4 adds the federal deduction back, line 16 is the Kentucky loss.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'Kentucky adds it back (Schedule M line 4) and allows its own loss (line 16, Schedule KNOL), which this app does not figure: enter it under the Kentucky inputs.',
+    },
     excessBusinessLoss: {
       kind: 'own_rule_not_figured', fromTaxYear: 2024,
       sentenceOnReturn: 'Kentucky figures its own limit on business losses on Form 461-K, which this app does not fill in: your federal excess business loss is kept. If Kentucky depreciation differs from yours on the federal return, figure Form 461-K and enter the difference on Schedule M.',

@@ -1830,6 +1830,7 @@
       "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in NE; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the NE period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The NE part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. The federal loss is added back on Schedule I line 7 (typed) and a Nebraska loss has its own line.",
       "covers": [
+        "NE.business_income.net_operating_loss",
         "NE.part_year"
       ],
       "input": {
@@ -1926,6 +1927,7 @@
       "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in Nebraska; a federal net operating loss of 20,000 (unassigned) and a Nebraska net operating loss carryforward of 5,000 typed for Schedule I. Schedule III line 1 lists \"net operating loss carryforward\": 60,000 - 5,000 = 55,000.",
       "covers": [
+        "NE.business_income.net_operating_loss",
         "NE.part_year"
       ],
       "input": {
@@ -2006,6 +2008,7 @@
       "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
       "sourceNote": "Wages 100,000 and a federal net operating loss deduction (Schedule 1 line 8a) of 10,000, so federal AGI is 90,000. 2026 Schedule I line 7, \"Federal net operating loss deduction\" (the 2025 booklet: \"You must include this loss as an increase to AGI\"). Form 1040N line 5 = 90,000, line 12 = 10,000; line 14 = 90,000 - 8,850 + 10,000 = 91,150.",
       "covers": [
+        "NE.business_income.net_operating_loss",
         "NE.additions_subtractions"
       ],
       "input": {
@@ -2253,6 +2256,7 @@
       "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1040N line 5 -40,000; line 11 = -40,000 - 8,600 = -48,600; Schedule I line 7 adds 100,000 (line 12); line 14 = 51,400.",
       "covers": [
+        "NE.business_income.net_operating_loss",
         "NE.starting_point"
       ],
       "input": {
@@ -2294,6 +2298,7 @@
       "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "sourceNote": "Single, wages 60,000, a net operating loss of 100,000 from 2010, deducted in full (losses from before 2018 have no 80% limit): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 1040N line 5 -40,000; line 11 = -40,000 - 8,600 = -48,600; Schedule I line 7 adds 100,000 (line 12); line 14 = 51,400.",
       "covers": [
+        "NE.business_income.net_operating_loss",
         "NE.starting_point"
       ],
       "input": {
@@ -2625,6 +2630,441 @@
       },
       "expect": {
         "stateReturnsCalc.NE.lines.5": 344000
+      }
+    },
+    {
+      "id": "NE.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line SchI-federalNol: 10,000; line 12: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.SchI-federalNol": 10000,
+        "stateReturnsCalc.NE.lines.12": 10000
+      }
+    },
+    {
+      "id": "NE.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line SchI-federalNol: 10,000; line 12: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.SchI-federalNol": 10000,
+        "stateReturnsCalc.NE.lines.12": 10000
+      }
+    },
+    {
+      "id": "NE.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "NE",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line SchI-federalNol: 10,000; line 12: 10,000. (Read 2026-12-29.)",
+      "covers": [
+        "NE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.SchI-federalNol": 10000,
+        "stateReturnsCalc.NE.lines.12": 10000
+      }
+    },
+    {
+      "id": "NE.2024.earned_income_credit_allowed_under_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 9,083. Federal credit by the row 40,000 to 40,050: 4,213 - 15.98% x (40,025 - 22,720) = 1,448. Nebraska Earned Income Worksheet line 3 = 40,000 + 9,083 = 49,083, which is less than 49,084: 10% = 145. (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 9083
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1448,
+        "stateReturnsCalc.NE.lines.EIC-3": 49083,
+        "stateReturnsCalc.NE.lines.42": 145
+      }
+    },
+    {
+      "id": "NE.2024.earned_income_credit_not_allowed_at_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 9,084. Federal credit by the row 40,000 to 40,050: 4,213 - 15.98% x (40,025 - 22,720) = 1,448. Nebraska Earned Income Worksheet line 3 = 40,000 + 9,084 = 49,084, which is not less than 49,084: no Nebraska credit. (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 9084
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1448,
+        "stateReturnsCalc.NE.lines.EIC-3": 49084,
+        "stateReturnsCalc.NE.lines.42": 0
+      }
+    },
+    {
+      "id": "NE.2025.earned_income_credit_allowed_under_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 10,433. Federal credit by the row 40,000 to 40,050: 4,328 - 15.98% x (40,025 - 23,350) = 1,663. Nebraska Earned Income Worksheet line 3 = 40,000 + 10,433 = 50,433, which is less than 50,434: 10% = 166. (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10433
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1663,
+        "stateReturnsCalc.NE.lines.EIC-3": 50433,
+        "stateReturnsCalc.NE.lines.44": 166
+      }
+    },
+    {
+      "id": "NE.2025.earned_income_credit_not_allowed_at_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 10,434. Federal credit by the row 40,000 to 40,050: 4,328 - 15.98% x (40,025 - 23,350) = 1,663. Nebraska Earned Income Worksheet line 3 = 40,000 + 10,434 = 50,434, which is not less than 50,434: no Nebraska credit. (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10434
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1663,
+        "stateReturnsCalc.NE.lines.EIC-3": 50434,
+        "stateReturnsCalc.NE.lines.44": 0
+      }
+    },
+    {
+      "id": "NE.2026.earned_income_credit_allowed_under_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 11,592. Federal credit by the row 40,000 to 40,050: 4,427 - 15.98% x (40,025 - 23,890) = 1,849. Nebraska Earned Income Worksheet line 3 = 40,000 + 11,592 = 51,592, which is less than 51,593: 10% = 185. (2026 limit: the federal completed phase-out amount, Rev. Proc. 2025-32.) (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 11592
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1849,
+        "stateReturnsCalc.NE.lines.EIC-3": 51592,
+        "stateReturnsCalc.NE.lines.44": 185
+      }
+    },
+    {
+      "id": "NE.2026.earned_income_credit_not_allowed_at_worksheet_limit",
+      "jurisdiction": "NE",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n_schs.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and a federal net operating loss deduction of 11,593. Federal credit by the row 40,000 to 40,050: 4,427 - 15.98% x (40,025 - 23,890) = 1,849. Nebraska Earned Income Worksheet line 3 = 40,000 + 11,593 = 51,593, which is not less than 51,593: no Nebraska credit. (2026 limit: the federal completed phase-out amount, Rev. Proc. 2025-32.) (Read 2026-12-29.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 11593
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 1849,
+        "stateReturnsCalc.NE.lines.EIC-3": 51593,
+        "stateReturnsCalc.NE.lines.44": 0
       }
     }
   ]

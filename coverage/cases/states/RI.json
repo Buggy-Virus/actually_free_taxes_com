@@ -2694,6 +2694,7 @@
       "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025%201040NR%20Instructions_d.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in RI; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the RI period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In RI: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "RI.business_income.net_operating_loss",
         "RI.part_year"
       ],
       "input": {
@@ -2960,6 +2961,7 @@
       "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: a carryforward counts \"to the extent that the carry forward is used on the federal return\". Starting point 40,000.",
       "covers": [
+        "RI.business_income.net_operating_loss",
         "RI.starting_point"
       ],
       "input": {
@@ -3340,6 +3342,123 @@
       },
       "expect": {
         "stateReturnsCalc.RI.lines.1": 344000
+      }
+    },
+    {
+      "id": "RI.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "RI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%201040R%20Instructions%20-%20updated%2012092024.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 90000,
+        "stateReturnsCalc.RI.lines.3": 90000
+      }
+    },
+    {
+      "id": "RI.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "RI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 90000,
+        "stateReturnsCalc.RI.lines.3": 90000
+      }
+    },
+    {
+      "id": "RI.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "RI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "RI.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 90000,
+        "stateReturnsCalc.RI.lines.3": 90000
       }
     }
   ]

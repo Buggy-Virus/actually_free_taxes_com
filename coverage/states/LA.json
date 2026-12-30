@@ -220,6 +220,24 @@
       }
     },
     {
+      "id": "LA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction; an add-back for a loss of an entity taxed itself",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.legis.la.gov/legis/Law.aspx?d=101760",
+      "status": "partial",
+      "gap": "The pro forma Form 1040, where the Louisiana loss differs. The federal amount is kept, and the return says so.",
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/LA.json",
+      "testAnchor": "LA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.legis.la.gov/legis/Law.aspx?d=101760",
+        "finding": "R.S. 47:293 starts from federal adjusted gross income. Instructions 2024 and 2025: mark the NOL box and attach a schedule of the loss with a pro forma federal return; add back \"any net operating loss carried forward from a tax year in which the election was made\" by a pass-through entity (Schedule E). Carry years are the federal ones."
+      }
+    },
+    {
       "id": "LA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states (Form R-10606 into Schedule C line 1)",

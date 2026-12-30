@@ -291,6 +291,24 @@
       }
     },
     {
+      "id": "CA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Schedule CA line 8a); California loss from FTB 3805V",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+      "status": "partial",
+      "gap": "Form FTB 3805V, line 9b2: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/ca.ts",
+      "engineAnchor": "add(Cc, 's1-8a', federalLossDeduction);",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+        "finding": "Schedule CA (540) instructions 2024 and 2025: the federal deduction goes in column C, and the California loss from form FTB 3805V on line 9b2. FTB 3805V instructions 2025 and 2026: forward 20 years, no carryback; suspended for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more (not a disaster loss)."
+      }
+    },
+    {
       "id": "CA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for net income taxes paid to other states (Schedule S)",

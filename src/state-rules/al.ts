@@ -518,7 +518,6 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const typedLossTax = alTaxFromLossForm(ctx);
   L['17'] = typedLossTax ?? tax.tax;
   if (typedLossTax !== undefined) notes.push('Line 17 is the tax you entered from Form NOL-85A; attach the form.');
-  else if (federalLoss && ctx.residency === 'resident') notes.push('Alabama does not take the federal net operating loss deduction. If you have an Alabama loss from another year, figure the tax on Form NOL-85A and enter it under the Alabama credits and other taxes (Form 40 line 17).');
   const cr = panelRows(ctx, 'al-credits')[0] || {};
   // Schedule OC Section B Part A (Schedule CR): only on Form 40, never on Form 40NR.
   const osc: OtherStateCreditResult = ctx.residency === 'nonresident' ? { total: 0, credited: [], lines: {}, notes: [] }
@@ -1025,6 +1024,12 @@ export const AL: StateModule<AlYearRules> = {
   // 2026-08-25) names only the 30-day safe harbor of Act 2025-334 and the federal carrier rules as exceptions to taxing
   // wages for work in Alabama; Form 40NR line 5 Column C takes all wages earned in Alabama.
   treatmentOfFederalLossAmounts: {
+    // The booklets for Forms 40 and 40NR (2024, 2025): "Net operating losses are not allowed as a deduction" there,
+    // "only on Form NOL-85A".
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'Alabama allows a loss of an earlier year only through its own Forms NOL-85 and NOL-85A, which this app does not figure: enter the tax from Form NOL-85A under the Alabama inputs. Alabama has no limit on the business loss of a year, so an excess business loss that your federal return carried forward was already deducted in Alabama in the year it arose: do not count it again.',
+    },
     // The Department's summary of P.L. 119-21 says that IRC 461(l) is not "Tied to Federal" (2026 on). For 2024 and 2025 the
     // reading is of Code of Alabama 40-18-15(a): it names the federal rules that take a loss away, and 461(l) is not there.
     excessBusinessLoss: {

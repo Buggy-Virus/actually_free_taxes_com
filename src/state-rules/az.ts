@@ -26,7 +26,8 @@
  */
 import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { formRatio } from './residency.js';
 
@@ -161,6 +162,10 @@ const SUBTRACTIONS: [string, string][] = [
   ['V', '36V: other adjustments'],
 ];
 
+/** Line 18K as typed: the part of the federal net operating loss deduction that Arizona does not allow. */
+const typedNonArizonaLoss = (contextOfReturn: StateContext): number =>
+  panelRows(contextOfReturn, 'az-additions').filter(arizonaAdditionRow => String(arizonaAdditionRow.code) === 'K').reduce((sumSoFar, arizonaAdditionRow) => sumSoFar + pos(arizonaAdditionRow.amount), 0);
+
 function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
   const year = ctx.year;
   const fedStatus = ctx.input.filingStatus;
@@ -218,7 +223,6 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
   L['15'] = dollars(Math.max(0, Math.max(0, exemptInterest) - pos(interest.arizonaExemptInterest) + pos(interest.otherStateInterestNotReported) - pos(interest.relatedExpenses)));
   const adds: Record<string, number> = {};
   panelRows(ctx, 'az-additions').forEach(r => { const c = String(r.code || 'S'); adds[c] = (adds[c] || 0) + dollars(pos(r.amount)); });
-  if (!adds['K']) noteFederalNetOperatingLossKept(ctx, notes, 'If the loss came from sources outside Arizona while you lived elsewhere, Arizona does not allow it: enter it under the Arizona other additions, 18K.');
   // Line 18, item C: "Arizona law does not provide for averaging. Enter the amount of the distribution that you treated as
   // ordinary income on your federal return." Form 140PY line 31: "received while an Arizona resident".
   if (!adds['C']) adds['C'] = dollars(lumpSumTotal(ctx, lumpSumOrdinaryPart, 'receivedAsResident'));
@@ -1015,6 +1019,15 @@ export const AZ: StateModule<AzYearRules> = {
     return { taxable, tax: r2(taxable * rules.rate), deduction };
   },
   // No wage reciprocity. The arrangement with CA, IN, OR and VA is a credit rule (Form 309 above), not reciprocity.
+  treatmentOfFederalLossAmounts: {
+    // Form 140 instructions, line 18K; A.R.S. 43-1021: a loss carried from a year of nonresidence is added back as far
+    // as it came from outside Arizona.
+    netOperatingLoss: {
+      kind: 'part_allowed',
+      amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - (contextOfReturn.residency === 'resident' ? typedNonArizonaLoss(contextOfReturn) : 0),
+      sentenceOnReturn: () => 'Arizona does not allow a loss from sources outside Arizona of a year you lived elsewhere: enter that part under the Arizona other additions, 18K.',
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

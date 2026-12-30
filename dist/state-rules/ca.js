@@ -392,8 +392,6 @@ function computeCa(ctx, rules) {
         notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more, so the California loss you entered (Schedule CA line 9b2) is not deducted. It carries forward for longer (form FTB 3805V).');
     else if (lossSuspended && federalLossDeduction)
         notes.push('California has suspended the net operating loss deduction for 2024 to 2026 when business income and modified AGI are both $1,000,000 or more. Do not enter a California loss, except a disaster loss, as a subtraction.');
-    else if (federalLossDeduction && !typedCaliforniaLoss && !lossCarryovers['9b1'])
-        notes.push('California does not take the federal net operating loss deduction. If you have a California loss carryover from form FTB 3805V, enter it under "Other California adjustments" (Schedule CA line 9b2), unless it is already in the other subtractions there.');
     // Section B line 8p: the federal excess business loss in column B, California's own (form FTB 3461) in column C; the loss
     // carried from earlier years in column B of line 8z.
     const businessLossLimit = caBusinessLossLimit(ctx);
@@ -1231,6 +1229,12 @@ export const CA = {
     },
     // California has no reciprocal agreements (Schedule S credits instead).
     treatmentOfFederalLossAmounts: {
+        // Schedule CA line 8a, column C, adds the federal deduction back; the California loss is on form FTB 3805V and
+        // line 9b2.
+        netOperatingLoss: {
+            kind: 'left_out',
+            sentenceOnReturn: () => 'California adds it back (Schedule CA line 8a) and allows its own loss from form FTB 3805V, which this app does not figure: enter that loss (line 9b2) under "Other California adjustments". For 2024 to 2026 California suspends the deduction when net business income and modified adjusted gross income are both $1,000,000 or more.',
+        },
         excessBusinessLoss: { kind: 'own_amount', amountInStateIncome: caExcessBusinessLossInIncome },
     },
     reciprocalWith: [],

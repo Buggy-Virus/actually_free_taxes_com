@@ -33,7 +33,8 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -339,7 +340,7 @@ function computeNc(ctx: StateContext, rules: NcYearRules): StateComputation {
     if (!S['13']) S['13'] = dollars(ofBothPeople(studentLoanDebtLeftOutFederally(ctx, STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN)));
   }
   // Line 7: "If you utilized a federal net operating loss ... enter the amount of the loss deducted" (D-401).
-  S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule S line 7', 'Enter a North Carolina loss (line 39, Form NC-NOL) under the North Carolina inputs.'));
+  S['7'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['7'], 'Schedule S line 7'));
   S['16'] = ADDITION_LINES.reduce((s, l) => s + S[l], 0);
 
   // ---- Schedule S, Part B (deductions).
@@ -680,6 +681,14 @@ export const NC: StateModule<NcYearRules> = {
     const deduction = rules.standardDeduction[ncFilingStatus(status).group];
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: taxable * rules.rate, deduction };
+  },
+  treatmentOfFederalLossAmounts: {
+    // G.S. 105-153.5(c)(6) adds the federal deduction back (Schedule S line 7); 105-153.5A allows the North Carolina
+    // loss.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'North Carolina adds it back (Schedule S line 7) and allows its own loss (line 39, Form NC-NOL), which this app does not figure: enter it under the North Carolina inputs.',
+    },
   },
   reciprocalWith: [], // North Carolina has no reciprocal wage agreements (D-401 2024 and 2025: none listed)
   panels: PANELS,

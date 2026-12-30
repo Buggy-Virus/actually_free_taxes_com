@@ -2581,6 +2581,7 @@
       "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in VA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the VA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In VA: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "VA.business_income.net_operating_loss",
         "VA.part_year"
       ],
       "input": {
@@ -3404,6 +3405,7 @@
       "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: 23VAC10-110-81: the carryforward \"is reflected in federal adjusted gross income\". Starting point 40,000.",
       "covers": [
+        "VA.business_income.net_operating_loss",
         "VA.starting_point"
       ],
       "input": {
@@ -3442,6 +3444,7 @@
       "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. VA keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "VA.business_income.net_operating_loss",
         "VA.part_year"
       ],
       "input": {
@@ -5206,6 +5209,123 @@
       },
       "expect": {
         "stateReturnsCalc.VA.lines.1": 344000
+      }
+    },
+    {
+      "id": "VA.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": 90000,
+        "stateReturnsCalc.VA.lines.3": 90000
+      }
+    },
+    {
+      "id": "VA.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": 90000,
+        "stateReturnsCalc.VA.lines.3": 90000
+      }
+    },
+    {
+      "id": "VA.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": 90000,
+        "stateReturnsCalc.VA.lines.3": 90000
       }
     }
   ]

@@ -33,7 +33,8 @@
  */
 import { businessNetProfits } from './business-profit.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
@@ -263,7 +264,7 @@ function computeNm(ctx, rules) {
     // ---- PIT-ADJ lines 1-6: additions.
     const nmBondShare = pos(facts.nmBondInterest);
     ADJ['1'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0) + pos(facts.otherExemptInterest));
-    ADJ['2'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('ADJ2'), 'PIT-ADJ line 2', 'Enter a New Mexico loss carryforward (line 8, RPD-41369) under the New Mexico inputs.'));
+    ADJ['2'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('ADJ2'), 'PIT-ADJ line 2'));
     ADJ['3'] = typedSum('ADJ3');
     ADJ['4'] = typedSum('ADJ4');
     ADJ['5'] = typedSum('ADJ5');
@@ -861,6 +862,14 @@ export const NM = {
         const deduction = LEGACY_NR_DEDUCTION[st.key];
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: nmTax(taxable, st.column, rules), deduction };
+    },
+    treatmentOfFederalLossAmounts: {
+        // PIT-ADJ line 2 adds the federal deduction back, line 8 is the New Mexico loss. PIT-B line 7: "Do not enter a net
+        // operating loss carryforward".
+        netOperatingLoss: {
+            kind: 'left_out',
+            sentenceOnReturn: () => 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8, RPD-41369), which this app does not figure: enter it under the New Mexico inputs.',
+        },
     },
     reciprocalWith: [],
     panels: PANELS,

@@ -255,6 +255,24 @@
       }
     },
     {
+      "id": "ID.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (Form 39R Part A line 1); Idaho loss on Part B line 1",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/",
+      "status": "partial",
+      "gap": "Form 56, Form 39R Part B line 1: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "'Form 39R Part A line 1'",
+      "testFile": "coverage/cases/states/ID.json",
+      "testAnchor": "ID.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022/",
+        "finding": "Idaho Code 63-3022(b): \"Add the net operating loss deduction used in arriving at taxable income.\" 63-3022(c): back 2 years up to $100,000, only by an amended return within one year; forward 20 years. Form 43 line 20: \"Don't include federal NOL on this line.\""
+      }
+    },
+    {
       "id": "ID.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to other states (Form 39R Part C; Form 39NR Part C)",

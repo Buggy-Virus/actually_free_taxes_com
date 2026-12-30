@@ -236,6 +236,23 @@
       }
     },
     {
+      "id": "KS.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction since 2017",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ks.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/KS.json",
+      "testAnchor": "KS.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://ksrevisor.gov/statutes/chapters/ch79/079_032_0117.html",
+        "finding": "K.S.A. 79-32,117(b)(iii): the add-back of the federal deduction applies to tax years before 2017 only; (c)(xxix) is for carrybacks under the CARES Act, claimed by April 15, 2025. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "KS.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states (K-40 line 13 worksheets)",

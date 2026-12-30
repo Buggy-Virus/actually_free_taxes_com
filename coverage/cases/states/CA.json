@@ -3909,6 +3909,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in CA; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the CA period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. The CA part leaves out the net operating loss deduction: other income 15,000, total 60,000 + 1,000 - 40,000 + 15,000 = 36,000. Schedule CA (540NR) line 8a: the federal loss is added back in column C, so column D is 96,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.part_year"
       ],
       "input": {
@@ -4007,6 +4008,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in California; a federal net operating loss of 20,000, and 20,000 typed as other Schedule CA additions with the question whether they hold the loss not answered. The typed amount wins: column C is 20,000, not 40,000, column D 120,000 and column E 60,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.part_year"
       ],
       "input": {
@@ -4093,6 +4095,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "sourceNote": "Section B line 8a: \"Enter the amount of the federal NOL included on line 8a, column A, as a positive number in column C.\" Wages 120,000, federal net operating loss 20,000: Form 540 line 13 = 100,000; line 16 = 20,000; line 17 = 120,000; line 19 = 120,000 - 5,706 (2025 standard deduction, single) = 114,294.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.business_income",
         "CA.additions_subtractions.other"
       ],
@@ -4135,6 +4138,7 @@
       "source": "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
       "sourceNote": "Section B line 8a. Wages 120,000, federal net operating loss 20,000, and 20,000 typed as other Schedule CA additions with the question whether they hold the loss not answered: the typed amount wins, so column C is 20,000, not 40,000, and Form 540 line 17 = 100,000 + 20,000 = 120,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.business_income",
         "CA.additions_subtractions.other"
       ],
@@ -4245,6 +4249,7 @@
       "source": "https://www.ftb.ca.gov/forms/2026/2026-3805v-instructions.html",
       "sourceNote": "Suspension applies only when net business income and modified AGI are both 1,000,000 or more. Wages 120,000, federal net operating loss 20,000, California loss 15,000 from FTB 3805V typed on Schedule CA line 9b2 (column B; Schedule CA (540) instructions 2025, the 2026 ones not posted): line 13 = 100,000, line 14 = 15,000, line 16 = 20,000, line 17 = 105,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.business_income",
         "CA.additions_subtractions.other"
       ],
@@ -4301,6 +4306,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-3805v-instructions.html",
       "sourceNote": "\"The NOL carryover deduction is suspended for the 2024, 2025, and 2026 taxable years, if your net business income is $1,000,000 or more and modified AGI is $1,000,000 or more\"; disaster loss carryovers are not affected. Schedule K-1 income 1,200,000 and a federal net operating loss of 100,000: line 13 = 1,100,000, modified AGI 1,200,000. The California loss of 80,000 (line 9b2) is not deducted; the disaster loss of 10,000 (line 9b1) is: line 17 = 1,100,000 - 10,000 + 100,000 = 1,190,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.business_income",
         "CA.additions_subtractions.other"
       ],
@@ -4356,6 +4362,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "sourceNote": "Schedule CA (540NR) lines 9b1 through 9b3: \"enter the amount from column B in column D as a negative number\"; column E is the part from FTB 3805V, typed. Moved from Texas on 2025-07-01, wages 60,000 in each state, federal net operating loss 20,000, California loss 15,000, of which 10,000 in column E: column D = 100,000 + 20,000 - 15,000 = 105,000; column E = 60,000 - 10,000 = 50,000.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.part_year"
       ],
       "input": {
@@ -4644,6 +4651,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01; wages of 60,000 in each state; a net operating loss of 150,000 from 2010 assigned to the Texas period. Federal total income = AGI = 120,000 - 150,000 = -30,000, with no adjustments to income, so none is divided. CA keeps the 60,000 of wages of the period lived there.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.part_year"
       ],
       "input": {
@@ -4713,6 +4721,7 @@
       "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
       "sourceNote": "Single, wages 60,000, federal net operating loss deduction 100,000 (Schedule 1 line 8a): total income and federal AGI = 60,000 - 100,000 = -40,000, entered as a negative number. Form 540 line 13 -40,000; Schedule CA line 8a column C adds 100,000 back (line 16); line 17 = 60,000; standard deduction 5,706; line 19 = 54,294.",
       "covers": [
+        "CA.business_income.net_operating_loss",
         "CA.starting_point"
       ],
       "input": {
@@ -6580,6 +6589,123 @@
         "stateReturnsCalc.CA.lines.S-NY-4": 780000,
         "stateReturnsCalc.CA.lines.S-NY-5-x10000": 4872,
         "stateReturnsCalc.CA.lines.S-NY-8": 380000
+      }
+    },
+    {
+      "id": "CA.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line CA-s1-8aC: 10,000; line 17: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8aC": 10000,
+        "stateReturnsCalc.CA.lines.17": 100000
+      }
+    },
+    {
+      "id": "CA.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line CA-s1-8aC: 10,000; line 17: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8aC": 10000,
+        "stateReturnsCalc.CA.lines.17": 100000
+      }
+    },
+    {
+      "id": "CA.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2026/2026-3805v-instructions.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state does not take the federal deduction, so its income is 90,000 + 10,000 = 100,000. No loss of its own is entered. line CA-s1-8aC: 10,000; line 17: 100,000. (Read 2026-12-29.)",
+      "covers": [
+        "CA.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-s1-8aC": 10000,
+        "stateReturnsCalc.CA.lines.17": 100000
       }
     }
   ]

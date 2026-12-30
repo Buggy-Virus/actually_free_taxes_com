@@ -253,6 +253,23 @@
       }
     },
     {
+      "id": "CT.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.cga.ct.gov/current/pub/chap_229.htm",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ct.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/CT.json",
+      "testAnchor": "CT.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.cga.ct.gov/current/pub/chap_229.htm",
+        "finding": "Conn. Gen. Stat. 12-701(a)(20) starts from federal adjusted gross income and names no change for the deduction. Form CT-1040NR/PY instructions 2024 and 2025: a nonresident counts only losses from Connecticut sources, figured again. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "CT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to qualifying jurisdictions (Schedule 2)",

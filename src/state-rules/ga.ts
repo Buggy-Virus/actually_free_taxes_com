@@ -34,7 +34,8 @@ import type { StateExcessBusinessLoss } from './excess-business-loss.js';
 import type { PartYearInfo } from './residency.js';
 import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
-import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
@@ -342,7 +343,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   const typedLumpSum = S['2'];
   if (!typedLumpSum) S['2'] = dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
   // Line 4: "Net operating loss carryover deducted on Federal return" (IT-511 2024 and 2025).
-  S['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['4'], 'Schedule 1 line 4', 'Enter a Georgia loss (line 15b) under the Georgia inputs.'));
+  S['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['4'], 'Schedule 1 line 4'));
   // The Georgia excess business loss: the difference from federal line 8p is an addition (line 5) or a subtraction (line 12).
   const { georgiaBusinessLoss, excessLossDifference } = gaBusinessLossLimit(ctx);
   S['5-excess-business-loss'] = Math.max(0, excessLossDifference);
@@ -840,6 +841,12 @@ export const GA: StateModule<GaYearRules> = {
   },
   // Georgia has no reciprocal agreements (residents claim the credit for taxes paid to other states).
   treatmentOfFederalLossAmounts: {
+    // IT-511 booklet: Schedule 1 line 4 adds the federal deduction back; the Georgia loss is on Schedule 4 and line
+    // 15b.
+    netOperatingLoss: {
+      kind: 'left_out',
+      sentenceOnReturn: () => 'Georgia adds it back (Schedule 1 line 4) and allows its own loss (Form 500 line 15b, Schedule 4), which this app does not figure: enter it under the Georgia inputs.',
+    },
     excessBusinessLoss: { kind: 'own_amount', amountInStateIncome: gaExcessBusinessLossInIncome },
   },
   reciprocalWith: [],

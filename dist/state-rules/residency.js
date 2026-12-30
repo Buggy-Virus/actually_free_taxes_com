@@ -87,39 +87,6 @@ export const NET_OPERATING_LOSS_ITEM = 'netOperatingLoss';
 const EXCESS_BUSINESS_LOSS_ITEM = 'excessBusinessLoss';
 /** The lines whose losses the excess business loss limit (Form 461) counts. */
 const BUSINESS_LOSS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
-/**
- * States whose part-year and nonresident column leaves the federal net operating loss deduction out (2025 forms and
- * instructions, read 2026-12-26), each with what the state has in its place. Line 's1-8a' has no state part there.
- * - AL (Form 40NR booklet, Part I line 8): "Net operating losses are not allowed as a deduction on line 8".
- * - CA (Schedule CA (540NR) line 8a): the federal loss goes back in, in column C.
- * - GA (Schedule 1 line 4; Schedule 3), NC (Schedule S line 7), NE (Schedule I line 7), OK (Schedule 511-NR-A line 3):
- *   the federal loss is added back and the state's own loss is deducted on its own line.
- * - IA (IA 1040 booklet): carryover losses "should not be used in the calculation of" the credit (Form IA 126).
- * - ID (Form 43 line 20): "Don't include federal NOL on this line."
- * - IN (IT-40PNR line 20): "a negative amount in Column A only".
- * - MT (Form 2 Schedule II line 13): net operating losses and excess business loss adjustments "are not included in the
- *   numerator or denominator".
- * - NJ (NJ-1040NR instructions): "No carryback or carryover of losses is allowed"; PA (PA-40 instructions): "You cannot
- *   carry forward or carry back gains or losses to other tax years."
- * - NM (PIT-B line 7): "Do not enter a net operating loss carryforward".
- * - WI (Form 1NPR line 15): the federal amount is in column A only; the Wisconsin loss is on Schedule M.
- */
-const STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS = {
-    AL: 'Alabama allows a loss carryover only through Form NOL-85A, which this app does not figure: enter the tax from it under the Alabama inputs.',
-    CA: 'California adds it back and allows its own loss from form FTB 3805V: enter that (Schedule CA line 9b2) and its column E part under "Other California adjustments".',
-    GA: 'Georgia adds it back (Schedule 1 line 4) and allows its own loss on line 15b: enter that under the Georgia inputs.',
-    IA: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).',
-    ID: 'Idaho adds it back and allows its own loss on Form 39NR: enter that under the Idaho inputs.',
-    IN: 'Indiana allows its own loss on Schedule C (Schedule IT-40NOL): enter it under the Indiana inputs.',
-    MT: 'Montana leaves it out of the Montana source income ratio.',
-    NC: 'North Carolina adds it back (Schedule S line 7) and allows its own loss (Form NC-NOL): enter that under the North Carolina inputs.',
-    NE: 'Nebraska adds it back (Schedule I line 7) and allows its own loss (line 27): enter that under the Nebraska inputs.',
-    NJ: 'New Jersey allows no carryover of losses.',
-    NM: 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8): enter that under the New Mexico inputs.',
-    OK: 'Oklahoma adds it back (Schedule 511-NR-A line 3) and allows its own loss (Schedule 511-NR-B line 9): enter that under the Oklahoma inputs.',
-    PA: 'Pennsylvania allows no carryover of losses.',
-    WI: 'Wisconsin allows its own loss on Schedule M: enter it under the Wisconsin inputs.',
-};
 const MS_DAY = 86400000;
 /** Days in a tax year. */
 export function daysInYear(year) {
@@ -448,8 +415,6 @@ export function partYearInfo(code, plan, items, federal, year) {
             const st = r2(fed * dayShare);
             return { federal: r2(fed), resident: st, sourced: 0, state: st, basis: 'days' };
         }
-        if (key === 's1-8a' && STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS[code])
-            return { federal: r2(fed), resident: 0, sourced: 0, state: 0, basis: 'items' };
         let res = 0;
         let src = 0;
         on.forEach(i => i.parts.forEach(p => {
@@ -486,18 +451,11 @@ export function partYearInfo(code, plan, items, federal, year) {
     const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
     if (daySplitNote)
         notes.push(daySplitNote);
-    const lossItem = items.find(i => i.ref === NET_OPERATING_LOSS_ITEM);
-    const lossRule = STATES_LEAVING_OUT_FEDERAL_NET_OPERATING_LOSS[code];
-    const netOperatingLossNote = !lossItem || (!lossRule && lossItem.parts.length) ? undefined
-        : `Your federal net operating loss deduction of $${Math.round(Math.abs(lossItem.amount)).toLocaleString('en-US')} is not in this state's part of your income. ${lossRule
-            || 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".'}`;
-    if (netOperatingLossNote)
-        notes.push(netOperatingLossNote);
     const unknownSource = items.filter(i => i.ref !== NET_OPERATING_LOSS_ITEM && incomeItemSourceMayDiffer(i.ref) && i.parts.some(p => p.how !== 'assigned'));
     const unknownSourceNote = unknownSource.length ? `${unknownSource.map(i => i.label).join(', ')}: this is divided ${unknownSource.every(i => i.parts.every(p => p.how === 'follows_wages')) ? 'like your wages' : 'by where you lived'}, because the return does not say where it was earned. If it was earned in another state, name that state in the income list under "Moved During the Year?".` : undefined;
     if (unknownSourceNote)
         notes.push(unknownSourceNote);
-    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(netOperatingLossNote ? { netOperatingLossNote } : {}), ...(unknownSourceNote ? { unknownSourceNote } : {}) };
+    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}), ...(unknownSourceNote ? { unknownSourceNote } : {}) };
 }
 // ---------------------------------------------------------------------------------------------------------------------
 // WP-M2: sourcing for nonresident returns and the credit for tax paid to other states.
