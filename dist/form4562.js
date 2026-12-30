@@ -100,10 +100,10 @@ export function computeForm4562(form4562InputFacts) {
     const { businessIncomeAfterDepreciation } = form4562InputFacts;
     if (!businessIncomeAfterDepreciation)
         return figureForm4562(form4562InputFacts);
-    const incomeAfterDepreciationOf = (figuredForm, countsAsset) => {
+    const incomeAfterDepreciationOf = (figuredForm4562Result, isAssetCounted) => {
         const depreciationBesidesSection179 = {};
-        figuredForm.assets.forEach(figuredAssetFound => {
-            depreciationBesidesSection179[figuredAssetFound.usedIn] = r2((depreciationBesidesSection179[figuredAssetFound.usedIn] || 0) + (countsAsset(figuredAssetFound) ? figuredAssetFound.specialAllowance + figuredAssetFound.macrsDepreciation : 0));
+        figuredForm4562Result.assets.forEach(figuredAssetFound => {
+            depreciationBesidesSection179[figuredAssetFound.usedIn] = r2((depreciationBesidesSection179[figuredAssetFound.usedIn] || 0) + (isAssetCounted(figuredAssetFound) ? figuredAssetFound.specialAllowance + figuredAssetFound.macrsDepreciation : 0));
         });
         return businessIncomeAfterDepreciation(depreciationBesidesSection179);
     };

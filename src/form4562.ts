@@ -152,10 +152,10 @@ const QUALIFIED_PRODUCTION_PROPERTY_PLACED_AFTER = '2025-07-04';
 export function computeForm4562(form4562InputFacts: Form4562Input): Form4562Result {
   const { businessIncomeAfterDepreciation } = form4562InputFacts;
   if (!businessIncomeAfterDepreciation) return figureForm4562(form4562InputFacts);
-  const incomeAfterDepreciationOf = (figuredForm: Form4562Result, countsAsset: (figuredAssetFound: Form4562AssetResult) => boolean) => {
+  const incomeAfterDepreciationOf = (figuredForm4562Result: Form4562Result, isAssetCounted: (figuredAssetFound: Form4562AssetResult) => boolean) => {
     const depreciationBesidesSection179: Record<string, number> = {};
-    figuredForm.assets.forEach(figuredAssetFound => {
-      depreciationBesidesSection179[figuredAssetFound.usedIn] = r2((depreciationBesidesSection179[figuredAssetFound.usedIn] || 0) + (countsAsset(figuredAssetFound) ? figuredAssetFound.specialAllowance + figuredAssetFound.macrsDepreciation : 0));
+    figuredForm4562Result.assets.forEach(figuredAssetFound => {
+      depreciationBesidesSection179[figuredAssetFound.usedIn] = r2((depreciationBesidesSection179[figuredAssetFound.usedIn] || 0) + (isAssetCounted(figuredAssetFound) ? figuredAssetFound.specialAllowance + figuredAssetFound.macrsDepreciation : 0));
     });
     return businessIncomeAfterDepreciation(depreciationBesidesSection179);
   };
