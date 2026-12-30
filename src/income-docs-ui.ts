@@ -415,15 +415,15 @@ if (typeof document !== 'undefined') {
  */
 function redrawWhenTypingIsFinished(typedField: HTMLInputElement, rerender: () => void): void {
   typedField.addEventListener('change', () => setTimeout(() => {
-    const redrawList = () => {
+    const redrawTheWholeList = () => {
       if (!typedField.isConnected) return; // drawn again already
-      const focusedElement = document.activeElement as HTMLElement | null;
-      const selectorOfFocused = focusedElement?.dataset?.doclist ? selectorOfDocField(focusedElement.dataset) : '';
+      const elementWithTheFocus = document.activeElement as HTMLElement | null;
+      const selectorOfFocused = elementWithTheFocus?.dataset?.doclist ? selectorOfDocField(elementWithTheFocus.dataset) : '';
       rerender();
       if (selectorOfFocused) document.querySelector<HTMLElement>(selectorOfFocused)?.focus();
     };
-    if (isPointerPressed) document.addEventListener('click', () => setTimeout(redrawList), { once: true });
-    else redrawList();
+    if (isPointerPressed) document.addEventListener('click', () => setTimeout(redrawTheWholeList), { once: true });
+    else redrawTheWholeList();
   }));
 }
 
@@ -435,9 +435,9 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
     const i = parseInt(el.dataset.docIndex || '', 10);
     const key = el.dataset.docField || '';
     const kind = el.dataset.docKind;
-    const isChosen = el.tagName === 'SELECT' || kind === 'check';
-    if (!isChosen && el.dataset.docChangesFields) redrawWhenTypingIsFinished(el as HTMLInputElement, rerender);
-    el.addEventListener(isChosen ? 'change' : 'input', () => {
+    const isChosenNotTyped = el.tagName === 'SELECT' || kind === 'check';
+    if (!isChosenNotTyped && el.dataset.docChangesFields) redrawWhenTypingIsFinished(el as HTMLInputElement, rerender);
+    el.addEventListener(isChosenNotTyped ? 'change' : 'input', () => {
       const row = getRows()[i];
       if (!row) return;
       let target: Record<string, unknown> = row;
@@ -451,7 +451,7 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
       else if (kind === 'money' || kind === 'signed' || kind === 'number') saveAmount(target, k, el.value);
       else target[k] = el.value;
       onChange();
-      if (isChosen && el.dataset.docChangesFields) {
+      if (isChosenNotTyped && el.dataset.docChangesFields) {
         rerender();
         // The list was drawn again: someone stepping through the choices with the keyboard stays in the same field.
         document.querySelector<HTMLSelectElement>(`[data-doclist="${list}"][data-doc-index="${i}"][data-doc-field="${key}"]`)?.focus();

@@ -15,42 +15,42 @@ import { amountNotBelowZero as amount, roundToWholeCents as r2 } from './entered
 /** What the loans linked to a property add to it. A rental can't deduct points at once, so its loans add none; its premiums
  * are an expense that the filer enters with the rental. */
 export function costsOfLinkedLoans(loansOfReturn, keyOfProperty) {
-    const linkedLoans = loansOfReturn.filter(linkedLoan => linkedLoan.propertySecuringLoan === keyOfProperty);
+    const loansOnThisProperty = loansOfReturn.filter(loanOnThisProperty => loanOnThisProperty.propertySecuringLoan === keyOfProperty);
     const isRentalProperty = keyOfProperty.startsWith('rental:');
-    const totalOf = (amountOfLoan) => r2(linkedLoans.reduce((totalSoFar, linkedLoan) => totalSoFar + amountOfLoan(linkedLoan), 0));
+    const totalOfLoansOnProperty = (amountOfLoan) => r2(loansOnThisProperty.reduce((totalSoFar, loanOnThisProperty) => totalSoFar + amountOfLoan(loanOnThisProperty), 0));
     return {
-        interestWithinLimits: totalOf(linkedLoan => (isRentalProperty ? linkedLoan.deductibleInterest : linkedLoan.deductible)),
-        interestOverLimits: totalOf(linkedLoan => (linkedLoan.category === 'not_home_acquisition' ? 0 : isRentalProperty ? linkedLoan.interest - linkedLoan.deductibleInterest : linkedLoan.interest + linkedLoan.points - linkedLoan.deductible)),
-        mortgageInsurancePremiums: totalOf(linkedLoan => (isRentalProperty || linkedLoan.category === 'not_home_acquisition' ? 0 : linkedLoan.mortgageInsurancePremiums)),
-        realEstateTaxes: totalOf(linkedLoan => linkedLoan.realEstateTaxes),
+        interestWithinLimits: totalOfLoansOnProperty(loanOnThisProperty => (isRentalProperty ? loanOnThisProperty.deductibleInterest : loanOnThisProperty.deductible)),
+        interestOverLimits: totalOfLoansOnProperty(loanOnThisProperty => (loanOnThisProperty.category === 'not_home_acquisition' ? 0 : isRentalProperty ? loanOnThisProperty.interest - loanOnThisProperty.deductibleInterest : loanOnThisProperty.interest + loanOnThisProperty.points - loanOnThisProperty.deductible)),
+        mortgageInsurancePremiums: totalOfLoansOnProperty(loanOnThisProperty => (isRentalProperty || loanOnThisProperty.category === 'not_home_acquisition' ? 0 : loanOnThisProperty.mortgageInsurancePremiums)),
+        realEstateTaxes: totalOfLoansOnProperty(loanOnThisProperty => loanOnThisProperty.realEstateTaxes),
     };
 }
 export function divideInterestAndTaxes(propertyWithBothUses, loansOfReturn) {
     const { keyOfProperty, nameOfProperty, shareInBusinessOrRental, isQualifiedHome, placeOfInterestAndTaxes, interestTyped, directInterestTyped, taxesTyped, directTaxesTyped } = propertyWithBothUses;
-    const linkedCosts = costsOfLinkedLoans(loansOfReturn, keyOfProperty);
+    const costsOfLoansOnProperty = costsOfLinkedLoans(loansOfReturn, keyOfProperty);
     const typedInterestInBusiness = r2(directInterestTyped + interestTyped * shareInBusinessOrRental);
     const typedTaxesInBusiness = r2(directTaxesTyped + taxesTyped * shareInBusinessOrRental);
     const typedInterestPersonal = isQualifiedHome ? r2(interestTyped + directInterestTyped - typedInterestInBusiness) : 0;
-    const interestPlaces = {
+    const interestAddedByPlace = {
         onlyHere: typedInterestPersonal,
         // On Schedule A in full: what isn't home mortgage interest comes off with the business part.
         wholeAmountOnScheduleA: -r2(interestTyped + directInterestTyped - typedInterestPersonal),
         personalPartOnScheduleA: 0,
     };
-    const taxPlaces = { onlyHere: r2(taxesTyped + directTaxesTyped - typedTaxesInBusiness), wholeAmountOnScheduleA: -typedTaxesInBusiness, personalPartOnScheduleA: 0 };
-    const linkedInterest = r2(linkedCosts.interestWithinLimits + linkedCosts.interestOverLimits);
-    const interestOfYear = r2(interestTyped + directInterestTyped + linkedInterest);
-    const taxesOfYear = r2(taxesTyped + directTaxesTyped + linkedCosts.realEstateTaxes);
-    const interestInBusinessOrRental = r2(typedInterestInBusiness + linkedInterest * shareInBusinessOrRental);
-    const taxesInBusinessOrRental = r2(typedTaxesInBusiness + linkedCosts.realEstateTaxes * shareInBusinessOrRental);
+    const taxesAddedByPlace = { onlyHere: r2(taxesTyped + directTaxesTyped - typedTaxesInBusiness), wholeAmountOnScheduleA: -typedTaxesInBusiness, personalPartOnScheduleA: 0 };
+    const interestOfLoansOnProperty = r2(costsOfLoansOnProperty.interestWithinLimits + costsOfLoansOnProperty.interestOverLimits);
+    const interestOfYear = r2(interestTyped + directInterestTyped + interestOfLoansOnProperty);
+    const taxesOfYear = r2(taxesTyped + directTaxesTyped + costsOfLoansOnProperty.realEstateTaxes);
+    const interestInBusinessOrRental = r2(typedInterestInBusiness + interestOfLoansOnProperty * shareInBusinessOrRental);
+    const taxesInBusinessOrRental = r2(typedTaxesInBusiness + costsOfLoansOnProperty.realEstateTaxes * shareInBusinessOrRental);
     return {
         keyOfProperty, nameOfProperty, isQualifiedHome, interestOfYear, taxesOfYear, interestInBusinessOrRental, taxesInBusinessOrRental,
         personalInterest: r2(interestOfYear - interestInBusinessOrRental), personalTaxes: r2(taxesOfYear - taxesInBusinessOrRental),
-        percentInBusinessOrRental: Math.round(shareInBusinessOrRental * 1e8) / 1e6, directInterest: directInterestTyped, directTaxes: directTaxesTyped,
-        interestAddedToScheduleA: interestPlaces[placeOfInterestAndTaxes],
-        typedTaxesAddedToScheduleA: taxPlaces[placeOfInterestAndTaxes],
+        percentInBusinessOrRental: Math.round(shareInBusinessOrRental * 1e8) / 1e6, directMortgageInterest: directInterestTyped, directRealEstateTaxes: directTaxesTyped,
+        interestAddedToScheduleA: interestAddedByPlace[placeOfInterestAndTaxes],
+        typedTaxesAddedToScheduleA: taxesAddedByPlace[placeOfInterestAndTaxes],
         // The taxes of a linked loan are counted with all the Forms 1098, so their business part comes off again.
-        taxesAddedToScheduleA: r2(taxPlaces[placeOfInterestAndTaxes] - r2(linkedCosts.realEstateTaxes * shareInBusinessOrRental)),
+        taxesAddedToScheduleA: r2(taxesAddedByPlace[placeOfInterestAndTaxes] - r2(costsOfLoansOnProperty.realEstateTaxes * shareInBusinessOrRental)),
     };
 }
 /**
@@ -59,36 +59,36 @@ export function divideInterestAndTaxes(propertyWithBothUses, loansOfReturn) {
  * business or rental part again nor misses the personal part entered with the home. The personal taxes of a rented home
  * are left out of the typed amount, because New Jersey reads that amount as the taxes of the main home.
  */
-export function itemizedInputOfPersonalParts(itemizedInput, dividedProperties) {
-    if (dividedProperties.every(({ interestAddedToScheduleA, taxesAddedToScheduleA, percentInBusinessOrRental, isQualifiedHome }) => interestAddedToScheduleA === 0 && taxesAddedToScheduleA === 0 && percentInBusinessOrRental === 0 && isQualifiedHome))
-        return itemizedInput;
-    const personalLoans = (itemizedInput?.form1098s || []).flatMap(homeLoan => {
-        const propertyOfLoan = dividedProperties.find(({ keyOfProperty }) => keyOfProperty === homeLoan.propertySecuringLoan);
+export function itemizedInputOfPersonalParts(itemizedDeductionsEntered, propertiesDividedInParts) {
+    if (propertiesDividedInParts.every(({ interestAddedToScheduleA, taxesAddedToScheduleA, percentInBusinessOrRental, isQualifiedHome }) => interestAddedToScheduleA === 0 && taxesAddedToScheduleA === 0 && percentInBusinessOrRental === 0 && isQualifiedHome))
+        return itemizedDeductionsEntered;
+    const loansWithPersonalPart = (itemizedDeductionsEntered?.form1098s || []).flatMap(oneLoanOnHome => {
+        const propertyOfLoan = propertiesDividedInParts.find(({ keyOfProperty }) => keyOfProperty === oneLoanOnHome.propertySecuringLoan);
         if (!propertyOfLoan)
-            return [{ ...homeLoan }];
+            return [{ ...oneLoanOnHome }];
         if (!propertyOfLoan.isQualifiedHome)
             return [];
         const personalPartOf = (amountOfLoan) => r2(amount(amountOfLoan) * (1 - propertyOfLoan.percentInBusinessOrRental / 100));
-        return [{ ...homeLoan, mortgageInterest: personalPartOf(homeLoan.mortgageInterest), points: propertyOfLoan.keyOfProperty.startsWith('rental:') ? 0 : personalPartOf(homeLoan.points), mortgageInsurancePremiums: personalPartOf(homeLoan.mortgageInsurancePremiums), realEstateTaxes: personalPartOf(homeLoan.realEstateTaxes) }];
+        return [{ ...oneLoanOnHome, mortgageInterest: personalPartOf(oneLoanOnHome.mortgageInterest), points: propertyOfLoan.keyOfProperty.startsWith('rental:') ? 0 : personalPartOf(oneLoanOnHome.points), mortgageInsurancePremiums: personalPartOf(oneLoanOnHome.mortgageInsurancePremiums), realEstateTaxes: personalPartOf(oneLoanOnHome.realEstateTaxes) }];
     });
-    const totalAdded = (amountAdded) => dividedProperties.reduce((totalSoFar, dividedProperty) => totalSoFar + amountAdded(dividedProperty), 0);
-    const typedInterest = r2(amount(itemizedInput?.mortgageInterest) + totalAdded(({ interestAddedToScheduleA }) => interestAddedToScheduleA));
+    const totalAddedByProperties = (amountAdded) => propertiesDividedInParts.reduce((totalSoFar, onePropertyDivided) => totalSoFar + amountAdded(onePropertyDivided), 0);
+    const interestTypedForScheduleA = r2(amount(itemizedDeductionsEntered?.mortgageInterest) + totalAddedByProperties(({ interestAddedToScheduleA }) => interestAddedToScheduleA));
     // What is more than the typed interest comes off the loans.
-    let interestStillToTakeOff = Math.max(0, -typedInterest);
-    personalLoans.filter(homeLoan => !homeLoan.propertySecuringLoan).forEach(homeLoan => {
-        const takenOffLoan = Math.min(interestStillToTakeOff, amount(homeLoan.mortgageInterest));
-        homeLoan.mortgageInterest = r2(amount(homeLoan.mortgageInterest) - takenOffLoan);
+    let interestStillToTakeOff = Math.max(0, -interestTypedForScheduleA);
+    loansWithPersonalPart.filter(oneLoanOnHome => !oneLoanOnHome.propertySecuringLoan).forEach(oneLoanOnHome => {
+        const takenOffLoan = Math.min(interestStillToTakeOff, amount(oneLoanOnHome.mortgageInterest));
+        oneLoanOnHome.mortgageInterest = r2(amount(oneLoanOnHome.mortgageInterest) - takenOffLoan);
         interestStillToTakeOff = r2(interestStillToTakeOff - takenOffLoan);
     });
     // The taxes of a linked loan are in its own row, so only the typed ones change the typed amount.
-    const typedTaxes = r2(amount(itemizedInput?.realEstateTax) + totalAdded(({ keyOfProperty, typedTaxesAddedToScheduleA }) => (keyOfProperty.startsWith('rental:') ? Math.min(0, typedTaxesAddedToScheduleA) : typedTaxesAddedToScheduleA)));
-    return { ...itemizedInput, mortgageInterest: Math.max(0, typedInterest), realEstateTax: Math.max(0, typedTaxes), ...(itemizedInput?.form1098s ? { form1098s: personalLoans } : {}) };
+    const taxesTypedForScheduleA = r2(amount(itemizedDeductionsEntered?.realEstateTax) + totalAddedByProperties(({ keyOfProperty, typedTaxesAddedToScheduleA }) => (keyOfProperty.startsWith('rental:') ? Math.min(0, typedTaxesAddedToScheduleA) : typedTaxesAddedToScheduleA)));
+    return { ...itemizedDeductionsEntered, mortgageInterest: Math.max(0, interestTypedForScheduleA), realEstateTax: Math.max(0, taxesTypedForScheduleA), ...(itemizedDeductionsEntered?.form1098s ? { form1098s: loansWithPersonalPart } : {}) };
 }
 export const LIMITS_BEFORE_FIRST_ROUND = { stateAndLocalTaxLimit: 0, personalStateAndLocalTaxes: 0, premiumShareByProperty: {} };
 export const areSameHomeLimits = (limitsOfOneRound, limitsOfNextRound) => {
-    const premiumKeys = Object.keys({ ...limitsOfOneRound.premiumShareByProperty, ...limitsOfNextRound.premiumShareByProperty });
+    const propertiesWithPremiums = Object.keys({ ...limitsOfOneRound.premiumShareByProperty, ...limitsOfNextRound.premiumShareByProperty });
     return Math.abs(limitsOfOneRound.stateAndLocalTaxLimit - limitsOfNextRound.stateAndLocalTaxLimit) < 0.01 && Math.abs(limitsOfOneRound.personalStateAndLocalTaxes - limitsOfNextRound.personalStateAndLocalTaxes) < 0.01
-        && premiumKeys.every(keyOfProperty => (limitsOfOneRound.premiumShareByProperty[keyOfProperty] || 0) === (limitsOfNextRound.premiumShareByProperty[keyOfProperty] || 0));
+        && propertiesWithPremiums.every(keyOfProperty => (limitsOfOneRound.premiumShareByProperty[keyOfProperty] || 0) === (limitsOfNextRound.premiumShareByProperty[keyOfProperty] || 0));
 };
 /** When the rounds don't settle: the smaller limit of two rounds, which never deducts too much. */
 export const lowerHomeLimits = (limitsOfOneRound, limitsOfNextRound) => ({

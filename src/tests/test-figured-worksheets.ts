@@ -63,7 +63,7 @@ function worksheetsOfReturn(figuredCaseReturn: TaxCalculationSummary, taxReturnY
   // "Rene's home: Form 8829, line by line" is named by the worksheet alone, so that its formulas are counted together.
   const worksheetOfHome = ({ titleOfWorksheet, linesOfWorksheet, figuredLineAmounts }: WorksheetOfHomes) => worksheetToCheck(titleOfWorksheet.replace(/^.*?: /, '').replace(/(, | of ).*$/, ''), linesOfWorksheet, figuredLineAmounts, 0.04);
   return [
-    ...(figuredCaseReturn.homesUsedForBusiness || []).flatMap(figuredHome => worksheetsOfHome(figuredHome, taxReturnYear as TaxYear)).map(worksheetOfHome),
+    ...(figuredCaseReturn.homesUsedForBusiness || []).flatMap(figuredHomeOfPerson => worksheetsOfHome(figuredHomeOfPerson, taxReturnYear as TaxYear)).map(worksheetOfHome),
     ...(figuredCaseReturn.rentalProperties || []).flatMap(worksheetsOfRental).map(worksheetOfHome),
     ...(figuredCaseReturn.interestAndTaxesOfHomes || []).map(worksheetOfDividedInterestAndTaxes).map(worksheetOfHome),
     worksheetToCheck('refunds of last year', RECOVERY_WORKSHEET_LINES, recoveries?.lines),

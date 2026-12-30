@@ -4611,12 +4611,12 @@ class TaxApp {
 
   /** A loan or an improvement keeps no link to a home or rental that is gone: a new one may get its number. */
   private forgetRemovedProperty(keyOfProperty: string): void {
-    (this.state.itemizedDeductions?.form1098s || []).filter(homeLoan => homeLoan.propertySecuringLoan === keyOfProperty).forEach(homeLoan => { delete homeLoan.propertySecuringLoan; });
+    (this.state.itemizedDeductions?.form1098s || []).filter(oneLoanOnHome => oneLoanOnHome.propertySecuringLoan === keyOfProperty).forEach(oneLoanOnHome => { delete oneLoanOnHome.propertySecuringLoan; });
     if (keyOfProperty.startsWith('home:')) (this.state.otherIncome.depreciableAssets || []).filter(assetRow => assetRow.usedIn === keyOfProperty).forEach(assetRow => { assetRow.usedIn = ''; });
   }
 
   private renderFederalPanelSections(): void {
-    moveHomeFactsToHomeList(this.state.otherIncome, businessRow => (this.state.filingStatus === 'married_joint' && businessRow.owner === 'spouse' ? 'spouse' : 'taxpayer'));
+    moveHomeFactsToHomeList(this.state.otherIncome, rowOfTheBusiness => (this.state.filingStatus === 'married_joint' && rowOfTheBusiness.owner === 'spouse' ? 'spouse' : 'taxpayer'));
     const sections: Array<{ cat: PanelSectionCategory; gridId: string }> = [
       { cat: 'other-income', gridId: 'grid-federal-other-income' },
       { cat: 'adjustments', gridId: 'grid-federal-adjustments' },
@@ -4993,21 +4993,21 @@ class TaxApp {
       ${renderDocList('gainfromotherform', 'Gains from other forms and Schedules K-1 (Schedule D lines 4, 5, 11 and 12)', (this.state.otherIncome.capitalGainsFromOtherForms || []) as unknown as Record<string, unknown>[], CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, '+ Add gain')}
       <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
     } else if (entry.key === 'schedule-c-expenses') {
-      const homesSection = () => {
-        const businessRows = this.state.otherIncome.scheduleCBusinesses || [];
-        const homeRows = this.state.otherIncome.homesUsedForBusiness || [];
-        if (businessRows.length === 0 && homeRows.length === 0) return '';
-        const { homesUsedForBusiness: figuredHomes, interestAndTaxesOfHomes, scheduleC, scheduleOneNotes } = this.figureReturn();
-        const homeSummary = (figuredHomes || []).map(({ nameOfHome: nameOfFiguredHome, personOfBusinesses, businessesInHome, operatingExpenseCarryover, depreciationCarryover }) => `${nameOfFiguredHome}${personOfBusinesses === 'spouse' ? ' (spouse)' : ''}: ${businessesInHome.map(businessInHome => `${formatCurrencyExact(businessInHome.deductionOfBusiness)} to Schedule C line 30 of ${businessInHome.nameOfBusiness}`).join(', ')}${operatingExpenseCarryover + depreciationCarryover > 0 ? `; for next year, ${formatCurrencyExact(operatingExpenseCarryover)} of operating expenses and ${formatCurrencyExact(depreciationCarryover)} of depreciation` : ''}.`).join(' ');
-        const notesOfHomes = [...(scheduleC || []).flatMap(businessResult => businessResult.notes), ...(scheduleOneNotes || [])].filter(noteForFiler => /^(Form 8829|Form 4562: the home|Form 4562 line 19|Line 30|Simplified Method|Standard or itemized|Schedule A: the business or rental)/.test(noteForFiler));
-        return `${renderDocList('homeforbusiness', 'Homes used for business (Form 8829 or the simplified method)', homeRows as unknown as Record<string, unknown>[], homeUsedForBusinessFields(businessRows, this.state.filingStatus === 'married_joint'), '+ Add home')}
-        <div class="w2-extra-hint">Enter what you paid for the whole home once, even when several businesses share it. An improvement to the home goes in the Depreciation and Amortization panel with this home under "Used in".${homeSummary ? ` ${escapeHtml(homeSummary)}` : ''}</div>
+      const drawHomesForBusiness = () => {
+        const rowsOfTheBusinesses = this.state.otherIncome.scheduleCBusinesses || [];
+        const rowsOfTheHomes = this.state.otherIncome.homesUsedForBusiness || [];
+        if (rowsOfTheBusinesses.length === 0 && rowsOfTheHomes.length === 0) return '';
+        const { homesUsedForBusiness: figuredHomesOfPersons, interestAndTaxesOfHomes, scheduleC, scheduleOneNotes } = this.figureReturn();
+        const summaryOfAllHomes = (figuredHomesOfPersons || []).map(({ nameOfHome: nameOfFiguredHome, personOfBusinesses, businessesInHome, operatingExpenseCarryover, depreciationCarryover }) => `${nameOfFiguredHome}${personOfBusinesses === 'spouse' ? ' (spouse)' : ''}: ${businessesInHome.map(businessInHome => `${formatCurrencyExact(businessInHome.deductionOfBusiness)} to Schedule C line 30 of ${businessInHome.nameOfBusiness}`).join(', ')}${operatingExpenseCarryover + depreciationCarryover > 0 ? `; for next year, ${formatCurrencyExact(operatingExpenseCarryover)} of operating expenses and ${formatCurrencyExact(depreciationCarryover)} of depreciation` : ''}.`).join(' ');
+        const notesOfHomes = [...(scheduleC || []).flatMap(figuredScheduleC => figuredScheduleC.notes), ...(scheduleOneNotes || [])].filter(noteForFiler => /^(Form 8829|Form 4562: the home|Form 4562 line 19|Line 30|Simplified Method|Standard or itemized|Schedule A: the business or rental)/.test(noteForFiler));
+        return `${renderDocList('homeforbusiness', 'Homes used for business (Form 8829 or the simplified method)', rowsOfTheHomes as unknown as Record<string, unknown>[], homeUsedForBusinessFields(rowsOfTheBusinesses, this.state.filingStatus === 'married_joint'), '+ Add home')}
+        <div class="w2-extra-hint">Enter what you paid for the whole home once, even when several businesses share it. An improvement to the home goes in the Depreciation and Amortization panel with this home under "Used in".${summaryOfAllHomes ? ` ${escapeHtml(summaryOfAllHomes)}` : ''}</div>
         ${notesOfHomes.map(noteForFiler => `<div class="w2-extra-hint">${escapeHtml(noteForFiler)}</div>`).join('')}
-        ${renderWorksheetsOfHomes([...(figuredHomes || []).flatMap(figuredHome => worksheetsOfHome(figuredHome, this.state.year)), ...(interestAndTaxesOfHomes || []).filter(({ keyOfProperty }) => keyOfProperty.startsWith('home:')).map(worksheetOfDividedInterestAndTaxes)])}`;
+        ${renderWorksheetsOfHomes([...(figuredHomesOfPersons || []).flatMap(figuredHomeOfPerson => worksheetsOfHome(figuredHomeOfPerson, this.state.year)), ...(interestAndTaxesOfHomes || []).filter(({ keyOfProperty }) => keyOfProperty.startsWith('home:')).map(worksheetOfDividedInterestAndTaxes)])}`;
       };
       inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
-        ${homesSection()}
+        ${drawHomesForBusiness()}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
         ${(() => {
           const joint = this.state.filingStatus === 'married_joint';
@@ -5025,14 +5025,14 @@ class TaxApp {
       const hm = this.figureReturn().itemizedCalc.homeMortgage;
       const typed = Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
       const propertiesWithBothUses: [string, string][] = [
-        ...(this.state.otherIncome?.homesUsedForBusiness || []).map(homeRow => [keyOfHomeActivity(homeRow), `Home used for business: ${nameOfHome(homeRow)}`] as [string, string]),
+        ...(this.state.otherIncome?.homesUsedForBusiness || []).map(rowOfTheHome => [keyOfHomeActivity(rowOfTheHome), `Home used for business: ${nameOfHome(rowOfTheHome)}`] as [string, string]),
         ...(this.state.otherIncome?.rentalProperties || []).map(rentalRow => [keyOfRentalProperty(rentalRow), `Rental: ${rentalRow.address || `property ${rentalRow.id}`}`] as [string, string])];
       const propertySecuringLoanField = propertiesWithBothUses.length === 0 ? [] : [{ key: 'propertySecuringLoan', label: 'Which home the loan is on', kind: 'select' as const, options: [['', 'A home with only personal use'] as [string, string], ...propertiesWithBothUses], title: 'The business or rental part of the interest and taxes then goes to Form 8829 or Schedule E, and the rest stays on Schedule A.' }];
-      const dividedProperties = (this.figureReturn().interestAndTaxesOfHomes || []).map(worksheetOfDividedInterestAndTaxes);
+      const propertiesDividedInParts = (this.figureReturn().interestAndTaxesOfHomes || []).map(worksheetOfDividedInterestAndTaxes);
       inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], [...FORM_1098_FIELDS, ...propertySecuringLoanField], '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>
-        ${renderWorksheetsOfHomes(dividedProperties)}`;
+        ${renderWorksheetsOfHomes(propertiesDividedInParts)}`;
     } else if (entry.key === 'cred-adoption') {
       const rows = this.state.dependents.adoptionChildren || [];
       const f = this.figureReturn().form8839;
@@ -5267,7 +5267,7 @@ class TaxApp {
     } else if (entry.key === 'form-4562-depreciation') {
       // Form 4562: each asset and amortized cost names the business, farm, rental property or job it serves.
       const usedInOptions = businessFarmAndRentalOptions('Choose the business, farm or rental property');
-      const homeImprovementOptions = (this.state.otherIncome?.homesUsedForBusiness || []).map(homeRow => [keyOfHomeActivity(homeRow), `Improvement to a home used for business: ${nameOfHome(homeRow)}`] as [string, string]);
+      const homeImprovementOptions = (this.state.otherIncome?.homesUsedForBusiness || []).map(rowOfTheHome => [keyOfHomeActivity(rowOfTheHome), `Improvement to a home used for business: ${nameOfHome(rowOfTheHome)}`] as [string, string]);
       const employeeJobOptions = (this.state.adjustments?.employeeBusinessExpenseForms || []).map((employeeExpenseForm, i) => [`employee:${employeeExpenseForm.id}`, `Form 2106: job ${i + 1}`] as [string, string]);
       const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select' as const, options: [...usedInOptions, ...homeImprovementOptions, ...employeeJobOptions] }, ...DEPRECIABLE_ASSET_FIELDS];
       const amortizedCostFields = [{ key: 'usedIn', label: 'Used in', kind: 'select' as const, options: [...usedInOptions, ['timber', 'Timber held outside a business (Schedule 1 line 24d)'] as [string, string]] }, ...AMORTIZED_COST_FIELDS];
@@ -5658,7 +5658,7 @@ class TaxApp {
       indexOfBusiness => {
         const [removedBusiness] = (this.state.otherIncome.scheduleCBusinesses || []).splice(indexOfBusiness, 1);
         // A home keeps nothing of a business that is gone: a new business may get its number.
-        (this.state.otherIncome.homesUsedForBusiness || []).forEach(homeRow => [homeRow.areaUsedOnlyForBusiness, homeRow.areaSharedWithFamily, homeRow.areaAfterTheChange, homeRow.percentOfIncomeFromHome, homeRow.percentOfExpensesDuringUse]
+        (this.state.otherIncome.homesUsedForBusiness || []).forEach(rowOfTheHome => [rowOfTheHome.areaUsedOnlyForBusiness, rowOfTheHome.areaSharedWithFamily, rowOfTheHome.areaAfterTheChange, rowOfTheHome.percentOfIncomeFromHome, rowOfTheHome.percentOfExpensesDuringUse]
           .forEach(amountsByBusiness => { if (amountsByBusiness && removedBusiness) delete amountsByBusiness[String(removedBusiness.id)]; }));
       });
     bindDocList('homeforbusiness', () => (this.state.otherIncome.homesUsedForBusiness ??= []) as unknown as Record<string, unknown>[],

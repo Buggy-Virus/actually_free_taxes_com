@@ -58,11 +58,11 @@ export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedIntere
     return { line8a, line8b, line8d, line8e: r2(line8a + line8b + line8d), table1, loans, proceedsNotAllUsedForHome, mortgageInsuranceWorksheet, notes };
 }
 /** The Mortgage Insurance Premiums Deduction Worksheet (2026). */
-export function figureMortgageInsurancePremiums(year, isMfs, agi, premiumsPaid) {
+export function figureMortgageInsurancePremiums(year, isMfs, agi, insurancePremiumsPaid) {
     const mip = MORTGAGE_INSURANCE_RULES[year];
-    if (!mip || premiumsPaid <= 0)
+    if (!mip || insurancePremiumsPaid <= 0)
         return { line8d: 0, mortgageInsuranceWorksheet: null };
-    const W = { '1': premiumsPaid, '2': r2(agi), '3': isMfs ? mip.thresholdMfs : mip.threshold };
+    const W = { '1': insurancePremiumsPaid, '2': r2(agi), '3': isMfs ? mip.thresholdMfs : mip.threshold };
     if (W['2'] > W['3']) {
         const step = isMfs ? mip.stepMfs : mip.step;
         W['4'] = Math.ceil(r2(W['2'] - W['3']) / step) * step;

@@ -73,13 +73,13 @@ export function rentalWithBothUses(row, isQualifiedHome) {
     };
 }
 /** Each spouse's part of a qualified joint venture; the spouse has the cents that rounding leaves. */
-export function jointVentureSharesOf(row, propertyLines) {
-    const spousePercent = row.spousePercentOfJointVenture === undefined || String(row.spousePercentOfJointVenture) === '' ? 50 : Math.min(100, amount(row.spousePercentOfJointVenture));
+export function jointVentureSharesOf(row, linesOfTheProperty) {
+    const percentOfTheSpouse = row.spousePercentOfJointVenture === undefined || String(row.spousePercentOfJointVenture) === '' ? 50 : Math.min(100, amount(row.spousePercentOfJointVenture));
     const linesOfTaxpayer = {};
     const linesOfSpouse = {};
-    Object.keys(propertyLines).forEach(lineNumber => {
-        linesOfTaxpayer[lineNumber] = r2(propertyLines[lineNumber] * (100 - spousePercent) / 100);
-        linesOfSpouse[lineNumber] = r2(propertyLines[lineNumber] - linesOfTaxpayer[lineNumber]);
+    Object.keys(linesOfTheProperty).forEach(lineNumber => {
+        linesOfTaxpayer[lineNumber] = r2(linesOfTheProperty[lineNumber] * (100 - percentOfTheSpouse) / 100);
+        linesOfSpouse[lineNumber] = r2(linesOfTheProperty[lineNumber] - linesOfTaxpayer[lineNumber]);
     });
     return { taxpayer: linesOfTaxpayer, spouse: linesOfSpouse };
 }
@@ -88,7 +88,7 @@ export function jointVentureSharesOf(row, propertyLines) {
  * estate taxes is on Worksheet 5-1 line 2 (deductible in full, within the limits of Schedule A) or line 4.
  */
 export function computeRentalProperty(row, contextOfProperty) {
-    const { itemizesDeductions: itemizes, separateReturnLivingTogether, costsOfLinkedLoansOfRental, isQualifiedHome, taxLimitForHome } = contextOfProperty;
+    const { isReturnItemizing: itemizes, separateReturnLivingTogether, costsOfLinkedLoansOfRental, isQualifiedHome, taxLimitForHome } = contextOfProperty;
     const notes = [];
     const label = nameOfRentalProperty(row);
     const { fairRentalDays, personalUseDays, usedAsHome, isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
@@ -140,10 +140,10 @@ export function computeRentalProperty(row, contextOfProperty) {
         const rentalInterestWithinLimits = usedAsHome ? Math.min(rentalPart['12'], r2(interestWithinLimits * rentalUsePercentage)) : rentalPart['12'];
         let taxesOverLimit = 0;
         if (itemizes && usedAsHome && rentalPart['16'] > 0) {
-            const dividedTaxes = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
-            taxesOverLimit = dividedTaxes.taxesOverLimit;
-            base.line2bWorksheet = { taxesOnHome: whole['16'], rentalUsePercent, ...dividedTaxes.taxLimitWorksheet };
-            base.stateAndLocalTaxLimitUsed = dividedTaxes.taxesWithinLimit;
+            const taxesDividedByLimit = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
+            taxesOverLimit = taxesDividedByLimit.taxesOverLimit;
+            base.line2bWorksheet = { taxesOnHome: whole['16'], rentalUsePercent, ...taxesDividedByLimit.taxLimitWorksheet };
+            base.stateAndLocalTaxLimitUsed = taxesDividedByLimit.taxesWithinLimit;
         }
         w['2a'] = itemizes ? rentalInterestWithinLimits : 0;
         w['2b'] = itemizes ? r2(rentalPart['16'] - taxesOverLimit) : 0;

@@ -158,10 +158,10 @@ export function computeHomeMortgageInterest(year: TaxYear, isMfs: boolean, agi: 
 }
 
 /** The Mortgage Insurance Premiums Deduction Worksheet (2026). */
-export function figureMortgageInsurancePremiums(year: TaxYear, isMfs: boolean, agi: number, premiumsPaid: number): { line8d: number; mortgageInsuranceWorksheet: Record<string, number> | null } {
+export function figureMortgageInsurancePremiums(year: TaxYear, isMfs: boolean, agi: number, insurancePremiumsPaid: number): { line8d: number; mortgageInsuranceWorksheet: Record<string, number> | null } {
   const mip = MORTGAGE_INSURANCE_RULES[year];
-  if (!mip || premiumsPaid <= 0) return { line8d: 0, mortgageInsuranceWorksheet: null };
-  const W: Record<string, number> = { '1': premiumsPaid, '2': r2(agi), '3': isMfs ? mip.thresholdMfs : mip.threshold };
+  if (!mip || insurancePremiumsPaid <= 0) return { line8d: 0, mortgageInsuranceWorksheet: null };
+  const W: Record<string, number> = { '1': insurancePremiumsPaid, '2': r2(agi), '3': isMfs ? mip.thresholdMfs : mip.threshold };
   if (W['2'] > W['3']) {
     const step = isMfs ? mip.stepMfs : mip.step;
     W['4'] = Math.ceil(r2(W['2'] - W['3']) / step) * step;

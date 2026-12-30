@@ -24,16 +24,16 @@ const EXPENSES_OF_HOME: [string, string, string][] = [
 ];
 
 /** The fields of one home. Areas and shares of income are asked for each business, and only then named. */
-export function homeUsedForBusinessFields(businessRows: ScheduleCBusiness[], isJointReturn: boolean): DocListField[] {
-  const nameOfBusiness = (businessRow: ScheduleCBusiness) => businessRow.name || `Business ${businessRow.id}`;
-  const askedForEachBusiness = (homeField: string, labelOfField: (nameOfTheBusiness: string) => string, otherFacts: Partial<DocListField>, isAskedFor: (homeRow: HomeUsedForBusinessRow, businessRow: ScheduleCBusiness) => boolean = () => true): DocListField[] =>
-    businessRows.map(businessRow => ({
-      key: `${homeField}.${businessRow.id}`, label: labelOfField(nameOfBusiness(businessRow)), kind: 'number' as const, stepOfNumberBox: 'any' as const, ...otherFacts,
-      isShownFor: (rowOfList: Record<string, unknown>) => isAskedFor(rowOfList as unknown as HomeUsedForBusinessRow, businessRow),
+export function homeUsedForBusinessFields(rowsOfTheBusinesses: ScheduleCBusiness[], isJointReturn: boolean): DocListField[] {
+  const nameOfBusiness = (rowOfTheBusiness: ScheduleCBusiness) => rowOfTheBusiness.name || `Business ${rowOfTheBusiness.id}`;
+  const askedForEachBusiness = (fieldOfTheHome: string, labelOfField: (nameOfTheBusiness: string) => string, otherFacts: Partial<DocListField>, isAskedFor: (rowOfTheHome: HomeUsedForBusinessRow, rowOfTheBusiness: ScheduleCBusiness) => boolean = () => true): DocListField[] =>
+    rowsOfTheBusinesses.map(rowOfTheBusiness => ({
+      key: `${fieldOfTheHome}.${rowOfTheBusiness.id}`, label: labelOfField(nameOfBusiness(rowOfTheBusiness)), kind: 'number' as const, stepOfNumberBox: 'any' as const, ...otherFacts,
+      isShownFor: (rowOfList: Record<string, unknown>) => isAskedFor(rowOfList as unknown as HomeUsedForBusinessRow, rowOfTheBusiness),
     }));
-  const isUsedByBusiness = (homeRow: HomeUsedForBusinessRow, businessRow: ScheduleCBusiness) => isBusinessInHome(homeRow, businessRow.id);
-  const isBothSpousesHome = (homeRow: HomeUsedForBusinessRow) => isJointReturn && [true, false].every(isOfSpouse => businessRows.some(businessRow => (businessRow.owner === 'spouse') === isOfSpouse && isBusinessInHome(homeRow, businessRow.id)));
-  const homeFields: DocListField[] = [
+  const isUsedByBusiness = (rowOfTheHome: HomeUsedForBusinessRow, rowOfTheBusiness: ScheduleCBusiness) => isBusinessInHome(rowOfTheHome, rowOfTheBusiness.id);
+  const isBothSpousesHome = (rowOfTheHome: HomeUsedForBusinessRow) => isJointReturn && [true, false].every(isOfSpouse => rowsOfTheBusinesses.some(rowOfTheBusiness => (rowOfTheBusiness.owner === 'spouse') === isOfSpouse && isBusinessInHome(rowOfTheHome, rowOfTheBusiness.id)));
+  const fieldsOfTheHome: DocListField[] = [
     { key: 'description', label: 'Name of this home', kind: 'text' },
     { key: 'homeExpenseMethod', label: 'How to figure the deduction', kind: 'select', changesFieldsShown: true, options: [['actualExpenses', 'Actual expenses (Form 8829)'], ['simplifiedMethod', 'Simplified method ($5 a square foot, at most 300)']] },
     ...askedForEachBusiness('areaUsedOnlyForBusiness', nameOfTheBusiness => `${nameOfTheBusiness}: square feet used only for it`, { changesFieldsShown: true }),
@@ -54,9 +54,9 @@ export function homeUsedForBusinessFields(businessRows: ScheduleCBusiness[], isJ
     ...askedForEachBusiness('percentOfExpensesDuringUse', nameOfTheBusiness => `Line 8: percent of the other expenses of ${nameOfTheBusiness} from the time in this home (empty: all, or by days with several homes)`, {}, isUsedByBusiness),
     { key: 'capitalGainsOfHomeBusiness', label: 'Line 8: Form 8949 gains from the business use of this home', kind: 'money', title: 'Gains on Form 4797 are counted for you.' },
     { key: 'capitalLossesOfHomeBusiness', label: 'Line 8: Form 8949 losses of the business that are not from the home', kind: 'money' },
-    ...EXPENSES_OF_HOME.flatMap(([nameOfExpense, formLine, labelOfExpense]) => [
-      { key: `${nameOfExpense}Indirect`, label: `Line ${formLine}: ${labelOfExpense}, whole home`, kind: 'money' as const, ...(['10', '11'].includes(formLine) ? { title: 'For the whole year. Leave it empty when the Form 1098 in the Mortgage Interest panel names this home: its amounts come from there.' } : { title: 'Only for the time of business use this year.' }) },
-      { key: `${nameOfExpense}Direct`, label: `Line ${formLine}: ${labelOfExpense}, only for the business part`, kind: 'money' as const },
+    ...EXPENSES_OF_HOME.flatMap(([nameOfExpense, lineOfForm8829, labelOfExpense]) => [
+      { key: `${nameOfExpense}Indirect`, label: `Line ${lineOfForm8829}: ${labelOfExpense}, whole home`, kind: 'money' as const, ...(['10', '11'].includes(lineOfForm8829) ? { title: 'For the whole year. Leave it empty when the Form 1098 in the Mortgage Interest panel names this home: its amounts come from there.' } : { title: 'Only for the time of business use this year.' }) },
+      { key: `${nameOfExpense}Direct`, label: `Line ${lineOfForm8829}: ${labelOfExpense}, only for the business part`, kind: 'money' as const },
     ]),
     { key: 'excessMortgageInterestIndirect', label: 'Line 16: mortgage interest over the debt limit, whole home, not entered above', kind: 'money', title: 'Not needed for a loan entered in the Mortgage Interest panel: the limit is figured there.' },
     { key: 'placeOfInterestAndTaxes', label: PLACE_OF_INTEREST_AND_TAXES_LABEL, kind: 'select', options: PLACE_OF_INTEREST_AND_TAXES_OPTIONS },
@@ -69,40 +69,40 @@ export function homeUsedForBusinessFields(businessRows: ScheduleCBusiness[], isJ
     { key: 'operatingExpenseCarryoverOfSpouse', label: 'Your spouse\'s operating expenses carried from last year (line 43 of their Form 8829)', kind: 'money', isShownFor: rowOfList => isBothSpousesHome(rowOfList as unknown as HomeUsedForBusinessRow) },
     { key: 'depreciationCarryoverOfSpouse', label: 'Your spouse\'s depreciation carried from last year (line 44 of their Form 8829)', kind: 'money', isShownFor: rowOfList => isBothSpousesHome(rowOfList as unknown as HomeUsedForBusinessRow) },
   ];
-  return homeFields.map(homeField => ({
-    ...homeField,
-    isShownFor: (rowOfList: Record<string, unknown>) => isHomeFieldUsed(homeField.key.split('.')[0], rowOfList as unknown as HomeUsedForBusinessRow) && (homeField.isShownFor?.(rowOfList) ?? true),
+  return fieldsOfTheHome.map(fieldOfTheHome => ({
+    ...fieldOfTheHome,
+    isShownFor: (rowOfList: Record<string, unknown>) => isHomeFieldUsed(fieldOfTheHome.key.split('.')[0], rowOfList as unknown as HomeUsedForBusinessRow) && (fieldOfTheHome.isShownFor?.(rowOfList) ?? true),
   }));
 }
 
-const NUMBER = 'number' as const;
-const PERCENT = 'percent' as const;
+const SHOWN_AS_NUMBER = 'number' as const;
+const SHOWN_AS_PERCENT = 'percent' as const;
 const DAYS_OF_USE = ' × {daysOfBusinessUse} ÷ {daysHomeOwned}';
-const directLine = (formLine: string, nameOfExpense: string) => describeWorksheetLine(`${formLine}a`, `${nameOfExpense}, only for the business part`);
+const describeDirectExpenseLine = (lineOfForm8829: string, nameOfExpense: string) => describeWorksheetLine(`${lineOfForm8829}a`, `${nameOfExpense}, only for the business part`);
 
 /** Form 8829, line by line. A line with several formulas uses the first whose amounts apply. */
 export const FORM_8829_LINES: WorksheetLineShown[] = [
-  describeWorksheetLine('1', 'Area used for business (square feet)', '{areaOnlyForBusiness} + {areaSharedWithFamily}', NUMBER),
-  describeWorksheetLine('2', 'Total area of the home (square feet)', undefined, NUMBER),
-  describeWorksheetLine('3', 'Percentage of the area', '{1} ÷ {2}', PERCENT),
-  describeWorksheetLine('daysOfBusinessUse', 'Days of business use this year', undefined, NUMBER),
-  describeWorksheetLine('daysHomeOwned', 'Days this year you owned the home', undefined, NUMBER),
-  describeWorksheetLine('4', 'Hours used for daycare', undefined, NUMBER),
-  describeWorksheetLine('5', 'Hours in the days of business use', '24 × {daysOfBusinessUse}', NUMBER),
-  describeWorksheetLine('6', 'Part of the time used for daycare', '{4} ÷ {5}, at most 100%', NUMBER),
-  describeWorksheetLine('areaOnlyForBusiness', 'Area used only for the business (square feet)', undefined, NUMBER),
-  describeWorksheetLine('areaSharedWithFamily', 'Area the family also uses (square feet)', undefined, NUMBER),
-  describeWorksheetLine('percentOnlyForBusiness', 'Percentage used only for the business', '{areaOnlyForBusiness} ÷ {2}', PERCENT),
-  describeWorksheetLine('percentSharedWithFamily', 'Percentage the family also uses', '{3} − {percentOnlyForBusiness}', PERCENT),
-  describeWorksheetLine('7', 'Business percentage', ['{percentOnlyForBusiness} + {percentSharedWithFamily} × {6}', '{3} × {6}', '{3}'], PERCENT),
+  describeWorksheetLine('1', 'Area used for business (square feet)', '{areaOnlyForBusiness} + {areaSharedWithFamily}', SHOWN_AS_NUMBER),
+  describeWorksheetLine('2', 'Total area of the home (square feet)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('3', 'Percentage of the area', '{1} ÷ {2}', SHOWN_AS_PERCENT),
+  describeWorksheetLine('daysOfBusinessUse', 'Days of business use this year', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('daysHomeOwned', 'Days this year you owned the home', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('4', 'Hours used for daycare', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('5', 'Hours in the days of business use', '24 × {daysOfBusinessUse}', SHOWN_AS_NUMBER),
+  describeWorksheetLine('6', 'Part of the time used for daycare', '{4} ÷ {5}, at most 100%', SHOWN_AS_NUMBER),
+  describeWorksheetLine('areaOnlyForBusiness', 'Area used only for the business (square feet)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('areaSharedWithFamily', 'Area the family also uses (square feet)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('percentOnlyForBusiness', 'Percentage used only for the business', '{areaOnlyForBusiness} ÷ {2}', SHOWN_AS_PERCENT),
+  describeWorksheetLine('percentSharedWithFamily', 'Percentage the family also uses', '{3} − {percentOnlyForBusiness}', SHOWN_AS_PERCENT),
+  describeWorksheetLine('7', 'Business percentage', ['{percentOnlyForBusiness} + {percentSharedWithFamily} × {6}', '{3} × {6}', '{3}'], SHOWN_AS_PERCENT),
   describeWorksheetLine('8', 'Income from the business use of the home (figured below, not below zero)'),
-  describeWorksheetLine('shareOfDirectCounted', 'Part of the direct expenses that counts: the time of business use, and this person\'s part of a shared home', undefined, NUMBER),
+  describeWorksheetLine('shareOfDirectCounted', 'Part of the direct expenses that counts: the time of business use, and this person\'s part of a shared home', undefined, SHOWN_AS_NUMBER),
   describeWorksheetLine('interestOfYearWithinLimits', 'Mortgage interest of the year that Schedule A would allow, whole home'),
   describeWorksheetLine('interestOfYearOverLimits', 'Mortgage interest of the year over those limits, whole home'),
   describeWorksheetLine('interestOfYear', 'Mortgage interest of the year, whole home'),
   describeWorksheetLine('taxesOfYearForLine11', 'Real estate taxes of the year, whole home'),
   describeWorksheetLine('taxesOfYearForLine17', 'Real estate taxes of the year, whole home (all on line 17 with the standard deduction)'),
-  directLine('10', 'Mortgage interest'),
+  describeDirectExpenseLine('10', 'Mortgage interest'),
   describeWorksheetLine('10b', 'Mortgage interest, whole home (nothing here with the standard deduction)', [`{interestOfYearWithinLimits}${DAYS_OF_USE}`, '{interestOfYearWithinLimits}']),
   describeWorksheetLine('11a', 'Real estate taxes, business part (from the Line 11 Worksheet when the limit may matter)'),
   describeWorksheetLine('11b', 'Real estate taxes, whole home (nothing here with the worksheet or the standard deduction)', [`{taxesOfYearForLine11}${DAYS_OF_USE}`, '{taxesOfYearForLine11}']),
@@ -111,13 +111,13 @@ export const FORM_8829_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('13', 'Business part of line 12b', '{12b} × {7}'),
   describeWorksheetLine('14', 'Interest and taxes deducted first', '{12a} + {13}'),
   describeWorksheetLine('15', 'Limit for the other expenses', '{8} − {14}, not below zero'),
-  directLine('16', 'Mortgage interest over the limits (all of it with the standard deduction)'),
+  describeDirectExpenseLine('16', 'Mortgage interest over the limits (all of it with the standard deduction)'),
   describeWorksheetLine('16b', 'Mortgage interest over the limits, whole home (all of it with the standard deduction)', [`{interestOfYearOverLimits}${DAYS_OF_USE}`, '{interestOfYearOverLimits}', `{interestOfYear}${DAYS_OF_USE}`, '{interestOfYear}']),
   describeWorksheetLine('17a', 'Real estate taxes over the limit, business part'),
   describeWorksheetLine('17b', 'Real estate taxes, whole home (with the standard deduction)', [`{taxesOfYearForLine17}${DAYS_OF_USE}`, '{taxesOfYearForLine17}']),
-  ...EXPENSES_OF_HOME.slice(2).flatMap(([, formLine, labelOfExpense]) => {
+  ...EXPENSES_OF_HOME.slice(2).flatMap(([, lineOfForm8829, labelOfExpense]) => {
     const nameOfExpense = labelOfExpense.charAt(0).toUpperCase() + labelOfExpense.slice(1);
-    return [directLine(formLine, nameOfExpense), describeWorksheetLine(`${formLine}b`, `${nameOfExpense}, whole home`)];
+    return [describeDirectExpenseLine(lineOfForm8829, nameOfExpense), describeWorksheetLine(`${lineOfForm8829}b`, `${nameOfExpense}, whole home`)];
   }),
   describeWorksheetLine('otherDirectExpensesEntered', 'Direct expenses entered for lines 18 to 22, before the part above'),
   describeWorksheetLine('23a', 'Total of the business part, lines 16 to 22', ['{16a} + {17a} + {otherDirectExpensesEntered} × {shareOfDirectCounted}', '{16a} + {17a} + {18a} + {19a} + {20a} + {21a} + {22a}']),
@@ -131,8 +131,8 @@ export const FORM_8829_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('38', 'Value of the land'),
   describeWorksheetLine('39', 'Basis of the building', '{37} − {38}'),
   describeWorksheetLine('40', 'Business basis of the building', '{39} × {7}'),
-  describeWorksheetLine('41', 'Depreciation percentage', undefined, PERCENT),
-  describeWorksheetLine('partOfYearBeforeUseEnded', 'Part of the year before the use ended (its last month counts half)', undefined, NUMBER),
+  describeWorksheetLine('41', 'Depreciation percentage', undefined, SHOWN_AS_PERCENT),
+  describeWorksheetLine('partOfYearBeforeUseEnded', 'Part of the year before the use ended (its last month counts half)', undefined, SHOWN_AS_NUMBER),
   describeWorksheetLine('depreciationOfHomeItself', 'Depreciation of the building', ['{40} × {41} × {partOfYearBeforeUseEnded}', '{40} × {41}']),
   describeWorksheetLine('depreciationOfImprovements', 'Depreciation of the improvements (Depreciation and Amortization panel)'),
   describeWorksheetLine('42', 'Depreciation this year', ['{depreciationOfHomeItself} + {depreciationOfImprovements}', '{depreciationOfHomeItself}']),
@@ -149,14 +149,14 @@ export const FORM_8829_LINES: WorksheetLineShown[] = [
 /** The Line 11 Worksheet of Form 8829; 2024 numbers its last lines differently. */
 export const line11WorksheetLines = (taxReturnYear: TaxYear): WorksheetLineShown[] => [
   describeWorksheetLine('taxesOnHome', 'Real estate taxes on the home for the time of business use'),
-  describeWorksheetLine('businessPercentOfHome', 'Business percentage of the home (Form 8829 line 7)', undefined, PERCENT),
+  describeWorksheetLine('businessPercentOfHome', 'Business percentage of the home (Form 8829 line 7)', undefined, SHOWN_AS_PERCENT),
   describeWorksheetLine('directTaxesOnHome', 'Real estate taxes only for the business part'),
   ...taxLimitLines('Business part of those taxes', '{directTaxesOnHome} + {taxesOnHome} × {businessPercentOfHome}', taxReturnYear !== 2024),
 ];
 /** The Line 2b Worksheet of Pub. 527. */
 export const LINE_2B_WORKSHEET_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('taxesOnHome', 'Real estate taxes on the property'),
-  describeWorksheetLine('rentalUsePercent', 'Rental part of the use', undefined, PERCENT),
+  describeWorksheetLine('rentalUsePercent', 'Rental part of the use', undefined, SHOWN_AS_PERCENT),
   ...taxLimitLines('Rental part of those taxes', '{taxesOnHome} × {rentalUsePercent}', false),
 ];
 function taxLimitLines(nameOfTaxesDivided: string, formulaOfTaxesDivided: string, isNumberedWithLine7a: boolean): WorksheetLineShown[] {
@@ -177,10 +177,10 @@ function taxLimitLines(nameOfTaxesDivided: string, formulaOfTaxesDivided: string
 export const INCOME_FROM_HOME_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('grossIncomeOfBusiness', 'Gross income (Schedule C line 7)'),
   describeWorksheetLine('gainsOfBusiness', 'Gains on business property (Form 4797)'),
-  describeWorksheetLine('percentOfIncomeFromHome', 'Percent earned in this home', undefined, PERCENT),
+  describeWorksheetLine('percentOfIncomeFromHome', 'Percent earned in this home', undefined, SHOWN_AS_PERCENT),
   describeWorksheetLine('otherExpensesOfBusiness', 'Expenses besides the home (Schedule C line 28)'),
   describeWorksheetLine('lossesOfBusiness', 'Losses on business property (Form 4797)'),
-  describeWorksheetLine('percentOfExpensesDuringUse', 'Percent of the expenses from the time in this home', undefined, PERCENT),
+  describeWorksheetLine('percentOfExpensesDuringUse', 'Percent of the expenses from the time in this home', undefined, SHOWN_AS_PERCENT),
   describeWorksheetLine('gainsLessLossesOfHome', 'Gains from the home less losses not from it'),
   describeWorksheetLine('incomeFromHome', 'Income from the home', [
     '({grossIncomeOfBusiness} + {gainsOfBusiness}) × {percentOfIncomeFromHome} − ({otherExpensesOfBusiness} + {lossesOfBusiness}) × {percentOfExpensesDuringUse} + {gainsLessLossesOfHome}',
@@ -190,22 +190,22 @@ export const INCOME_FROM_HOME_LINES: WorksheetLineShown[] = [
 
 export const DIVISION_OF_DEDUCTION_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('deductionOfAllBusinesses', 'Form 8829 line 36, for all the businesses of this person in the home'),
-  describeWorksheetLine('areaOfBusiness', 'Area of this business (square feet; rooms the family uses count for the daycare\'s part of the time)', undefined, NUMBER),
-  describeWorksheetLine('areaOfAllBusinesses', 'Area of all these businesses (square feet)', undefined, NUMBER),
+  describeWorksheetLine('areaOfBusiness', 'Area of this business (square feet; rooms the family uses count for the daycare\'s part of the time)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('areaOfAllBusinesses', 'Area of all these businesses (square feet)', undefined, SHOWN_AS_NUMBER),
   describeWorksheetLine('deductionOfBusiness', 'Part for this business', '{deductionOfAllBusinesses} × {areaOfBusiness} ÷ {areaOfAllBusinesses}'),
 ];
 
 /** Simplified Method Worksheet (Instructions for Schedule C, line 30). */
 export const SIMPLIFIED_METHOD_WORKSHEET_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('1', 'Income from the business use of the home'),
-  describeWorksheetLine('areaOfAllMonths', 'Allowed areas of the 12 months added together (square feet)', undefined, NUMBER),
-  describeWorksheetLine('2', 'Allowed area, the average of the 12 months (square feet)', '{areaOfAllMonths} ÷ 12', NUMBER),
+  describeWorksheetLine('areaOfAllMonths', 'Allowed areas of the 12 months added together (square feet)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('2', 'Allowed area, the average of the 12 months (square feet)', '{areaOfAllMonths} ÷ 12', SHOWN_AS_NUMBER),
   describeWorksheetLine('3a', 'Rate for each square foot'),
-  describeWorksheetLine('hoursUsedForDaycare', 'Hours used for daycare', undefined, NUMBER),
-  describeWorksheetLine('hoursAvailableInYear', 'Hours in the days of business use', undefined, NUMBER),
-  describeWorksheetLine('shareOfTimeForDaycare', 'Part of the time used for daycare', '{hoursUsedForDaycare} ÷ {hoursAvailableInYear}, at most 100%', NUMBER),
-  describeWorksheetLine('averageAreaSharedWithFamily', 'Part of line 2 that the family also uses (square feet)', undefined, NUMBER),
-  describeWorksheetLine('3b', 'Part of the rate that counts (1 unless it is a daycare)', ['1 − {averageAreaSharedWithFamily} ÷ {2} × (1 − {shareOfTimeForDaycare})', '{shareOfTimeForDaycare}'], NUMBER),
+  describeWorksheetLine('hoursUsedForDaycare', 'Hours used for daycare', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('hoursAvailableInYear', 'Hours in the days of business use', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('shareOfTimeForDaycare', 'Part of the time used for daycare', '{hoursUsedForDaycare} ÷ {hoursAvailableInYear}, at most 100%', SHOWN_AS_NUMBER),
+  describeWorksheetLine('averageAreaSharedWithFamily', 'Part of line 2 that the family also uses (square feet)', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('3b', 'Part of the rate that counts (1 unless it is a daycare)', ['1 − {averageAreaSharedWithFamily} ÷ {2} × (1 − {shareOfTimeForDaycare})', '{shareOfTimeForDaycare}'], SHOWN_AS_NUMBER),
   describeWorksheetLine('3c', 'Rate that counts', '{3a} × {3b}'),
   describeWorksheetLine('4', 'Area times the rate', '{2} × {3c}'),
   describeWorksheetLine('5', 'Deduction for the home, to Schedule C line 30', 'the smaller of {1} and {4}, not below zero'),
@@ -215,9 +215,9 @@ export const SIMPLIFIED_METHOD_WORKSHEET_LINES: WorksheetLineShown[] = [
 
 /** Rental and personal parts of the expenses that serve both uses (Pub. 527 chapter 5, Dividing Expenses). */
 export const DIVIDED_EXPENSE_WORKSHEET_LINES: WorksheetLineShown[] = [
-  describeWorksheetLine('fairRentalDays', 'Days rented at a fair price', undefined, NUMBER),
-  describeWorksheetLine('personalUseDays', 'Days of personal use', undefined, NUMBER),
-  describeWorksheetLine('rentalUsePercent', 'Rental part of the use', '{fairRentalDays} ÷ ({fairRentalDays} + {personalUseDays})', PERCENT),
+  describeWorksheetLine('fairRentalDays', 'Days rented at a fair price', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('personalUseDays', 'Days of personal use', undefined, SHOWN_AS_NUMBER),
+  describeWorksheetLine('rentalUsePercent', 'Rental part of the use', '{fairRentalDays} ÷ ({fairRentalDays} + {personalUseDays})', SHOWN_AS_PERCENT),
   ...DIVIDED_EXPENSE_LINES.flatMap(scheduleELine => [
     describeWorksheetLine(`wholeExpense${scheduleELine}`, `Schedule E line ${scheduleELine} expense of the year`),
     describeWorksheetLine(`rentalPart${scheduleELine}`, `Rental part of line ${scheduleELine}`, `{wholeExpense${scheduleELine}} × {rentalUsePercent}`),
@@ -253,18 +253,18 @@ export const WORKSHEET_5_1_LINES: WorksheetLineShown[] = [
 export const DIVIDED_INTEREST_AND_TAXES_LINES: WorksheetLineShown[] = [
   describeWorksheetLine('interestOfYear', 'Mortgage interest of the year'),
   describeWorksheetLine('taxesOfYear', 'Real estate taxes of the year'),
-  describeWorksheetLine('percentInBusinessOrRental', 'Part for the business or the rental', undefined, PERCENT),
-  describeWorksheetLine('directInterest', 'Part of the interest that is only for the business'),
-  describeWorksheetLine('directTaxes', 'Part of the taxes that is only for the business'),
-  describeWorksheetLine('interestInBusinessOrRental', 'Interest for the business or the rental', '{directInterest} + ({interestOfYear} − {directInterest}) × {percentInBusinessOrRental}'),
-  describeWorksheetLine('taxesInBusinessOrRental', 'Taxes for the business or the rental', '{directTaxes} + ({taxesOfYear} − {directTaxes}) × {percentInBusinessOrRental}'),
+  describeWorksheetLine('percentInBusinessOrRental', 'Part for the business or the rental', undefined, SHOWN_AS_PERCENT),
+  describeWorksheetLine('directMortgageInterest', 'Part of the interest that is only for the business'),
+  describeWorksheetLine('directRealEstateTaxes', 'Part of the taxes that is only for the business'),
+  describeWorksheetLine('interestInBusinessOrRental', 'Interest for the business or the rental', '{directMortgageInterest} + ({interestOfYear} − {directMortgageInterest}) × {percentInBusinessOrRental}'),
+  describeWorksheetLine('taxesInBusinessOrRental', 'Taxes for the business or the rental', '{directRealEstateTaxes} + ({taxesOfYear} − {directRealEstateTaxes}) × {percentInBusinessOrRental}'),
   describeWorksheetLine('personalInterest', 'Personal interest, before the debt limit', '{interestOfYear} − {interestInBusinessOrRental}'),
   describeWorksheetLine('personalTaxes', 'Personal real estate taxes, before the limit on state and local taxes', '{taxesOfYear} − {taxesInBusinessOrRental}'),
 ];
 
 /** Schedule E lines with an amount, as each spouse reports them. */
-export function jointVentureLines(rentalResult: RentalPropertyResult): { linesOfJointVenture: WorksheetLineShown[]; amountsOfJointVenture: Record<string, number> } | undefined {
-  const { jointVentureShares, lines } = rentalResult;
+export function jointVentureLines(figuredRentalProperty: RentalPropertyResult): { linesOfJointVenture: WorksheetLineShown[]; amountsOfJointVenture: Record<string, number> } | undefined {
+  const { jointVentureShares, lines } = figuredRentalProperty;
   if (!jointVentureShares) return undefined;
   const amountsOfJointVenture: Record<string, number> = {};
   const linesOfJointVenture = Object.keys(lines).filter(scheduleELine => lines[scheduleELine]).sort((x, y) => Number(x) - Number(y)).flatMap(scheduleELine => {
@@ -280,36 +280,36 @@ export function jointVentureLines(rentalResult: RentalPropertyResult): { linesOf
 /** A worksheet to show: its title, lines and amounts. The tests check every formula in this list. */
 export interface WorksheetOfHomes { titleOfWorksheet: string; linesOfWorksheet: WorksheetLineShown[]; figuredLineAmounts: Record<string, number> | undefined }
 
-export function worksheetsOfHome(figuredHome: FiguredHomeOfPerson, taxReturnYear: TaxYear): WorksheetOfHomes[] {
-  const { nameOfHome, personOfBusinesses, form8829, businessesInHome } = figuredHome;
+export function worksheetsOfHome(figuredHomeOfPerson: FiguredHomeOfPerson, taxReturnYear: TaxYear): WorksheetOfHomes[] {
+  const { nameOfHome, personOfBusinesses, form8829, businessesInHome } = figuredHomeOfPerson;
   const nameWithPerson = `${nameOfHome}${personOfBusinesses === 'spouse' ? ' (spouse)' : ''}`;
-  const ofBusiness = ({ nameOfBusiness, incomeLines, simplifiedWorksheet, divisionOfDeduction }: BusinessInHome): WorksheetOfHomes[] => [
-    { titleOfWorksheet: `${nameWithPerson}: income of ${nameOfBusiness} from the home`, linesOfWorksheet: INCOME_FROM_HOME_LINES, figuredLineAmounts: incomeLines },
+  const worksheetsOfOneBusiness = ({ nameOfBusiness, incomeFromHomeLines, simplifiedWorksheet, divisionOfDeduction }: BusinessInHome): WorksheetOfHomes[] => [
+    { titleOfWorksheet: `${nameWithPerson}: income of ${nameOfBusiness} from the home`, linesOfWorksheet: INCOME_FROM_HOME_LINES, figuredLineAmounts: incomeFromHomeLines },
     { titleOfWorksheet: `${nameWithPerson}: Simplified Method Worksheet, ${nameOfBusiness}`, linesOfWorksheet: SIMPLIFIED_METHOD_WORKSHEET_LINES, figuredLineAmounts: simplifiedWorksheet },
     { titleOfWorksheet: `${nameWithPerson}: part of ${nameOfBusiness}`, linesOfWorksheet: DIVISION_OF_DEDUCTION_LINES, figuredLineAmounts: divisionOfDeduction },
   ];
   return [
     { titleOfWorksheet: `${nameWithPerson}: Form 8829, line by line`, linesOfWorksheet: FORM_8829_LINES, figuredLineAmounts: form8829?.lines },
     { titleOfWorksheet: `${nameWithPerson}: Line 11 Worksheet`, linesOfWorksheet: line11WorksheetLines(taxReturnYear), figuredLineAmounts: form8829?.line11Worksheet },
-    ...businessesInHome.flatMap(ofBusiness),
+    ...businessesInHome.flatMap(worksheetsOfOneBusiness),
   ];
 }
 
-export function worksheetsOfRental(rentalResult: RentalPropertyResult): WorksheetOfHomes[] {
-  const jointVenture = jointVentureLines(rentalResult);
+export function worksheetsOfRental(figuredRentalProperty: RentalPropertyResult): WorksheetOfHomes[] {
+  const jointVentureToShow = jointVentureLines(figuredRentalProperty);
   return [
-    { titleOfWorksheet: `${rentalResult.label}: rental part of the expenses`, linesOfWorksheet: DIVIDED_EXPENSE_WORKSHEET_LINES, figuredLineAmounts: rentalResult.dividedExpenses },
-    { titleOfWorksheet: `${rentalResult.label}: Pub. 527 Worksheet 5-1`, linesOfWorksheet: WORKSHEET_5_1_LINES, figuredLineAmounts: rentalResult.worksheet51 },
-    { titleOfWorksheet: `${rentalResult.label}: Pub. 527 Line 2b Worksheet`, linesOfWorksheet: LINE_2B_WORKSHEET_LINES, figuredLineAmounts: rentalResult.line2bWorksheet },
-    { titleOfWorksheet: `${rentalResult.label}: qualified joint venture, each spouse's lines`, linesOfWorksheet: jointVenture?.linesOfJointVenture || [], figuredLineAmounts: jointVenture?.amountsOfJointVenture },
+    { titleOfWorksheet: `${figuredRentalProperty.label}: rental part of the expenses`, linesOfWorksheet: DIVIDED_EXPENSE_WORKSHEET_LINES, figuredLineAmounts: figuredRentalProperty.dividedExpenses },
+    { titleOfWorksheet: `${figuredRentalProperty.label}: Pub. 527 Worksheet 5-1`, linesOfWorksheet: WORKSHEET_5_1_LINES, figuredLineAmounts: figuredRentalProperty.worksheet51 },
+    { titleOfWorksheet: `${figuredRentalProperty.label}: Pub. 527 Line 2b Worksheet`, linesOfWorksheet: LINE_2B_WORKSHEET_LINES, figuredLineAmounts: figuredRentalProperty.line2bWorksheet },
+    { titleOfWorksheet: `${figuredRentalProperty.label}: qualified joint venture, each spouse's lines`, linesOfWorksheet: jointVentureToShow?.linesOfJointVenture || [], figuredLineAmounts: jointVentureToShow?.amountsOfJointVenture },
   ];
 }
 
-export function worksheetOfDividedInterestAndTaxes(dividedProperty: DividedInterestAndTaxes): WorksheetOfHomes {
-  const { interestOfYear, taxesOfYear, percentInBusinessOrRental, directInterest, directTaxes, interestInBusinessOrRental, taxesInBusinessOrRental, personalInterest, personalTaxes, isQualifiedHome } = dividedProperty;
+export function worksheetOfDividedInterestAndTaxes(onePropertyDivided: DividedInterestAndTaxes): WorksheetOfHomes {
+  const { interestOfYear, taxesOfYear, percentInBusinessOrRental, directMortgageInterest, directRealEstateTaxes, interestInBusinessOrRental, taxesInBusinessOrRental, personalInterest, personalTaxes, isQualifiedHome } = onePropertyDivided;
   return {
-    titleOfWorksheet: `${dividedProperty.nameOfProperty}: interest and taxes, divided with Schedule A${isQualifiedHome ? '' : ' (its personal interest is not deductible)'}`, linesOfWorksheet: DIVIDED_INTEREST_AND_TAXES_LINES,
-    figuredLineAmounts: interestOfYear + taxesOfYear > 0 ? { interestOfYear, taxesOfYear, percentInBusinessOrRental, directInterest, directTaxes, interestInBusinessOrRental, taxesInBusinessOrRental, personalInterest, personalTaxes } : undefined,
+    titleOfWorksheet: `${onePropertyDivided.nameOfProperty}: interest and taxes, divided with Schedule A${isQualifiedHome ? '' : ' (its personal interest is not deductible)'}`, linesOfWorksheet: DIVIDED_INTEREST_AND_TAXES_LINES,
+    figuredLineAmounts: interestOfYear + taxesOfYear > 0 ? { interestOfYear, taxesOfYear, percentInBusinessOrRental, directMortgageInterest, directRealEstateTaxes, interestInBusinessOrRental, taxesInBusinessOrRental, personalInterest, personalTaxes } : undefined,
   };
 }
 

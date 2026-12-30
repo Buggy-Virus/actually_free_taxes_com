@@ -30,7 +30,7 @@ const checkRowOfCase = (idOfTheCase, rowOfTheList, fieldsOfList) => Object.entri
 allFederalCases.forEach(oneFederalCase => {
     (oneFederalCase.input.otherIncome?.depreciableAssets || []).forEach(depreciableAssetRow => checkRowOfCase(oneFederalCase.id, depreciableAssetRow, DEPRECIABLE_ASSET_FIELDS));
     (oneFederalCase.input.otherIncome?.amortizedCosts || []).forEach(amortizedCostRow => checkRowOfCase(oneFederalCase.id, amortizedCostRow, AMORTIZED_COST_FIELDS));
-    (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(homeRow => checkRowOfCase(oneFederalCase.id, homeRow, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true)));
+    (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(rowOfTheHome => checkRowOfCase(oneFederalCase.id, rowOfTheHome, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true)));
     (oneFederalCase.input.otherIncome?.rentalProperties || []).forEach(rentalRow => checkRowOfCase(oneFederalCase.id, rentalRow, RENTAL_PROPERTY_FIELDS));
 });
 if (checkedFactCount === 0 || factsNotReachable.length > 0) {
