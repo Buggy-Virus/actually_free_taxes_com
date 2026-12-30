@@ -410,21 +410,22 @@ if (typeof document !== 'undefined') {
   ['pointerup', 'pointercancel'].forEach(endOfPress => document.addEventListener(endOfPress, () => { isPointerPressed = false; }, true));
 }
 /**
- * Draws the list again after a typed value that decides which fields are shown. It waits until the focus is in the next
- * field, which keeps it, and until a click under way is over, which would otherwise be lost with the button it is on.
+ * Draws the list again after a typed value that decides which fields are shown. It does so in the event that ends the
+ * move to the next field (its focus, or the click that is under way), so that the next field keeps the focus, no key typed
+ * in it is lost, and a click on a button still counts. Not on "change": a date box sends that for every digit of the year.
  */
 function redrawWhenTypingIsFinished(typedField: HTMLInputElement, rerender: () => void): void {
-  typedField.addEventListener('change', () => setTimeout(() => {
-    const redrawTheWholeList = () => {
+  const valueWhenDrawn = typedField.value;
+  typedField.addEventListener('blur', () => {
+    if (typedField.value === valueWhenDrawn) return;
+    document.addEventListener(isPointerPressed ? 'click' : 'focusin', () => {
       if (!typedField.isConnected) return; // drawn again already
       const elementWithTheFocus = document.activeElement as HTMLElement | null;
       const selectorOfFocused = elementWithTheFocus?.dataset?.doclist ? selectorOfDocField(elementWithTheFocus.dataset) : '';
       rerender();
       if (selectorOfFocused) document.querySelector<HTMLElement>(selectorOfFocused)?.focus();
-    };
-    if (isPointerPressed) document.addEventListener('click', () => setTimeout(redrawTheWholeList), { once: true });
-    else redrawTheWholeList();
-  }));
+    }, { once: true });
+  });
 }
 
 /** Bind a list rendered by renderDocList. getRows returns the live array (created when missing). */
