@@ -23,6 +23,7 @@ const twoHomesWithTaxes = (taxesOfFirstHome, taxesOfSecondHome) => [1, 2].map(id
 const RETURNS_REACHING_OTHER_FORMULAS = [
     { id: 'two homes sharing the limit on taxes, 2024', year: 2024, input: itemizedReturnWithHomes(twoHomesWithTaxes(7000, 5000)) },
     { id: 'two homes sharing the limit on taxes, 2025', year: 2025, input: itemizedReturnWithHomes(twoHomesWithTaxes(30000, 18000)) },
+    { id: 'interest and taxes partly only for the business', year: 2025, input: itemizedReturnWithHomes([{ id: 1, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, mortgageInterestDirect: 1500, mortgageInterestIndirect: 8000, realEstateTaxesDirect: 400, realEstateTaxesIndirect: 3000 }]) },
     { id: 'daycare in rooms of both kinds, simplified method', year: 2025, input: itemizedReturnWithHomes([{ id: 1, homeExpenseMethod: 'simplifiedMethod', areaUsedOnlyForBusiness: { 1: 100 }, daycareRoomsUse: 'sharedWithFamily', areaSharedWithFamily: { 1: 150 }, daycareHoursInYear: 2000 }]) },
     { id: 'home used from March to June, on part-time expenses', year: 2025, input: itemizedReturnWithHomes([{ id: 1, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, homeBasis: 90000, dateFirstUsedForBusiness: '2025-03-01', partOfYearInBusinessUse: 'partOfYear', lastDayOfBusinessUse: '2025-06-30' }]) },
     // Every kind of annuity whose return is figured from the tables, with payments that are fixed or variable, with children's annuities or none.
