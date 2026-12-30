@@ -266,6 +266,9 @@
       "authority": "https://www.scstatehouse.gov/code/t12c006.php",
       "status": "partial",
       "gap": "The South Carolina loss, when it differs. The federal amount is kept, and the return says so.",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/sc.ts",
       "engineAnchor": "netOperatingLoss: {",
       "testFile": "coverage/cases/states/SC.json",

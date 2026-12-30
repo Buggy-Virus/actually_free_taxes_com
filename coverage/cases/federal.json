@@ -32522,6 +32522,103 @@
       }
     },
     {
+      "id": "FED.2025.form_172_two_losses_of_one_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Change in Marital Status: \"If you file a joint return, the NOL deduction is limited to the income of that spouse.\" The taxpayer has losses of 50,000 from 2021 and from 2022, both from before the marriage, and income of 40,000. That income is one limit for both: 40,000 of the 2021 loss is deducted, and 10,000 + 50,000 is carried forward. The same holds for the alternative minimum tax. (Read 2026-12-30.)",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          },
+          {
+            "box1": 100000,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 50000,
+              "owner": "taxpayer",
+              "incomeOfSpouseWithLoss": 40000
+            },
+            {
+              "id": 2,
+              "lossYear": 2022,
+              "amount": 50000,
+              "owner": "taxpayer",
+              "incomeOfSpouseWithLoss": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -40000,
+        "agiCalc.result": 100000,
+        "form172.carriedToYear.losses.0.deducted": 40000,
+        "form172.carriedToYear.losses.1.deducted": 0,
+        "form172.carriedToYear.losses.1.alternativeTaxAmount": 0,
+        "form172.carriedToYear.carriedForward": 60000
+      }
+    },
+    {
+      "id": "FED.2025.form_172_loss_of_each_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "rounding": "cent",
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i172.pdf",
+      "sourceNote": "Change in Marital Status: \"If you file a joint return, the NOL deduction is limited to the income of that spouse.\" Each spouse has a loss of 50,000 from before the marriage; the incomes are 40,000 and 120,000. Each loss is limited to its own spouse's income: 40,000 + 50,000 = 90,000, below 80% of 160,000 - 31,500. 10,000 is carried forward. (Read 2026-12-30.)",
+      "covers": [
+        "FED.sch1.8a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000
+          },
+          {
+            "box1": 120000,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2021,
+              "amount": 50000,
+              "owner": "taxpayer",
+              "incomeOfSpouseWithLoss": 40000
+            },
+            {
+              "id": 2,
+              "lossYear": 2022,
+              "amount": 50000,
+              "owner": "spouse",
+              "incomeOfSpouseWithLoss": 120000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.8a": -90000,
+        "agiCalc.result": 70000,
+        "form172.carriedToYear.carriedForward": 10000
+      }
+    },
+    {
       "id": "FED.2025.form_172_rows_replace_typed_line_8a",
       "jurisdiction": "FED",
       "year": 2025,

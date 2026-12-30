@@ -33,10 +33,11 @@
  */
 import { businessNetProfits } from './business-profit.js';
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
-import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, RulesOfStateNetOperatingLosses, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { amountTypedOnFormLine, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
+import { areOwnLossesEntered, ownNetOperatingLossPanel, useOwnNetOperatingLosses } from './own-net-operating-losses.js';
 import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
 
@@ -343,7 +344,6 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
 
   // ---- PIT-ADJ lines 7-28: deductions and exemptions.
   ADJ['7'] = dollars(nmBondShare);
-  ADJ['8'] = typedSum('ADJ8');
   ADJ['9'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) - pos(src.treasuryBondPremium) : 0), 0) + pos(facts.usObligationOther));
   ADJ['10'] = dollars(pos(facts.railroadRetirement));
   ADJ['11'] = typedSum('ADJ11');
@@ -376,6 +376,21 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   ADJ['25'] = agi <= ssLimit ? dollars(pos(fed.socialSecurity?.taxable)) : 0;
   ADJ['26'] = typedSum('ADJ26');
   ADJ['27'] = dollars(filers.reduce((s, w) => s + Math.min(rules.schoolSupplies, pos(personRow(w).schoolSupplies)), 0));
+  // Line 8: the New Mexico net operating loss, from the losses by year (RPD-41369) or as typed. Worksheet 2: PIT-1 lines 9,
+  // 10 and 11 less line 12 and PIT-ADJ line 21, not below zero; no other deduction or exemption comes off first.
+  const additionsToIncome = lines['10'] + lines['11'];
+  const newMexicoLosses = useOwnNetOperatingLosses(ctx, {
+    nameOfFormLine: 'PIT-ADJ line 8',
+    incomeBeforeLosses: {
+      label: 'New Mexico net income before the loss (RPD-41369 Worksheet 2 line 7)', amount: Math.max(0, lines['9'] + additionsToIncome - lines['12'] - ADJ['21']),
+      formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [
+        { label: 'Federal AGI and additions', amount: lines['9'] + additionsToIncome, formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: 'PIT-1 line 9', amount: lines['9'] }, { label: 'PIT-1 lines 10 and 11', amount: additionsToIncome }] } },
+        { label: 'Federal deduction (PIT-1 line 12)', amount: lines['12'] }, { label: 'State tax refund (PIT-ADJ line 21)', amount: ADJ['21'] }] },
+    },
+  });
+  ADJ['8'] = newMexicoLosses.lossDeducted;
+  Object.assign(lines, newMexicoLosses.linesOfLosses);
+  notes.push(...newMexicoLosses.notesOfLosses);
   ADJ['28'] = ['7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27'].reduce((s, l) => s + ADJ[l], 0);
   lines['15'] = ADJ['28'];
 
@@ -561,7 +576,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   const steps: StateLine[] = [
     step('9', 'Federal adjusted gross income'), step('10', 'State and local tax add-back (itemizers)'), step('11', 'Additions (PIT-ADJ line 6)'),
     step('12', `Federal ${itemized ? 'itemized' : 'standard'} deduction`), step('13', 'Deduction for certain dependents'),
-    step('14', 'Low- and middle-income exemption'), step('15', 'Deductions and exemptions (PIT-ADJ line 28)'),
+    step('14', 'Low- and middle-income exemption'), ...newMexicoLosses.stepsOfLosses, step('15', 'Deductions and exemptions (PIT-ADJ line 28)'),
     ...(rules.medicalDeduction ? [step('16', 'Medical care expense deduction')] : []),
     step('17', 'New Mexico taxable income'), step('18', 'New Mexico tax'), step('19', 'Tax on lump-sum distributions'), step('22', 'Net New Mexico income tax'),
     step('24', 'Rebates and credits (PIT-RC line 26)'), step('25', 'Working families tax credit'), step('27', 'New Mexico income tax withheld'),
@@ -586,7 +601,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
       Object.fromEntries(Object.entries(RC).map(([k, v]) => [`RC-${k}`, v])),
       Object.fromEntries(Object.entries(W).map(([k, v]) => [`W10-${k}`, v])),
       osc.lines),
-    steps,
+    steps, stepsOfOwnLosses: newMexicoLosses.stepsOfLosses,
     notes,
     creditedStates: osc.credited,
     creditBase: { income: lines['9'], tax: Math.max(0, tax - lines['21']) },
@@ -649,7 +664,7 @@ const TYPED_LINES: [string, string][] = [
   ['ADJ3', 'PIT-ADJ line 3: New Mexico 529 contributions refunded or rolled out (deducted earlier)'],
   ['ADJ4', 'PIT-ADJ line 4: land donation deducted federally that earned the land conservation credit'],
   ['ADJ5', 'PIT-ADJ line 5: tax withheld by a pass-through entity on distributed net income (RPD-41359)'],
-  ['ADJ8', 'PIT-ADJ line 8: New Mexico net operating loss carryforward (RPD-41369)'],
+  ['ADJ8', 'PIT-ADJ line 8: New Mexico net operating loss, as one amount (not with the losses by year)'],
   ['ADJ11', 'PIT-ADJ line 11: income of a member of a New Mexico tribe or pueblo earned on that land'],
   ['ADJ12', 'PIT-ADJ line 12: income of a person 100 or older'],
   ['ADJ14', 'PIT-ADJ line 14: New Mexico medical care savings account'],
@@ -662,7 +677,34 @@ const TYPED_LINES: [string, string][] = [
   ['29', 'PIT-1 line 29: New Mexico tax withheld or paid by a pass-through entity'],
 ];
 
+/**
+ * RPD-41369 (2025, Rev. 01/01/2026) and its instructions; NMSA 1978 7-2-2 N, O and P. Worksheet 1: the federal net
+ * operating loss (IRC 172(c)) plus the U.S. interest New Mexico didn't tax that year. The loss isn't divided by where it
+ * arose: PIT-B line 7 says "Do not enter a net operating loss carryforward", so on a part-year or nonresident return it
+ * lowers PIT-1 line 17 and the tax on it, not the New Mexico percentage.
+ */
+const FIRST_YEAR_OF_19_YEAR_LOSSES = 2013;
+const RULES_OF_NEW_MEXICO_LOSSES: RulesOfStateNetOperatingLosses = {
+  nameOfLoss: 'New Mexico net operating loss', nameOfLossForm: 'New Mexico RPD-41369',
+  explanationOnPanel: 'A business loss larger than that year\'s income, carried to this year. New Mexico counts its own amount of it, not the federal one. Add one row for each loss year.',
+  questionsOnLossYear: {
+    lossBeforeStateChanges: { label: 'Federal net operating loss of that year', title: 'RPD-41369 Worksheet 1 line 1, as a positive number: the loss on federal Form 172 (Form 1045 Schedule A in older years). Without a federal loss there is no New Mexico loss.' },
+    changesMakingLossLarger: { label: 'U.S. bond interest that year', title: 'RPD-41369 Worksheet 1 line 2: interest on U.S. government obligations, less related expenses, that your New Mexico return of that year subtracted (Schedule PIT-ADJ).' },
+  },
+  lineForTypedAmount: { keyOfPanel: 'nm-schedules', keyOfLine: 'ADJ8' },
+  furtherQuestionsAsked: ['lossYearReturnFiling'],
+  // Counted from the first year of use, which a late return puts off: that year and four more for a loss from before 2013
+  // (7-2-2 N(7)), 19 years in all for a later one (the form; the statute's text gives one more, docs/owner_actions.md B92).
+  lastYearLossCounts: (yearOfLoss, firstYearOfUse) => firstYearOfUse + (yearOfLoss < FIRST_YEAR_OF_19_YEAR_LOSSES ? 5 : 19) - 1,
+  // "The first tax year that begins after the date you file a return establishing the loss."
+  firstYearAfterLateFiling: yearReturnWasFiled => yearReturnWasFiled + 1,
+  isLossLimitedByIncome: () => true,
+  partOfIncomeDeductible: 1,
+  sentenceOnFiling: 'File Form RPD-41369 with your PIT-1, with one line for each loss year.',
+};
+
 const PANELS: StatePanelDef[] = [
+  ownNetOperatingLossPanel('NM', RULES_OF_NEW_MEXICO_LOSSES),
   {
     key: 'nm-facts', section: 'adjustments', title: 'New Mexico facts',
     officialTitle: 'Schedule PIT-ADJ lines 1, 7, 9, 10, 15, 16, 18, 19; PIT-1 lines 16 and 19',
@@ -877,7 +919,7 @@ function computeNmPartYear(ctx: StateContext, rules: NmYearRules): StateComputat
   if (lines['20'] > 0) credits.unshift({ id: 'other_states', line: '20', label: 'Credit for taxes paid to another state (line 20 worksheet)', amount: lines['20'], refundable: false });
   const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
   const steps: StateLine[] = [
-    step('9', 'Federal adjusted gross income'), step('17', 'New Mexico taxable income (all income)'),
+    step('9', 'Federal adjusted gross income'), ...(R.stepsOfOwnLosses || []), step('17', 'New Mexico taxable income (all income)'),
     { line: 'B-11', label: 'PIT-B line 11: total income, New Mexico column', amount: B['11-2'] },
     { line: 'B-11', label: 'PIT-B line 11: total income, federal column', amount: B['11-1'] },
     { line: 'B-12', label: 'PIT-B line 12: New Mexico percentage (%)', amount: Math.round(share * 1000000) / 10000 },
@@ -923,7 +965,11 @@ export const NM: StateModule<NmYearRules> = {
       kind: 'left_out',
       addBackLine: { formLineName: 'PIT-ADJ line 2', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'nm-schedules', 'ADJ2') },
       sentenceOnReturn: () => 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8, RPD-41369).',
-      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'nm-schedules', 'ADJ8') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the New Mexico inputs.' },
+      ownLossOfState: {
+        isEnteredByFiler: contextOfReturn => areOwnLossesEntered(contextOfReturn, RULES_OF_NEW_MEXICO_LOSSES),
+        sentenceAskingForLoss: 'To count it, add "New Mexico net operating losses of earlier years" under the New Mexico adjustments, with one row for each loss year.',
+        rulesOfLosses: RULES_OF_NEW_MEXICO_LOSSES,
+      },
     },
   },
   reciprocalWith: [], // New Mexico has no reciprocal agreements

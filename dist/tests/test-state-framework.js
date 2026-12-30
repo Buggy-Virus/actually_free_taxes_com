@@ -428,15 +428,18 @@ const OWN_LOSS_ENTERED = [
     ['GA', 'ga-nol', { from2018: 3000 }], ['IA', 'ia-schedule-1', { line: '17', amount: 3000 }], ['ID', 'id-39r', { line: 'B1', amount: 3000 }], ['IN', 'in-schedule-lines', { line: 'S2-9', amount: 3000 }],
     ['KY', 'ky-schedule-m', { line: '16', amount: 3000 }], ['MI', 'mi-schedule-1', { line: '30', amount: 3000 }], ['MS', 'ms-schedule-n', { kind: 'subtract', amount: 3000 }],
     ['NC', 'nc-schedule-s', { line: '39', amount: 3000 }], ['NE', 'ne-schedule-i', { line: 'nebraskaNol', amount: 3000 }], ['NM', 'nm-schedules', { line: 'ADJ8', amount: 3000 }],
+    ['NE', 'ne-net-operating-losses', { lossYear: 2022, knownStateLoss: 3000 }], ['NM', 'nm-net-operating-losses', { lossYear: 2022, knownStateLoss: 3000 }],
     ['OK', 'ok-schedules', { line: 'A9', amount: 3000 }], ['WI', 'wi-schedule-sb', { line: '23', amount: 3000 }],
 ];
 for (const [codeOfState, keyOfPanel, rowTypedByFiler] of OWN_LOSS_ENTERED) {
-    const asksForLoss = (noteOnReturn) => /This app does not figure/.test(noteOnReturn);
+    const sentenceAskingForLoss = STATE_MODULES[codeOfState].treatmentOfFederalLossAmounts.netOperatingLoss.ownLossOfState.sentenceAskingForLoss;
+    assert.ok(/enter|add "/.test(sentenceAskingForLoss), `${codeOfState}: the sentence says what to do`);
+    const asksForLoss = (noteOnReturn) => noteOnReturn.includes(sentenceAskingForLoss);
     assert.ok(lossNotesOfReturn({ residentState: codeOfState, w2s: wagesOfOneState(codeOfState, 100000), otherIncome: otherIncomeWithTypedDeduction }).some(asksForLoss), `${codeOfState}: the return asks for the state's own loss`);
     assert.ok(!lossNotesOfReturn({ residentState: codeOfState, w2s: wagesOfOneState(codeOfState, 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState(codeOfState, keyOfPanel, rowTypedByFiler) }).some(asksForLoss), `${codeOfState}: the return still asks for the state's own loss after it is entered`);
 }
 const statesWithOwnLoss = Object.entries(STATE_MODULES).filter(([, moduleOfState]) => moduleOfState.treatmentOfFederalLossAmounts?.netOperatingLoss.ownLossOfState).map(([codeOfState]) => codeOfState);
-assert.deepStrictEqual(statesWithOwnLoss.sort(), OWN_LOSS_ENTERED.map(([codeOfState]) => codeOfState).sort(), 'every state with a loss of its own is checked here');
+assert.deepStrictEqual(statesWithOwnLoss.sort(), Array.from(new Set(OWN_LOSS_ENTERED.map(([codeOfState]) => codeOfState))).sort(), 'every state with a loss of its own is checked here');
 for (const amountTypedOnLine of [4000, 12000]) {
     const notesOnTypedAddBack = lossNotesOfReturn({ residentState: 'NE', w2s: wagesOfOneState('NE', 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState('NE', 'ne-schedule-i', { line: 'federalNol', amount: amountTypedOnLine }) });
     assert.strictEqual(notesOnTypedAddBack.length, 1, 'Nebraska: one note on a typed add-back that is not the deduction');

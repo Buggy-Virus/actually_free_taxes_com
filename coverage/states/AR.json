@@ -235,6 +235,9 @@
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR-OI_Instructions.pdf",
       "status": "partial",
       "gap": "Form AR1000NOL: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/ar.ts",
       "engineAnchor": "netOperatingLoss: {",
       "testFile": "coverage/cases/states/AR.json",

@@ -1,5 +1,7 @@
 import { amountTypedOnFormLine, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
-import { federalNetOperatingLossAddBack, federalNetOperatingLossDeduction } from './net-operating-loss.js';
+import { CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018, FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES, PART_OF_INCOME_DEDUCTIBLE_BY_LATER_LOSSES } from '../form172.js';
+import { federalModifiedTaxableIncome, federalNetOperatingLossAddBack, federalNetOperatingLossDeduction } from './net-operating-loss.js';
+import { areOwnLossesEntered, ownNetOperatingLossPanel, useOwnNetOperatingLosses } from './own-net-operating-losses.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
 const sched = (rows) => rows.map(([over, base, rate]) => ({ over, base, rate }));
@@ -210,8 +212,43 @@ function computeNe(ctx, rules) {
     const typedDecreases = ['specialCapitalGains', 'giveToEnable', 'scorpIncome', 'nativeAmerican', 'claimOfRight', 'nebraskaNol', 'stateBonds', 'firefighter', 'healthPremiums',
         'teachInNebraska', 'medicalDebt', 'nationalGuard', 'relocationExclusion', 'bullionGain', 'bonusDepreciationDeduction', 'researchDeduction', 'otherDecrease'];
     typedDecreases.forEach(k => { I[k] = typedSum(k); });
-    I['decrease'] = ['refund', 'usObligations', 'ricDividends', 'rrb', 'college', 'employerCollege', 'enable', 'socialSecurity', 'military', 'csrs']
-        .concat(typedDecreases).reduce((s, k) => s + I[k], 0);
+    // The Nebraska net operating loss: from the losses by year, or as typed. Form NOL takes Nebraska modified taxable income
+    // from the federal one with this year's Schedule I changes, except the two loss lines.
+    const increasesWithoutLoss = I['increase'] - I['federalNol'];
+    const decreasesWithoutLoss = ['refund', 'usObligations', 'ricDividends', 'rrb', 'college', 'employerCollege', 'enable', 'socialSecurity', 'military', 'csrs']
+        .concat(typedDecreases.filter(k => k !== 'nebraskaNol')).reduce((s, k) => s + I[k], 0);
+    const federalModifiedIncome = dollars(federalModifiedTaxableIncome(ctx));
+    // Form NOL has no line for the special capital gains election, so it doesn't lower the income that uses a loss up.
+    const decreasesOnFormNol = decreasesWithoutLoss - I['specialCapitalGains'];
+    const taxableIncomeBeforeLoss = {
+        line: '14', label: 'Nebraska taxable income before the loss', amount: lines['11'] + lines['12'] - decreasesWithoutLoss,
+        formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [
+                { label: 'Federal AGI and increases', amount: lines['5'] + lines['12'], formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: 'Line 5', amount: lines['5'] }, { label: 'Line 12', amount: lines['12'] }] } },
+                { label: 'Line 10 deduction', amount: lines['10'] }, { label: 'Other decreases on Schedule I', amount: decreasesWithoutLoss }
+            ] },
+    };
+    const modifiedTaxableIncome = {
+        line: '', label: 'Nebraska modified taxable income (Form NOL)', amount: federalModifiedIncome + increasesWithoutLoss - decreasesOnFormNol,
+        formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [
+                { label: 'Federal modified taxable income and increases', amount: federalModifiedIncome + increasesWithoutLoss, formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: 'Federal modified taxable income (Form 172)', amount: federalModifiedIncome }, { label: 'Increases on Schedule I, without the federal loss', amount: increasesWithoutLoss }] } },
+                { label: 'Decreases on Schedule I that Form NOL lists', amount: decreasesOnFormNol }
+            ] },
+    };
+    const nebraskaLossesUsed = useOwnNetOperatingLosses(ctx, {
+        nameOfFormLine: `Schedule I line ${lossLineOfScheduleI(ctx.year)}`,
+        incomeBeforeLosses: taxableIncomeBeforeLoss,
+        // The federal figure takes the larger federal standard deduction off, so it can be below Nebraska taxable income. The
+        // larger of the two uses the loss up: a dollar deducted this year is never carried forward as well.
+        incomeUsingUpLosses: {
+            label: 'Nebraska income that uses losses up', amount: Math.max(modifiedTaxableIncome.amount, taxableIncomeBeforeLoss.amount),
+            formulaOfAmount: { operationOnParts: 'max', partsOfFormula: [modifiedTaxableIncome, taxableIncomeBeforeLoss] },
+        },
+        // A nonresident or partial-year resident may subtract Nebraska source income instead.
+        ...(ctx.residency === 'resident' ? {} : { otherIncomeUsingUpLosses: { label: 'Income from Nebraska sources, which uses losses up', amount: nebraskaSourceIncomeBeforeLoss(ctx, I['nfc']).incomeBeforeLoss } }),
+    });
+    I['nebraskaNol'] = nebraskaLossesUsed.lossDeducted;
+    notes.push(...nebraskaLossesUsed.notesOfLosses);
+    I['decrease'] = decreasesWithoutLoss + I['nebraskaNol'];
     lines['13'] = I['decrease'];
     // ---- Lines 14-17.
     lines['14'] = Math.max(0, lines['11'] + lines['12'] - lines['13']);
@@ -369,7 +406,7 @@ function computeNe(ctx, rules) {
     const earnedIncomeWorksheetSteps = ctx.residency === 'resident' ? neEarnedIncomeWorksheetSteps(lines, L.eic, rules.eicRate) : [];
     const steps = [
         step('5', 'Federal adjusted gross income'), step('10', itemized ? 'Larger of the standard deduction and Nebraska itemized deductions' : 'Nebraska standard deduction'),
-        step('12', 'Adjustments increasing federal AGI (Schedule I)'), step('13', 'Adjustments decreasing federal AGI (Schedule I)'),
+        step('12', 'Adjustments increasing federal AGI (Schedule I)'), ...nebraskaLossesUsed.stepsOfLosses, step('13', 'Adjustments decreasing federal AGI (Schedule I)'),
         step('14', 'Nebraska taxable income'), step('15', 'Nebraska income tax'), step('16', 'Nebraska other tax'),
         step(L.exemption, 'Personal exemption credit'), step(L.nonrefTotal, 'Total nonrefundable credits'), step(L.taxAfter, 'Nebraska tax after nonrefundable credits'),
         step(L.wh, 'Withheld (W-2)'), ...(earnedIncomeWorksheetSteps.length ? earnedIncomeWorksheetSteps : [step(L.eic, 'Earned income credit')]), step(L.paymentsTotal, 'Total payments and refundable credits'),
@@ -387,8 +424,8 @@ function computeNe(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(I).map(([k, v]) => [`SchI-${k}`, v]))),
-        steps,
+        lines: Object.assign(lines, nebraskaLossesUsed.linesOfLosses, Object.fromEntries(Object.entries(I).map(([k, v]) => [`SchI-${k}`, v]))),
+        steps, stepsOfOwnLosses: nebraskaLossesUsed.stepsOfLosses,
         notes,
         creditedStates: osc.credited,
         creditBase: { income: lines['5'] + lines['12'] - lines['13'], tax: Math.max(0, lines['17'] - lines[L.nonrefTotal] + num(lines[L.otherState])) },
@@ -432,6 +469,41 @@ export function neScheduleII(ctx, rules, home) {
     return out;
 }
 /**
+ * Schedule III line 1 without the net operating loss: the income from Nebraska sources, with the Form NFC credit added
+ * back and, for a partial-year resident, without the income of the resident period that another state taxed.
+ */
+function nebraskaSourceIncomeBeforeLoss(stateReturnContext, financialInstitutionTaxCredit) {
+    const incomeSplitOfReturn = stateReturnContext.residency === 'nonresident' ? stateReturnContext.nonresident : stateReturnContext.partYear;
+    const taxedElsewhere = stateReturnContext.residency === 'nonresident' ? [] : creditableReturns(stateReturnContext).map(returnOfOtherState => {
+        const incomeTaxedByOtherState = otherStateBase(returnOfOtherState).income;
+        return { state: returnOfOtherState.state, amount: Math.max(0, dollars(Math.min(incomeTaxedByOtherState > 0 ? incomeTaxedByOtherState : Infinity, sourcedWhileResident(stateReturnContext, returnOfOtherState)['9'] || 0))) };
+    }).filter(incomeOfOtherState => incomeOfOtherState.amount > 0);
+    return { taxedElsewhere, incomeBeforeLoss: dollars(incomeSplitOfReturn?.lines['9']?.state || 0) + financialInstitutionTaxCredit - taxedElsewhere.reduce((sumSoFar, incomeOfOtherState) => sumSoFar + incomeOfOtherState.amount, 0) };
+}
+/** The line of Schedule I Part B that takes the Nebraska net operating loss, by form year. */
+const lossLineOfScheduleI = (taxYearOfReturn) => (taxYearOfReturn < 2025 ? 24 : taxYearOfReturn < 2026 ? 27 : 30);
+/**
+ * Nebraska Form NOL and its instructions (2024, 2025 and 2026 forms), Neb. Rev. Stat. 77-2716(2) and Reg-22-005. The
+ * carryforward periods are the federal ones and the loss "must be applied in the same manner as the federal NOL", so the
+ * federal 80% limit on losses of 2018 and later applies to Nebraska income.
+ */
+const RULES_OF_NEBRASKA_LOSSES = {
+    nameOfLoss: 'Nebraska net operating loss', nameOfLossForm: 'Nebraska Form NOL',
+    explanationOnPanel: 'A business loss larger than that year\'s income, carried to this year. Nebraska counts its own amount of it, not the federal one. Add one row for each loss year.',
+    questionsOnLossYear: {
+        lossBeforeStateChanges: { label: 'Federal net operating loss of that year', title: 'Form NOL line 1, as a positive number: federal Form 172 (Form 1045 Schedule A in older years), with any excess business loss from Form 461. Without a federal loss there is no Nebraska loss.' },
+        changesMakingLossLarger: { label: 'Nebraska changes that make the loss larger', title: 'The total of "Adjustments increasing the federal net operating loss" on Form NOL: what Nebraska Schedule I subtracted that year, such as U.S. bond interest, a state tax refund, Social Security, military retirement or college savings contributions.' },
+        changesMakingLossSmaller: { label: 'Nebraska changes that make the loss smaller', title: 'The total of "Adjustments decreasing the federal net operating loss" on Form NOL: what Nebraska Schedule I added that year, such as interest on other states\' bonds, or an S corporation or LLC loss from outside Nebraska.' },
+        lossFromStateSources: { label: 'Loss from Nebraska sources that year', title: 'Schedule III line 3 of that year\'s Form 1040N, when it was below zero, as a positive number. Your Nebraska loss is the smaller of the two.' },
+    },
+    lineForTypedAmount: { keyOfPanel: 'ne-schedule-i', keyOfLine: 'nebraskaNol' },
+    furtherQuestionsAsked: ['lossYearReturnFiling', 'lossBeforeMarriage'],
+    lastYearLossCounts: yearOfLoss => (yearOfLoss < FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES ? yearOfLoss + CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 : undefined),
+    isLossLimitedByIncome: yearOfLoss => yearOfLoss >= FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES,
+    partOfIncomeDeductible: PART_OF_INCOME_DEDUCTIBLE_BY_LATER_LOSSES,
+    sentenceOnFiling: 'Attach Nebraska Form NOL of each loss year you use to Form 1040N.',
+};
+/**
  * Part-year resident return (WP-M1): Form 1040N with Nebraska Schedule III (2024, 2025 and 2026 forms; the 2024 and 2025
  * booklets' Schedule III instructions and "Additional Schedule III Instructions"; Form 2441N line 12). Lines 1-14 of
  * Form 1040N are the full-year figures; Schedule III taxes line 14 as a resident would be taxed, subtracts the elderly,
@@ -463,14 +535,11 @@ function computeNePartYear(ctx, rules) {
     // A partial-year resident includes the income earned while a Nebraska resident "that is not taxed by another state"
     // (booklet, Schedule III line 1): the resident-period income sourced to a state that taxed it is left out, at most the
     // income that state taxed.
-    const taxedElsewhere = nr ? [] : creditableReturns(ctx).map(r => {
-        const base = otherStateBase(r);
-        return { state: r.state, amount: Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, sourcedWhileResident(ctx, r)['9'] || 0))) };
-    }).filter(x => x.amount > 0);
+    const { taxedElsewhere, incomeBeforeLoss } = nebraskaSourceIncomeBeforeLoss(ctx, num(F['SchI-nfc']));
     taxedElsewhere.forEach(x => { III[`1-less-${x.state}`] = x.amount; });
-    // Line 1 also takes the "net operating loss carryforward": the Nebraska loss typed for Schedule I line 27.
+    // Line 1 also takes the "net operating loss carryforward": the Nebraska loss of Schedule I Part B.
     III['1-less-nebraskaNol'] = num(F['SchI-nebraskaNol']);
-    III['1'] = dollars(col('9').state) - III['1-less-nebraskaNol'] + num(F['SchI-nfc']) - taxedElsewhere.reduce((t, x) => t + x.amount, 0);
+    III['1'] = incomeBeforeLoss - III['1-less-nebraskaNol'];
     // Denominator of line 4: Form 1040N line 5 + line 12 - line 13.
     III['4-den'] = F['5'] + F['12'] - F['13'];
     // ---- Line 2: adjustments as applied to Nebraska income (Additional Schedule III Instructions). Federal Schedule 1
@@ -604,7 +673,7 @@ function computeNePartYear(ctx, rules) {
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
     const steps = [
         step('5', 'Federal adjusted gross income'), step('10', 'Nebraska standard or itemized deduction'),
-        step('12', 'Adjustments increasing federal AGI (Schedule I)'), step('13', 'Adjustments decreasing federal AGI (Schedule I)'),
+        step('12', 'Adjustments increasing federal AGI (Schedule I)'), ...(full.stepsOfOwnLosses || []), step('13', 'Adjustments decreasing federal AGI (Schedule I)'),
         step('14', 'Nebraska taxable income'), step('III-1', 'Schedule III line 1: income derived from Nebraska sources'),
         step('III-2', 'Schedule III line 2: adjustments applied to Nebraska income'), step('III-3', 'Schedule III line 3: Nebraska adjusted gross income'),
         step('III-4-x100000', 'Schedule III line 4: ratio (x 100,000)'), step('III-6', 'Schedule III line 6: tax less elderly and child care credits'),
@@ -656,7 +725,7 @@ const SCHEDULE_I_TYPED = [
     ['otherIncrease', 'Increase: other'],
     ['specialCapitalGains', 'Decrease: special capital gains / extraordinary dividend (Form 4797N)'], ['scorpIncome', 'Decrease: S corporation and LLC non-Nebraska income'],
     ['nativeAmerican', 'Decrease: income of a Native American Indian earned in Indian country'], ['claimOfRight', 'Decrease: claim of right repayment'],
-    ['nebraskaNol', 'Decrease: Nebraska NOL carryforward'], ['stateBonds', 'Decrease: Nebraska agricultural revenue, NIFA, Build America and Highway bond interest'],
+    ['nebraskaNol', 'Decrease: Nebraska net operating loss, as one amount (not with the losses by year)'], ['stateBonds', 'Decrease: Nebraska agricultural revenue, NIFA, Build America and Highway bond interest'],
     ['firefighter', 'Decrease: Firefighter Cancer Benefits Act benefits'], ['healthPremiums', 'Decrease: health premiums of retired law enforcement officers and firefighters'],
     ['teachInNebraska', 'Decrease: Teach in Nebraska Today Act loan repayment (2024)'], ['medicalDebt', 'Decrease: medical debt discharged under the Medical Debt Relief Act and contributions to its fund'],
     ['nationalGuard', 'Decrease: Nebraska National Guard income exclusion (2025 on)'], ['relocationExclusion', 'Decrease: Relocation Incentive Act wage exclusion (2025 on)'],
@@ -676,6 +745,7 @@ const CREDITS_TYPED = [
     ['schoolReadinessStaff', 'School Readiness Tax Credit for staff'], ['reverseOsmosis', 'Reverse Osmosis System Tax Credit'], ['directSupport', 'Direct Support Professional Tax Credit (2025 on)'],
 ];
 const PANELS = [
+    ownNetOperatingLossPanel('NE', RULES_OF_NEBRASKA_LOSSES),
     {
         key: 'ne-retirement', section: 'adjustments', title: 'Nebraska retirement exclusions (Schedule I)',
         officialTitle: 'Schedule I: military retirement benefits and Civil Service Retirement annuities',
@@ -770,8 +840,12 @@ export const NE = {
         netOperatingLoss: {
             kind: 'left_out',
             addBackLine: { formLineName: 'Schedule I line 7', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ne-schedule-i', 'federalNol') },
-            sentenceOnReturn: contextOfReturn => `Nebraska adds it back (Schedule I line 7) and allows its own loss (Form NOL, Schedule I line ${contextOfReturn.year < 2025 ? 24 : contextOfReturn.year < 2026 ? 27 : 30}).`,
-            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ne-schedule-i', 'nebraskaNol') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Nebraska inputs.' },
+            sentenceOnReturn: contextOfReturn => `Nebraska adds it back (Schedule I line 7) and allows its own loss (Form NOL, Schedule I line ${lossLineOfScheduleI(contextOfReturn.year)}).`,
+            ownLossOfState: {
+                isEnteredByFiler: contextOfReturn => areOwnLossesEntered(contextOfReturn, RULES_OF_NEBRASKA_LOSSES),
+                sentenceAskingForLoss: 'To count it, add "Nebraska net operating losses of earlier years" under the Nebraska adjustments, with one row for each loss year.',
+                rulesOfLosses: RULES_OF_NEBRASKA_LOSSES,
+            },
         },
     },
     // Nebraska has no reciprocal agreements: nonresidents report all Nebraska-source income on Schedule III.

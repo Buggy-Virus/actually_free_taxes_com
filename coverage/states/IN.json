@@ -274,6 +274,9 @@
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
       "gap": "Schedule IT-40NOL, Schedule 2 line 9: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/in.ts",
       "engineAnchor": "'Schedule 1 line 2'",
       "testFile": "coverage/cases/states/IN.json",

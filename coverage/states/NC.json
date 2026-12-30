@@ -260,6 +260,9 @@
       "authority": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5A.pdf",
       "status": "partial",
       "gap": "Form NC-NOL, Schedule S line 39: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.3"
+      ],
       "engineFile": "src/state-rules/nc.ts",
       "engineAnchor": "'Schedule S line 7'",
       "testFile": "coverage/cases/states/NC.json",

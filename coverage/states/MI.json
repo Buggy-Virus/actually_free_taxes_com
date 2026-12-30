@@ -266,6 +266,9 @@
       "authority": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",
       "status": "partial",
       "gap": "Form 5674, Schedule 1 line 30: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/mi.ts",
       "engineAnchor": "'Schedule 1 line 7'",
       "testFile": "coverage/cases/states/MI.json",
