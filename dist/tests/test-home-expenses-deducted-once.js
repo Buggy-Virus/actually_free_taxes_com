@@ -6,6 +6,7 @@
  * - the business, rental and personal parts of the interest and of the taxes add up to what was paid, never more;
  * - itemizing, lines 5e of Schedule A, 11 of Form 8829 and 2b of Worksheet 5-1 together stay within the limit;
  * - the limits that the forms used are the ones the finished return gives (none higher);
+ * - a state that figures the mortgage interest itself (California) deducts the same personal part;
  * - the choice left to the app gives the better of the two returns, and exactly that return.
  */
 import { loadAllRateTables } from '../rate-tables.js';
@@ -27,7 +28,7 @@ function returnWith(factsOfTheReturn, deductionMethod) {
     const isOnScheduleAToo = placeOfInterestAndTaxes === 'wholeAmountOnScheduleA' && !isLoanLinked;
     const amountsTypedWithProperty = (interestPaidInYear, taxesPaidInYear, fieldForTheInterest, fieldForTheTaxes) => (isLoanLinked ? {} : { [fieldForTheInterest]: interestPaidInYear, [fieldForTheTaxes]: taxesPaidInYear });
     return calculateTaxes(makeState({
-        year: factsOfTheReturn.taxReturnYear, filingStatus: factsOfTheReturn.filingStatus, deductionMethod, w2s: [{ box1: factsOfTheReturn.wages }],
+        year: factsOfTheReturn.taxReturnYear, filingStatus: factsOfTheReturn.filingStatus, residentState: 'CA', deductionMethod, w2s: [{ box1: factsOfTheReturn.wages }],
         itemizedDeductions: {
             stateLocalIncomeTaxPaid: factsOfTheReturn.otherStateTaxes, charity: 8000, ...(isOnScheduleAToo ? { mortgageInterest: INTEREST_OF_HOME + INTEREST_OF_RENTED_HOME, realEstateTax: TAXES_OF_HOME + TAXES_OF_RENTED_HOME } : {}),
             form1098s: isLoanLinked ? [
@@ -84,6 +85,11 @@ function checkReturn(nameOfReturn, factsOfTheReturn) {
             expectPromiseKept(taxesWithinLimit === 0 && formLinesOfHomes.every(linesOfForm8829 => linesOfForm8829['10a'] + linesOfForm8829['10b'] === 0), 'with the standard deduction nothing is on lines 10, 11 or 2b');
     });
     const { standard, itemized, auto } = returnsFiguredEachWay;
+    // The loans are under the federal and the California limit on home debt, so both deduct the same interest.
+    const interestOnScheduleA = Math.round(itemized.itemizedCalc.scheduleALines['8a'] + itemized.itemizedCalc.scheduleALines['8b']);
+    const interestInCalifornia = itemized.stateReturnsCalc?.[0]?.lines?.['CA-II-8'];
+    if (interestInCalifornia !== interestOnScheduleA)
+        promisesThatWereBroken.push(`${nameOfReturn}: California deducts ${interestInCalifornia} of mortgage interest, Schedule A ${interestOnScheduleA}`);
     const refundsOfReturns = [standard, itemized].map(returnFiguredThisWay => returnFiguredThisWay.finalResultCalc.netDifference);
     if (auto.finalResultCalc.netDifference !== Math.max(...refundsOfReturns))
         promisesThatWereBroken.push(`${nameOfReturn}: left to the app the return gives ${auto.finalResultCalc.netDifference}, chosen ones ${refundsOfReturns.join(' and ')}`);
