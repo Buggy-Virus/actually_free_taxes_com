@@ -23,6 +23,8 @@ Do not edit `src/tax-engine.ts`, `src/state-panel-catalog.ts`, `src/app.ts` or `
 
 **A state that does not tax wages** but whose module figures another tax (Washington's capital gains excise tax) sets `noWageTax` on the module to that tax's name. The return then reads "No wage tax • <name>" instead of as an income tax return; `hasIncomeTax` on the return stays true, so the resident credit for other states still sees the tax.
 
+**A state that differs from the federal rule on business losses** over the yearly limit (Schedule 1 line 8p) sets `treatmentOfFederalLossAmounts.excessBusinessLoss` on the module: `left_out` (no part of state income), `own_amount` (the module gives the state's own figure) or `own_rule_not_figured` (from a given year, with the sentence for the return). Without it the state follows the federal amount. The part-year and nonresident splits and `sourcedWhileResident` read it.
+
 **Merging.** `registry.ts` conflicts only as neighbouring added lines: keep every line, sorted. The same goes for neighbouring rows of `form_approval_requirements.md` and the progress table: keep both sides. The three generated reports always conflict between worktrees: take either side, then run `npm run coverage` after the merge and commit the result. `dist/` conflicts are resolved by running `npm test` (which recompiles) after resolving `src/`.
 
 ## Module shape

@@ -239,6 +239,22 @@
       "engineAnchor": "lines['63'] = dollars(pos(cr.baitCredit));"
     },
     {
+      "id": "NJ.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses: none, income is by class",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
+      "status": "partial",
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6'])",
+      "gap": "The module starts from the state's own income lines and does not read federal Schedule 1 line 8p, so business losses count in full within their own class. No New Jersey source that says so of the federal limit in words was found.",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
+        "finding": "The New Jersey instructions report income by New Jersey's own classes, not from federal adjusted gross income, and name no limit on business losses; a loss counts only within its class."
+      }
+    },
+    {
       "id": "NJ.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to other jurisdictions (Schedule NJ-COJ)",

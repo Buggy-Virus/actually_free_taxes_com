@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.16.2 (federal lane) after 1.16.1, and 1.3 (state lane) after 1.2; 1.16.1 and 1.2 are being built
+**Next:** 1.16.2 (federal lane) after 1.16.1, and 1.3.2 (state lane) after 1.3.1; 1.16.1 and 1.3.1 are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -40,9 +40,9 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  The cloud coordinator started 1.16.1 and 1.2 in two helpers that day. Their branches exist only on
-  its machine until they are merged: if that machine is gone and neither is on `origin/master`, start
-  them again.
+  The cloud coordinator built and merged 1.2 that day, and started 1.16.1 and 1.3.1 in helpers. A
+  helper's branch exists only on its machine until it is merged: if that machine is gone and the
+  item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
   a worktree of its own, committing on its own branch. The coordinator checks the report against the
   code, merges the branch into its own, runs `npm test`, and pushes `master`. It also pushes after
@@ -194,16 +194,29 @@ or names the 2026 document it waits for, and an entry the item finished no longe
 
 ### State lane, in this order
 
-- [~] **1.2. Excess business loss on state returns.** (2026-12-25; started 2026-12-29 in a
-  helper) Federal Schedule 1 line 8p moves the
-  income of every state that starts from federal AGI, and no module applies the state's own limit.
-  California (FTB 3461) and Kentucky (Form 461-K) have one; check every other state. Arkansas,
-  Mississippi, New Jersey and Pennsylvania don't limit the loss at all.
-- [ ] **1.3. Operating losses on state returns.** (2026-12-26) The states' own loss forms (California
+- [x] **1.2. Excess business loss on state returns.** (2026-12-25; done 2026-12-29) Every income tax
+  state has an entry `XX.business_income.excess_business_loss` naming its rule. Most follow the
+  federal limit. Alabama and Wisconsin leave the federal add-back out, California (FTB 3461) and
+  Georgia figure their own, Indiana takes code 151. A module states its rule in
+  `treatmentOfFederalLossAmounts`, which its income and its credit for other states' tax both read.
+  Not figured, with a note: Kentucky, Michigan, and South Carolina for 2026. Readings:
+  `docs/owner_actions.md` B89. What is left is 4.8, and 4.2 and 4.3 for the other partial entries.
+- [~] **1.3. Operating losses on state returns.** (2026-12-26) The states' own loss forms (California
   3805V, Alabama NOL-85A and others) are typed. Colorado and Detroit add a federal loss back only when
   it is typed. Iowa adds back only losses whose year is entered. Ohio doesn't check the deduction of
   earlier depreciation add-backs in a loss year. Settle whether an operating loss bars the Nebraska
-  earned income credit.
+  earned income credit. Split by the cloud
+  coordinator (2026-12-29), because figuring every state's own form is too much for one helper:
+  - [~] **1.3.1. What each state does with an operating loss, and the known faults.** (2026-12-29;
+    started 2026-12-29 in a helper) Every state's rule from its source, stated on its module beside
+    1.2's; the Colorado, Iowa, Ohio and Nebraska faults above. Done when: no state deducts a federal
+    loss it doesn't allow, or leaves out one it does, and the list for 1.3.2 is written.
+  - [ ] **1.3.2. The states' own loss forms.** (2026-12-29) Figure them from facts, most filers
+    first, from 1.3.1's list. May need more than one helper.
+  From 1.2: California carries its excess on FTB 3461 line 14b, never on 3805V; Georgia's goes to
+  Schedule 4 line 7; Indiana's code 151 lowers the loss through Schedule NOL-MOD Part 2; Idaho's
+  becomes an Idaho loss. Alabama and Wisconsin have no excess, so a federal carryover that came from
+  one must not be deducted a second time. New York's A-215 is about operating losses.
 - [ ] **1.4. Small state effects of the federal forms.** (2026-12-25 to 12-28) Arkansas and Mississippi
   divide retirement income by lines that no longer include corrective distributions; Virginia's 2026
   section 179 and cannabis items are typed; Alabama and Detroit may limit moving expenses by where the
@@ -265,8 +278,12 @@ done. Highest number used: 3.4.
 ## 4. Finish resident state returns
 
 Purpose: someone who lived in one state all year gets that state's return right. Groups 5 and 7 rest
-on it. Highest number used: 4.6.
+on it. Highest number used: 4.8.
 
+- [ ] **4.7. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; needed: without
+  it no filer sees a warning) Every state module writes notes: what isn't figured, what to check, how
+  an amount was worked out. The state card draws only its formulas and the reciprocity note, so
+  design principles 1 and 3 aren't met for any state. Changes `src/app.ts`.
 - [ ] **4.1. Massachusetts (owner).** (2026-11-30) Waits for documents the site won't let a session
   download: `docs/owner_actions.md` A1. Then write its module and part-year and nonresident returns,
   and delete the last of the old rate table.
@@ -283,6 +300,10 @@ on it. Highest number used: 4.6.
   many filers. Do it with each state in 4.2.
 - [ ] **4.6. Cases for finished state rules that have none.** (2026-12-29) 15 entries with no case, and
   the state entries with no case for a year they claim (`docs/coverage_test_cases.md`, lists 1 and 3).
+
+- [ ] **4.8. Limits on business losses in Kentucky, Michigan and Mississippi (owner).** (2026-12-29,
+  from 1.2) Kentucky Form 461-K and Michigan Form MI-461 aren't figured, and no Mississippi source
+  could be read. Waits for `docs/owner_actions.md` A9.
 
 ## 5. Finish moves and multi-state
 
@@ -354,12 +375,15 @@ prepare theirs. Nothing rests on it. Highest number used: 8.1.
 ## Follow-ups
 
 Agreed work that no group needs in order to be finished, whichever group turned it up. Done in order
-after the numbered groups. Highest number used: Followup.2.
+after the numbered groups. Highest number used: Followup.3.
 
 - [ ] **Followup.1. Turn on strict case checking.** (2026-11-24) Add `--strict-cases` to `npm test` once
   2.3, 4.6 and 6.7 are done.
 - [ ] **Followup.2. Check the remaining sources.** (2026-11-24) 303 entries were not verified against a
   source on 2026-12-29. Most will be read in groups 1 to 6; this is the rest.
+
+- [ ] **Followup.3. Make a clean browser check exit 0.** (2026-12-29, from 1.2) The page has no
+  favicon, and the check counts the browser's failed request for it as a fault.
 
 ## Undecided
 

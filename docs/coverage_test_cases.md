@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1161 | 0 | 275 | 42 | 844 | 260 | 5 |
-| States + DC | 3518 | 22 | 183 | 405 | 2908 | 292 | 15 |
+| States + DC | 3635 | 22 | 185 | 405 | 3023 | 319 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 4874 | 22 | 477 | 452 | 3923 | 561 | 20 |
+| All | 4991 | 22 | 479 | 452 | 4038 | 588 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1262 | 6 | 144 | 196 | 916 |
-| 2025 | 2632 | 8 | 270 | 208 | 2146 |
-| 2026 | 980 | 8 | 63 | 48 | 861 |
+| 2024 | 1295 | 6 | 144 | 196 | 949 |
+| 2025 | 2682 | 8 | 272 | 208 | 2194 |
+| 2026 | 1014 | 8 | 63 | 48 | 895 |
 
 ## By jurisdiction
 
@@ -28,56 +28,56 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1161 | 0 | 275 | 42 | 844 | 260 | 5 |
-| Alabama (AL) | 75 | 0 | 0 | 12 | 63 | 1 | 0 |
+| Alabama (AL) | 79 | 0 | 0 | 12 | 67 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 65 | 0 | 6 | 3 | 56 | 8 | 0 |
+| Arizona (AZ) | 68 | 0 | 6 | 3 | 59 | 9 | 0 |
 | Arkansas (AR) | 117 | 0 | 6 | 18 | 93 | 2 | 0 |
-| California (CA) | 122 | 0 | 3 | 24 | 95 | 5 | 1 |
-| Colorado (CO) | 78 | 0 | 0 | 10 | 68 | 6 | 0 |
-| Connecticut (CT) | 104 | 0 | 19 | 20 | 65 | 9 | 0 |
-| Delaware (DE) | 73 | 0 | 7 | 4 | 62 | 9 | 0 |
-| District of Columbia (DC) | 60 | 0 | 2 | 10 | 48 | 5 | 0 |
+| California (CA) | 131 | 0 | 3 | 24 | 104 | 5 | 1 |
+| Colorado (CO) | 81 | 0 | 0 | 10 | 71 | 7 | 0 |
+| Connecticut (CT) | 107 | 0 | 19 | 20 | 68 | 10 | 0 |
+| Delaware (DE) | 76 | 0 | 7 | 4 | 65 | 10 | 0 |
+| District of Columbia (DC) | 63 | 0 | 2 | 10 | 51 | 6 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 82 | 0 | 2 | 0 | 80 | 5 | 0 |
-| Hawaii (HI) | 120 | 0 | 5 | 8 | 107 | 5 | 0 |
-| Idaho (ID) | 61 | 0 | 0 | 0 | 61 | 6 | 0 |
-| Illinois (IL) | 99 | 19 | 0 | 0 | 80 | 5 | 0 |
-| Indiana (IN) | 93 | 0 | 20 | 8 | 65 | 4 | 0 |
-| Iowa (IA) | 63 | 0 | 5 | 1 | 57 | 7 | 0 |
-| Kansas (KS) | 61 | 0 | 2 | 18 | 41 | 11 | 0 |
+| Georgia (GA) | 88 | 0 | 2 | 0 | 86 | 5 | 0 |
+| Hawaii (HI) | 123 | 0 | 5 | 8 | 110 | 5 | 0 |
+| Idaho (ID) | 64 | 0 | 0 | 0 | 64 | 7 | 0 |
+| Illinois (IL) | 102 | 19 | 0 | 0 | 83 | 5 | 0 |
+| Indiana (IN) | 96 | 0 | 22 | 8 | 66 | 4 | 0 |
+| Iowa (IA) | 66 | 0 | 5 | 1 | 60 | 8 | 0 |
+| Kansas (KS) | 64 | 0 | 2 | 18 | 44 | 12 | 0 |
 | Kentucky (KY) | 85 | 0 | 3 | 20 | 62 | 6 | 1 |
-| Louisiana (LA) | 49 | 0 | 0 | 8 | 41 | 4 | 0 |
-| Maine (ME) | 69 | 0 | 1 | 14 | 54 | 7 | 0 |
-| Maryland (MD) | 100 | 0 | 3 | 12 | 85 | 4 | 0 |
+| Louisiana (LA) | 52 | 0 | 0 | 8 | 44 | 5 | 0 |
+| Maine (ME) | 72 | 0 | 1 | 14 | 57 | 8 | 0 |
+| Maryland (MD) | 103 | 0 | 3 | 12 | 88 | 5 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 56 | 0 | 4 | 2 | 50 | 9 | 1 |
-| Minnesota (MN) | 92 | 0 | 0 | 10 | 82 | 3 | 1 |
+| Minnesota (MN) | 95 | 0 | 0 | 10 | 85 | 4 | 1 |
 | Mississippi (MS) | 99 | 0 | 3 | 0 | 96 | 7 | 0 |
-| Missouri (MO) | 73 | 0 | 6 | 3 | 64 | 7 | 0 |
-| Montana (MT) | 77 | 0 | 3 | 0 | 74 | 2 | 0 |
-| Nebraska (NE) | 48 | 0 | 0 | 0 | 48 | 10 | 0 |
+| Missouri (MO) | 76 | 0 | 6 | 3 | 67 | 8 | 0 |
+| Montana (MT) | 80 | 0 | 3 | 0 | 77 | 3 | 0 |
+| Nebraska (NE) | 51 | 0 | 0 | 0 | 51 | 11 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 145 | 0 | 3 | 10 | 132 | 16 | 0 |
-| New Mexico (NM) | 62 | 0 | 9 | 3 | 50 | 9 | 0 |
-| New York (NY) | 118 | 0 | 2 | 18 | 98 | 10 | 1 |
-| North Carolina (NC) | 85 | 0 | 0 | 16 | 69 | 8 | 0 |
-| North Dakota (ND) | 88 | 0 | 0 | 15 | 73 | 9 | 0 |
-| Ohio (OH) | 78 | 0 | 11 | 0 | 67 | 2 | 0 |
-| Oklahoma (OK) | 65 | 0 | 3 | 12 | 50 | 6 | 0 |
-| Oregon (OR) | 85 | 0 | 7 | 9 | 69 | 4 | 1 |
+| New Mexico (NM) | 65 | 0 | 9 | 3 | 53 | 9 | 0 |
+| New York (NY) | 121 | 0 | 2 | 18 | 101 | 11 | 1 |
+| North Carolina (NC) | 88 | 0 | 0 | 16 | 72 | 9 | 0 |
+| North Dakota (ND) | 91 | 0 | 0 | 15 | 76 | 10 | 0 |
+| Ohio (OH) | 81 | 0 | 11 | 0 | 70 | 3 | 0 |
+| Oklahoma (OK) | 68 | 0 | 3 | 12 | 53 | 7 | 0 |
+| Oregon (OR) | 88 | 0 | 7 | 9 | 72 | 5 | 1 |
 | Pennsylvania (PA) | 168 | 0 | 5 | 20 | 143 | 5 | 0 |
-| Rhode Island (RI) | 57 | 1 | 2 | 13 | 41 | 7 | 0 |
-| South Carolina (SC) | 92 | 2 | 18 | 23 | 49 | 7 | 0 |
+| Rhode Island (RI) | 60 | 1 | 2 | 13 | 44 | 8 | 0 |
+| South Carolina (SC) | 94 | 2 | 18 | 23 | 51 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Utah (UT) | 70 | 0 | 0 | 0 | 70 | 8 | 0 |
-| Vermont (VT) | 98 | 0 | 2 | 16 | 80 | 7 | 0 |
-| Virginia (VA) | 104 | 0 | 8 | 6 | 90 | 13 | 0 |
+| Utah (UT) | 73 | 0 | 0 | 0 | 73 | 9 | 0 |
+| Vermont (VT) | 101 | 0 | 2 | 16 | 83 | 8 | 0 |
+| Virginia (VA) | 107 | 0 | 8 | 6 | 93 | 14 | 0 |
 | Washington (WA) | 27 | 0 | 1 | 0 | 26 | 7 | 0 |
-| West Virginia (WV) | 92 | 0 | 8 | 18 | 66 | 6 | 0 |
-| Wisconsin (WI) | 108 | 0 | 5 | 21 | 82 | 11 | 0 |
+| West Virginia (WV) | 95 | 0 | 8 | 18 | 69 | 7 | 0 |
+| Wisconsin (WI) | 114 | 0 | 5 | 21 | 88 | 12 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (381)
+## 2. Implemented entries whose only cases are hand calculations (408)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -335,6 +335,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
 | `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011`, `AZ.2025.form_4797_sales_of_business_property` |
+| `AZ.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `AZ.2024.excess_business_loss_follows_federal_limit`, `AZ.2025.excess_business_loss_follows_federal_limit`, `AZ.2026.excess_business_loss_follows_federal_limit` |
 | `AZ.reciprocity` | No wage reciprocity; credit arrangement with CA, IN, OR and VA (Form 309) | `AZ.2025.nonresident_ca_resident_form_309` |
 | `AZ.other_lines` | Use tax, voluntary gifts and refund to next year's estimate | `AZ.2025.payments_gifts_apply_next_year` |
 | `AR.retirement_income` | Social Security exempt; military retirement exempt; first $6,000 of other retirement income exempt | `AR.2024.retiree_pension_social_security`, `AR.2024.military_retirement_and_ira`, `AR.2024.early_ira_distribution`, `AR.2025.retiree_pension_social_security`, `AR.2025.military_retirement_and_ira`, `AR.2025.early_ira_distribution` |
@@ -345,19 +346,23 @@ A hand calculation is the session's own working on the official form, not a figu
 | `CO.additions_subtractions.state_tax_addback` | Addback of state income tax deducted on federal Schedule A | `CO.2024.state_income_tax_addback_worksheet`, `CO.2025.state_income_tax_addback_worksheet`, `CO.2026.state_income_tax_addback_worksheet` |
 | `CO.additions_subtractions.overtime_qbi` | Addbacks of the federal overtime deduction (2026+) and of the QBI deduction for high AGI | `CO.2024.deduction_addback_agi_400000`, `CO.2025.deduction_addback_agi_400000`, `CO.2026.deduction_addback_agi_400000`, `CO.2026.overtime_deduction_addback` |
 | `CO.itemized_deductions` | Federal itemized deductions carried into CO via federal taxable income | `CO.2024.state_income_tax_addback_worksheet`, `CO.2025.state_income_tax_addback_worksheet`, `CO.2026.state_income_tax_addback_worksheet`, `CO.2026.gambling_losses_90_percent` |
+| `CO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CO.2024.excess_business_loss_follows_federal_limit`, `CO.2025.excess_business_loss_follows_federal_limit`, `CO.2026.excess_business_loss_follows_federal_limit` |
 | `CO.payroll_contributions` | FAMLI employee premiums | `CO.2025.famli_two_employers_over_one_maximum`, `CO.2026.famli_single_employer_over_maximum`, `CO.2024.famli_under_maximum` |
 | `CT.capital_gains` | Capital gains taxed as ordinary income | `CT.2025.capital_gain_distribution_in_agi` |
+| `CT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CT.2024.excess_business_loss_follows_federal_limit`, `CT.2025.excess_business_loss_follows_federal_limit`, `CT.2026.excess_business_loss_follows_federal_limit` |
 | `CT.eitc` | Connecticut EITC (40% of federal EITC plus $250 with a qualifying child, refundable) | `CT.2024.eitc_hoh_one_child`, `CT.2025.eitc_hoh_one_child`, `CT.2026.eitc_hoh_one_child` |
 | `CT.property_rent_credits` | Property tax credit on primary residence and motor vehicle (max $300, reduced by CT AGI) | `CT.2025.property_tax_credit_single_55000`, `CT.2024.property_tax_credit_mfj_two_cars`, `CT.2026.property_tax_credit_single_one_car`, `CT.2026.property_tax_credit_hoh_phased_out` |
 | `CT.education_529` | CHET 529 contribution subtraction ($5,000 / $10,000 MFJ, five-year carryforward) | `CT.2025.chet_able_mfj_limit`, `CT.2026.chet_single_with_carryforward`, `CT.2024.chet_legacy_panel_single` |
 | `CT.payroll_contributions` | CT Paid Leave employee contribution | `CT.2025.paid_leave_two_employers_authority_refund`, `CT.2024.paid_leave_single_employer_over_maximum`, `CT.2026.paid_leave_two_employers_under_maximum` |
 | `DE.retirement_income.social_security` | Social Security and Railroad Retirement benefits excluded | `DE.2025.social_security_and_65_additional`, `DE.2025.railroad_retirement_tier2` |
+| `DE.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `DE.2024.excess_business_loss_follows_federal_limit`, `DE.2025.excess_business_loss_follows_federal_limit`, `DE.2026.excess_business_loss_follows_federal_limit` |
 | `DE.eitc` | Delaware EITC (refundable 4.5% or nonrefundable 20% of federal EITC) | `DE.2024.eitc_refundable`, `DE.2025.eitc_refundable`, `DE.2025.eitc_nonrefundable`, `DE.2026.eitc_nonrefundable` |
 | `DE.child_dependent_credits` | Child care credit (50% of federal child and dependent care credit) | `DE.2025.child_care_joint`, `DE.2025.child_care_combined_separate` |
 | `DE.education_529` | Exclusion of contributions to Delaware-sponsored 529 ($1,000 / $2,000 MFJ, AGI limits) and ABLE ($5,000 / $10,000) | `DE.2025.interest_and_529` |
 | `DE.payroll_contributions` | Delaware Paid Leave employee contributions | `DE.2025.paid_leave_one_employer`, `DE.2026.paid_leave_single_employer_over_maximum` |
 | `DC.retirement_income.social_security` | Social Security and railroad retirement excluded | `DC.2025.social_security_subtracted` |
 | `DC.itemized_deductions` | DC itemized deductions (no income tax deduction, real estate tax uncapped, high-income reduction) | `DC.2025.itemized_calc_f_limitation`, `DC.2024.part_year_move_in_mfj_itemized_child_care`, `DC.2026.gambling_losses_90_percent` |
+| `DC.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `DC.2024.excess_business_loss_follows_federal_limit`, `DC.2025.excess_business_loss_follows_federal_limit`, `DC.2026.excess_business_loss_follows_federal_limit` |
 | `DC.reciprocity` | DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages | `DC.2025.nonresident_md_reciprocity`, `DC.2024.resident_md_rent_calc_k` |
 | `GA.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `GA.2024.retiree_65_exclusion_social_security`, `GA.2025.retiree_65_exclusion_social_security`, `GA.2026.retiree_65_exclusion_social_security` |
 | `GA.standard_deduction` | Georgia standard deduction | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.hoh_40k_one_child`, `GA.2024.mfs_50k`, `GA.2024.qss_70k`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.hoh_40k_one_child`, `GA.2025.mfs_50k`, `GA.2025.qss_70k`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.hoh_40k_one_child`, `GA.2026.mfs_50k`, `GA.2026.qss_70k` |
@@ -368,6 +373,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `ID.starting_point` | Starting point is federal AGI; Idaho conforms to the IRC including OBBBA for 2025 | `ID.2024.single_50k`, `ID.2025.single_60k`, `ID.2025.resident_federal_net_operating_loss_larger_than_income`, `ID.2024.canceled_debt_left_out_as_federally`, `ID.2025.canceled_debt_left_out_as_federally`, `ID.2026.canceled_debt_left_out_as_federally` |
 | `ID.retirement_income.social_security` | Social Security and railroad retirement subtracted | `ID.2025.senior_ss_schedule_1a`, `ID.2025.retirement_benefits_csrs` |
 | `ID.surtaxes_amt_recapture.building_fund` | Permanent building fund tax ($10) | `ID.2024.single_50k`, `ID.2024.grocery_credit_65`, `ID.2025.single_60k`, `ID.2025.zero_income_food_credit`, `ID.2025.use_tax_and_blind_no_pbf` |
+| `ID.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `ID.2024.excess_business_loss_follows_federal_limit`, `ID.2025.excess_business_loss_follows_federal_limit`, `ID.2026.excess_business_loss_follows_federal_limit` |
 | `ID.child_dependent_credits` | Idaho child tax credit ($205 per qualifying child age 16 or under, nonrefundable) | `ID.2024.mfj_90k_two_children`, `ID.2024.hoh_45k_one_child`, `ID.2025.mfj_100k_two_children`, `ID.2025.hoh_40k_one_child`, `ID.2026.mfj_100k_two_children_no_ctc` |
 | `ID.education_529` | Idaho college savings (IDeal) contribution deduction ($6,000; $12,000 MFJ) | `ID.2025.college_savings_cap` |
 | `ID.other_lines` | Use tax, fuels tax, voluntary donations, refund to next year | `ID.2025.use_tax_and_blind_no_pbf` |
@@ -378,12 +384,14 @@ A hand calculation is the session's own working on the official form, not a figu
 | `IN.capital_gains` | Capital gains taxed as ordinary income | `IN.2025.long_term_gain_in_agi` |
 | `IA.retirement_income` | Retirement income exclusion (age 55+, disabled, or surviving spouse) and Social Security exemption | `IA.2025.retirement_exclusion_age_55`, `IA.2025.retirement_exclusion_under_55`, `IA.2024.military_retirement_any_age`, `IA.2026.social_security_excluded` |
 | `IA.itemized_deductions` | Federal itemized deductions (flow through federal taxable income) | `IA.2026.gambling_losses_90_percent` |
+| `IA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `IA.2024.excess_business_loss_follows_federal_limit`, `IA.2025.excess_business_loss_follows_federal_limit`, `IA.2026.excess_business_loss_follows_federal_limit` |
 | `IA.reciprocity` | Reciprocal agreement with Illinois | `IA.2025.nonresident_il_reciprocity_rent` |
 | `IA.eitc` | Iowa earned income tax credit (15% of federal, refundable) | `IA.2024.eitc_hoh_one_child`, `IA.2025.eitc_hoh_one_child`, `IA.2026.eitc_hoh_one_child` |
 | `IA.child_dependent_credits` | Child and dependent care credit (30%-75% of federal, income under $90,000) or early childhood development credit | `IA.2025.early_childhood_development_credit`, `IA.2024.care_credit_percentage`, `IA.2025.care_credit_percentage` |
 | `IA.education_529` | College Savings Iowa / Iowa Advisor 529 deduction ($5,800 per beneficiary for 2025) | `IA.2024.iowa_529_per_beneficiary`, `IA.2025.iowa_529_per_beneficiary` |
 | `KS.retirement_income.social_security` | Social Security benefits fully exempt (all income levels from 2024) | `KS.2024.social_security_and_kpers_exempt`, `KS.2025.social_security_and_kpers_exempt` |
 | `KS.retirement_income.pensions` | KPERS, federal civil service and military retirement exempt | `KS.2024.social_security_and_kpers_exempt`, `KS.2025.social_security_and_kpers_exempt` |
+| `KS.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `KS.2024.excess_business_loss_follows_federal_limit`, `KS.2025.excess_business_loss_follows_federal_limit`, `KS.2026.excess_business_loss_follows_federal_limit` |
 | `KS.eitc` | KS earned income tax credit (17% of federal, refundable portion) | `KS.2024.eitc_refundable`, `KS.2025.eitc_refundable` |
 | `KS.child_dependent_credits` | KS child and dependent care credit (50% of federal, residents only) | `KS.2024.child_care_credit`, `KS.2025.child_care_credit` |
 | `KS.education_529` | KS 529 (Learning Quest) and ABLE contribution subtraction ($3,000 / $6,000 MFJ per beneficiary) | `KS.2024.education_529_per_beneficiary`, `KS.2025.education_529_per_beneficiary` |
@@ -392,13 +400,16 @@ A hand calculation is the session's own working on the official form, not a figu
 | `KY.retirement_income.social_security` | Social Security and railroad retirement benefits exempt | `KY.2024.retiree_pension_social_security`, `KY.2025.retiree_pension_social_security`, `KY.2026.retiree_pension_social_security` |
 | `KY.reciprocity` | Reciprocity with IL, IN, MI, OH, VA, WV, WI | `KY.2025.reciprocity_ohio_resident_wages` |
 | `LA.capital_gains` | Capital gains taxed as ordinary income | `LA.2025.capital_gain_ordinary` |
+| `LA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `LA.2024.excess_business_loss_follows_federal_limit`, `LA.2025.excess_business_loss_follows_federal_limit`, `LA.2026.excess_business_loss_follows_federal_limit` |
 | `LA.eitc` | LA refundable earned income credit (5% of federal) | `LA.2025.eic_and_refundable_child_care` |
 | `ME.retirement_income.social_security` | Social Security and railroad retirement benefits subtracted | `ME.2024.single_70_social_security_and_pension_deduction`, `ME.2025.single_70_social_security_and_pension_deduction`, `ME.2026.single_70_social_security_and_pension_deduction` |
 | `ME.surtaxes_amt_recapture.surcharge_2pct` | 2% income tax surcharge on high incomes (from 2026) | `ME.2026.single_1_2m_surcharge` |
+| `ME.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `ME.2024.excess_business_loss_follows_federal_limit`, `ME.2025.excess_business_loss_follows_federal_limit`, `ME.2026.excess_business_loss_follows_federal_limit` |
 | `ME.education_529` | NextGen 529 deduction ($1,000 per beneficiary, income limited) and student loan repayment credit | `ME.2024.plan_529_contributions_per_beneficiary`, `ME.2025.plan_529_contributions_per_beneficiary` |
 | `ME.payroll_contributions` | Maine Paid Family and Medical Leave contributions | `ME.2025.pfml_one_employer_schedule_a`, `ME.2026.pfml_single_employer_over_maximum` |
 | `MD.retirement_income.social_security` | Social Security and railroad retirement subtraction | `MD.2024.pension_exclusion_age_67`, `MD.2025.pension_exclusion_age_67` |
 | `MD.capital_gains` | Capital gains (taxed as ordinary income; see 2% surtax) | `MD.2024.capital_gain_no_tax_2024`, `MD.2025.capital_gain_tax_502cg` |
+| `MD.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `MD.2024.excess_business_loss_follows_federal_limit`, `MD.2025.excess_business_loss_follows_federal_limit`, `MD.2026.excess_business_loss_follows_federal_limit` |
 | `MD.reciprocity` | Reciprocity with DC, PA, VA and WV | `MD.2025.nonresident_pa_reciprocity_rent`, `MD.2024.resident_pa_rent_502cr` |
 | `MI.filing_status_requirements` | MI filing requirement and filing status | `MI.2024.hoh_files_single_one_child`, `MI.2024.mfs_50k`, `MI.2025.hoh_files_single_one_child`, `MI.2025.mfs_50k`, `MI.2026.hoh_files_single_one_child`, `MI.2026.mfs_50k` |
 | `MI.additions_subtractions.tips_overtime` | MI deduction for qualified tips and overtime (2026-2028) | `MI.2026.tips_subtraction_2025_pa_24` |
@@ -407,6 +418,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MI.eitc` | MI refundable EITC (30% of federal) | `MI.2024.eitc_30_percent`, `MI.2025.eitc_30_percent`, `MI.2026.eitc_30_percent` |
 | `MI.education_529` | MESP 529 contribution subtraction ($5,000 / $10,000 MFJ) | `MI.2025.education_529_limits` |
 | `MN.capital_gains` | Capital gains taxed as ordinary income | `MN.2024.long_term_gain_ordinary_rates`, `MN.2025.long_term_gain_ordinary_rates`, `MN.2026.long_term_gain_ordinary_rates` |
+| `MN.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `MN.2024.excess_business_loss_follows_federal_limit`, `MN.2025.excess_business_loss_follows_federal_limit`, `MN.2026.excess_business_loss_follows_federal_limit` |
 | `MN.payroll_contributions` | Minnesota Paid Leave employee premium | `MN.2026.paid_leave_one_employer_schedule_a`, `MN.2026.paid_leave_single_employer_over_maximum`, `MN.2026.paid_leave_two_employers_under_maximum` |
 | `MS.child_dependent_credits` | Dependent care credit (25% of federal credit, AGI up to $50,000) | `MS.2024.dependent_care_credit`, `MS.2025.dependent_care_credit` |
 | `MS.education_529` | MPACT/MACS 529 contribution deduction | `MS.2024.macs_contribution_cap`, `MS.2025.macs_contribution_cap`, `MS.2026.macs_contribution_cap` |
@@ -414,8 +426,10 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MO.additions_subtractions.capital_gain` | 100% capital gain subtraction (from 2025) | `MO.2024.capital_gain_taxed_2024`, `MO.2025.capital_gain_subtraction` |
 | `MO.retirement_income.social_security` | Social Security and Social Security disability fully exempt (from 2024) | `MO.2024.social_security_private_pension`, `MO.2025.social_security_private_pension` |
 | `MO.retirement_income.pension` | Public and private pension exemptions | `MO.2024.military_retirement_subtraction`, `MO.2024.public_pension_maximum`, `MO.2024.social_security_private_pension`, `MO.2025.public_pension_maximum`, `MO.2025.social_security_private_pension`, `MO.2026.public_pension_maximum` |
+| `MO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `MO.2024.excess_business_loss_follows_federal_limit`, `MO.2025.excess_business_loss_follows_federal_limit`, `MO.2026.excess_business_loss_follows_federal_limit` |
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
+| `MT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `MT.2024.excess_business_loss_follows_federal_limit`, `MT.2025.excess_business_loss_follows_federal_limit`, `MT.2026.excess_business_loss_follows_federal_limit` |
 | `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
 | `NE.starting_point` | Federal AGI starting point | `NE.2024.single_50k`, `NE.2025.single_60k`, `NE.2025.resident_federal_net_operating_loss_larger_than_income`, `NE.2025.resident_net_operating_loss_by_year_larger_than_income`, `NE.2024.canceled_debt_left_out_as_federally`, `NE.2025.canceled_debt_left_out_as_federally`, `NE.2026.canceled_debt_left_out_as_federally` |
 | `NE.retirement_income.social_security` | Social Security fully exempt (from 2024) | `NE.2025.senior_social_security_pension` |
@@ -424,6 +438,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NE.personal_exemptions` | Personal exemption credit per exemption (residents) | `NE.2024.single_50k`, `NE.2024.mfj_90k_two_children`, `NE.2025.single_60k`, `NE.2025.mfj_100k_two_children`, `NE.2026.single_60k`, `NE.2026.mfj_100k` |
 | `NE.rates_brackets` | NE tax calculation schedules (top rate 5.84% 2024, 5.20% 2025, 4.55% 2026) | `NE.2024.single_50k`, `NE.2024.mfj_90k_two_children`, `NE.2024.hoh_45k_one_child_eic`, `NE.2024.mfs_40k`, `NE.2024.mfj_65_and_blind_chart`, `NE.2024.single_200k_top_rate`, `NE.2025.single_60k`, `NE.2025.mfj_100k_two_children`, `NE.2025.hoh_40k_one_child_eic`, `NE.2025.mfs_50k`, `NE.2025.qss_70k_one_child`, `NE.2025.single_bracket_edge`, `NE.2025.zero_income`, `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.itemizer_less_state_income_tax`, `NE.2026.single_60k`, `NE.2026.mfj_100k`, `NE.2026.hoh_60k_one_child` |
 | `NE.surtaxes_amt_recapture` | NE tax on lump-sum distributions and other federal taxes | `NE.2025.early_distribution_other_tax`, `NE.2024.lump_sum_from_federal_form_4972` |
+| `NE.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `NE.2024.excess_business_loss_follows_federal_limit`, `NE.2025.excess_business_loss_follows_federal_limit`, `NE.2026.excess_business_loss_follows_federal_limit` |
 | `NE.child_dependent_credits` | Child and dependent care credit (refundable at low income) | `NE.2025.child_care_refundable_2441n`, `NE.2025.child_care_nonrefundable_25pct`, `NE.2026.child_care_refundable_2441n` |
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) | `NE.2025.nest_contribution_cap` |
 | `NE.other_lines` | Use tax, check-off contributions and refund applied to next year | `NE.2025.federal_tax_limit_qualified_dividends`, `NE.2025.use_tax` |
@@ -450,6 +465,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NY.personal_exemptions` | NY dependent exemption ($1,000 per dependent; no personal exemption) | `NY.2024.two_dependent_exemptions`, `NY.2025.two_dependent_exemptions`, `NY.2026.two_dependent_exemptions` |
 | `NY.capital_gains` | Capital gains taxed as ordinary income | `NY.2024.capital_gain_in_federal_agi`, `NY.2025.capital_gain_in_federal_agi`, `NY.2026.capital_gain_in_federal_agi` |
 | `NY.surtaxes_amt_recapture.benefit_recapture` | Tax benefit recapture (supplemental tax) for NY AGI over $107,650 | `NY.2024.worksheet7_single_120000`, `NY.2024.worksheet8_single_300000`, `NY.2024.worksheet2_mfj_200000`, `NY.2025.worksheet7_single_120000`, `NY.2025.worksheet8_single_300000`, `NY.2025.worksheet2_mfj_200000`, `NY.2026.worksheet7_single_120000`, `NY.2026.worksheet8_single_300000`, `NY.2025.worksheet11_over_25m`, `NY.2026.worksheet11_over_25m` |
+| `NY.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `NY.2024.excess_business_loss_follows_federal_limit`, `NY.2025.excess_business_loss_follows_federal_limit`, `NY.2026.excess_business_loss_follows_federal_limit` |
 | `NY.education_529.deduction` | NY 529 contribution subtraction ($5,000 / $10,000 MFJ) | `NY.2024.ny529_deduction_joint_cap`, `NY.2025.ny529_deduction_joint_cap`, `NY.2026.ny529_deduction_joint_cap` |
 | `NY.other_credits.household` | NYS household credit and NYC household credit | `NY.2024.dependent_filer_standard_deduction`, `NY.2025.dependent_filer_standard_deduction`, `NY.2026.dependent_filer_standard_deduction`, `NY.2024.household_credit_mfj_family`, `NY.2024.household_credit_single`, `NY.2025.household_credit_mfj_family`, `NY.2025.household_credit_single`, `NY.2024.eic_hoh_two_children`, `NY.2025.eic_hoh_two_children` |
 | `NY.payroll_contributions` | NY paid family leave and disability benefits contributions | `NY.2025.pfl_and_dbl_one_employer_schedule_a`, `NY.2024.pfl_two_employers_each_at_maximum`, `NY.2026.pfl_single_employer_over_maximum`, `NY.2025.dbl_two_jobs_no_refund` |
@@ -460,25 +476,31 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NC.standard_deduction` | NC standard deduction | `NC.2024.single_60k_wages`, `NC.2024.mfj_100k_two_children`, `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2024.single_10k_negative_taxable_income`, `NC.2025.single_60k_wages`, `NC.2025.mfj_100k_two_children`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2025.single_10k_negative_taxable_income`, `NC.2026.single_60k_wages`, `NC.2026.mfj_100k_two_children`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2026.single_10k_negative_taxable_income`, `NC.2025.mfs_spouse_itemizes_zero_standard` |
 | `NC.rates_brackets` | NC flat income tax rate | `NC.2024.single_60k_wages`, `NC.2024.mfj_100k_two_children`, `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2024.single_10k_negative_taxable_income`, `NC.2025.single_60k_wages`, `NC.2025.mfj_100k_two_children`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2025.single_10k_negative_taxable_income`, `NC.2026.single_60k_wages`, `NC.2026.mfj_100k_two_children`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2026.single_10k_negative_taxable_income` |
 | `NC.capital_gains` | Capital gains taxed as ordinary income | `NC.2025.long_term_gain_at_flat_rate` |
+| `NC.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `NC.2024.excess_business_loss_follows_federal_limit`, `NC.2025.excess_business_loss_follows_federal_limit`, `NC.2026.excess_business_loss_follows_federal_limit` |
 | `ND.retirement_income.social_security` | Social Security benefit exclusion | `ND.2025.social_security_exclusion`, `ND.2025.railroad_tier1_split` |
 | `ND.retirement_income.military_other` | Military retirement, Railroad Retirement and licensed peace officer retirement exclusions | `ND.2024.military_retirement_and_pay`, `ND.2024.peace_officer_and_railroad_retirement`, `ND.2025.military_retirement_and_pay`, `ND.2025.peace_officer_and_railroad_retirement` |
 | `ND.itemized_deductions` | Federal itemized deductions carried through federal taxable income | `ND.2024.federal_itemizer`, `ND.2025.federal_itemizer`, `ND.2026.gambling_losses_90_percent` |
 | `ND.capital_gains` | 40% exclusion of net long-term capital gain (line 6) and qualified dividends (line 13) | `ND.2024.ltcg_and_qualified_dividend_exclusions`, `ND.2024.ltcg_offset_by_short_term_loss`, `ND.2025.ltcg_and_qualified_dividend_exclusions`, `ND.2025.ltcg_offset_by_short_term_loss` |
+| `ND.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `ND.2024.excess_business_loss_follows_federal_limit`, `ND.2025.excess_business_loss_follows_federal_limit`, `ND.2026.excess_business_loss_follows_federal_limit` |
 | `ND.education_529` | ND College SAVE 529 contribution deduction | `ND.2024.college_save_cap_single`, `ND.2024.college_save_cap_joint`, `ND.2025.college_save_cap_single`, `ND.2025.college_save_cap_joint` |
 | `ND.other_lines` | Voluntary contributions and refund applied forward | `ND.2024.estimated_payments_credit_forward`, `ND.2024.overpayment_under_5_dollars`, `ND.2025.estimated_payments_credit_forward`, `ND.2025.overpayment_under_5_dollars` |
 | `OH.retirement_income.social_security` | Deduction of Social Security and railroad retirement benefits | `OH.2024.retiree_ss_pension_credits`, `OH.2025.retiree_ss_pension_credits`, `OH.2026.retiree_ss_pension_credits` |
+| `OH.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `OH.2024.excess_business_loss_follows_federal_limit`, `OH.2025.excess_business_loss_follows_federal_limit`, `OH.2026.excess_business_loss_follows_federal_limit` |
 | `OK.starting_point` | Federal AGI as the Oklahoma starting point | `OK.2024.single_50k_wages`, `OK.2025.single_50k_wages`, `OK.2026.single_50k_wages`, `OK.2025.out_of_state_income_511e`, `OK.2025.resident_federal_net_operating_loss_larger_than_income`, `OK.2024.canceled_debt_left_out_as_federally`, `OK.2025.canceled_debt_left_out_as_federally`, `OK.2026.canceled_debt_left_out_as_federally` |
 | `OK.retirement_income.social_security` | Subtraction of Social Security benefits | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension` |
 | `OK.retirement_income.pension` | Retirement exclusions (CSRS, military, $10,000 other retirement) | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension`, `OK.2025.military_and_government_retirement` |
 | `OK.standard_deduction` | Oklahoma standard deduction | `OK.2024.single_50k_wages`, `OK.2024.mfj_100k_two_children_ctc`, `OK.2024.hoh_60k_joint_column`, `OK.2025.single_50k_wages`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2025.hoh_60k_joint_column`, `OK.2026.single_50k_wages`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2026.hoh_60k_joint_column`, `OK.2025.itemized_schedule_511d_limit` |
+| `OK.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `OK.2024.excess_business_loss_follows_federal_limit`, `OK.2025.excess_business_loss_follows_federal_limit`, `OK.2026.excess_business_loss_follows_federal_limit` |
 | `OK.child_dependent_credits` | Child care / child tax credit | `OK.2024.mfj_100k_two_children_ctc`, `OK.2025.mfj_100k_two_children_ctc`, `OK.2026.mfj_100k_two_children_ctc`, `OK.2025.child_care_credit_20_percent` |
 | `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income`, `OR.2025.business_loss_makes_federal_income_negative`, `OR.2024.canceled_debt_left_out_as_federally`, `OR.2025.canceled_debt_left_out_as_federally`, `OR.2026.canceled_debt_left_out_as_federally` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
+| `OR.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `OR.2024.excess_business_loss_follows_federal_limit`, `OR.2025.excess_business_loss_follows_federal_limit`, `OR.2026.excess_business_loss_follows_federal_limit` |
 | `OR.payroll_contributions` | Paid Leave Oregon employee contributions | `OR.2025.paid_leave_two_employers_each_at_maximum`, `OR.2024.paid_leave_single_employer_over_maximum`, `OR.2026.paid_leave_under_maximum` |
 | `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt`, `PA.2025.student_loan_interest_of_spouse_from_federal_question`, `PA.2026.student_loan_interest_of_spouse_from_federal_question`, `PA.2024.student_loan_interest_of_spouse_not_deductible`, `PA.2025.student_loan_interest_of_spouse_over_federal_maximum`, `PA.2025.student_loan_interest_federal_answer_used_before_saved_panel`, `PA.2025.employee_expenses_need_schedule_ue` |
 | `PA.reciprocity` | Reciprocal agreements with IN, MD, NJ, OH, VA, WV | `PA.2024.nonresident_nj_reciprocity_rent` |
 | `PA.other_credits.general` | Other PA credits (Schedule OC: EITC scholarship, neighborhood assistance, etc.) | `PA.2024.schedule_oc_two_awards_limited`, `PA.2025.schedule_oc_two_awards_limited` |
 | `PA.payroll_contributions` | Employee unemployment compensation (UC) contribution | `PA.2025.uc_one_employer_schedule_a`, `PA.2024.uc_two_employers_no_maximum`, `PA.2026.uc_one_employer` |
+| `RI.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `RI.2024.excess_business_loss_follows_federal_limit`, `RI.2025.excess_business_loss_follows_federal_limit`, `RI.2026.excess_business_loss_follows_federal_limit` |
 | `RI.eitc` | Rhode Island earned income credit (16% of federal EITC, fully refundable) | `RI.2024.eic_one_child`, `RI.2025.eic_one_child`, `RI.2026.eic_one_child` |
 | `RI.child_dependent_credits` | Child and dependent care credit (25% of federal credit) | `RI.2024.child_care_25_percent` |
 | `RI.payroll_contributions` | Temporary Disability Insurance (TDI/TCI) employee contributions and excess refund | `RI.2025.tdi_two_employers_tx16_refund`, `RI.2024.tdi_single_employer_over_maximum`, `RI.2026.tdi_two_employers_under_maximum` |
@@ -488,17 +510,20 @@ A hand calculation is the session's own working on the official form, not a figu
 | `UT.retirement_income.retirement_and_military` | Retirement credit ($450, born before 1953) and military retirement credit | `UT.2025.retirement_credit_born_1950`, `UT.2025.retirement_credit_beats_social_security`, `UT.2024.military_retirement_credit`, `UT.2025.military_retirement_credit`, `UT.2026.military_retirement_credit` |
 | `UT.itemized_deductions` | Federal itemized deductions less state income tax, used in the taxpayer tax credit | `UT.2025.itemizer_state_income_tax_line14`, `UT.2026.gambling_losses_90_percent` |
 | `UT.capital_gains` | Capital gains taxed at the flat rate; capital gain transactions credit | `UT.2024.capital_gain_in_federal_agi` |
+| `UT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `UT.2024.excess_business_loss_follows_federal_limit`, `UT.2025.excess_business_loss_follows_federal_limit`, `UT.2026.excess_business_loss_follows_federal_limit` |
 | `UT.eitc` | Utah earned income tax credit (20% of federal EITC, limited to Utah W-2 wages, nonrefundable) | `UT.2024.eitc_hoh_one_child`, `UT.2025.eitc_hoh_one_child`, `UT.2026.eitc_hoh_one_child`, `UT.2025.eitc_limited_to_utah_wages` |
 | `UT.child_dependent_credits` | Utah child tax credit ($1,000 per qualifying child; age limit expanded for 2025) | `UT.2024.child_tax_credit_mfj`, `UT.2025.child_tax_credit_mfj`, `UT.2026.child_tax_credit_mfj`, `UT.2025.child_born_this_year_counts_twice` |
 | `UT.education_529` | my529 credit (rate times contributions, capped per beneficiary) | `UT.2025.my529_credit_box_1b_joint` |
 | `VT.itemized_deductions` | Vermont medical expense deduction (Vermont has no itemized deductions) | `VT.2024.minimum_tax_with_medical_deduction`, `VT.2025.minimum_tax_with_medical_deduction` |
 | `VT.capital_gains` | Capital gains exclusion (flat up to $5,000, or 40% of gains on assets held over 3 years) (IN-153) | `VT.2024.capital_gain_flat_exclusion_5000`, `VT.2024.capital_gain_small_gain`, `VT.2024.capital_gain_percentage_exclusion`, `VT.2025.capital_gain_flat_exclusion_5000`, `VT.2025.capital_gain_small_gain`, `VT.2025.capital_gain_percentage_exclusion` |
 | `VT.surtaxes_amt_recapture` | Minimum tax: 3% of AGI when AGI exceeds $150,000 | `VT.2024.minimum_tax_with_medical_deduction`, `VT.2024.high_income_schedule_over_minimum`, `VT.2025.minimum_tax_with_medical_deduction`, `VT.2025.high_income_schedule_over_minimum` |
+| `VT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `VT.2024.excess_business_loss_follows_federal_limit`, `VT.2025.excess_business_loss_follows_federal_limit`, `VT.2026.excess_business_loss_follows_federal_limit` |
 | `VT.payroll_contributions` | Employee payroll contributions | `VT.2024.child_care_contribution_self_employed`, `VT.2025.child_care_contribution_self_employed` |
 | `VT.other_lines` | Use tax, health coverage reporting, contributions, refund applied to next year | `VT.2024.early_distribution_24pct`, `VT.2024.payments_use_tax_and_contributions`, `VT.2025.early_distribution_24pct`, `VT.2025.payments_use_tax_and_contributions`, `VT.2024.lump_sum_from_federal_form_4972` |
 | `VA.retirement_income.social_security` | Subtraction of Social Security and Tier 1 Railroad Retirement benefits | `VA.2025.age_deduction_full_born_1938_social_security` |
 | `VA.retirement_income.age_deduction` | Age deduction (up to $12,000 per taxpayer age 65+, income-tested for those born after 1939-01-01) | `VA.2025.age_deduction_income_tested_single`, `VA.2025.age_deduction_full_born_1938_social_security`, `VA.2025.age_deduction_married_both_income_tested`, `VA.2024.age_deduction_income_tested_single`, `VA.2025.born_1961_01_02_not_65`, `VA.2025.savers_529_owner_70`, `VA.2025.age_deduction_kept_when_credit_no_better` |
 | `VA.retirement_income.military_retirement` | Military retirement income subtraction | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.military_benefits_40000` |
+| `VA.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `VA.2024.excess_business_loss_follows_federal_limit`, `VA.2025.excess_business_loss_follows_federal_limit`, `VA.2026.excess_business_loss_follows_federal_limit` |
 | `VA.reciprocity` | Reciprocal agreements with DC, KY, MD, PA and WV (Form VA-4 / 763-S refund) | `VA.2024.nonresident_md_reciprocity_rent` |
 | `VA.eitc` | Virginia Earned Income Credit (20% nonrefundable or refundable 15% (2024) / 20% (2025-2026)) and low-income credit alternative | `VA.2025.hoh_two_children_refundable_eic`, `VA.2024.hoh_two_children_refundable_eic_15pct` |
 | `VA.child_dependent_credits` | Child and dependent care expense subtraction | `VA.2025.child_care_deduction_form_2441` |
@@ -512,9 +537,11 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WA.other_credits` | Credit for B&O tax paid on the same sale | `WA.2025.bo_credit` |
 | `WA.payroll_contributions` | Paid Family and Medical Leave and WA Cares premiums | `WA.2026.pfml_and_cares_one_employer`, `WA.2024.pfml_single_employer_over_maximum`, `WA.2025.pfml_two_employers_each_at_maximum` |
 | `WV.retirement_income.social_security` | Social Security modification (100% exempt below AGI $50,000 / $100,000 MFJ; partial above, phasing to 100% by 2026) | `WV.2024.single_70_social_security_above_50k`, `WV.2024.single_66_social_security_below_50k`, `WV.2025.single_70_social_security_above_50k`, `WV.2025.single_66_social_security_below_50k`, `WV.2026.single_70_social_security_above_50k`, `WV.2026.single_66_social_security_below_50k` |
+| `WV.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `WV.2024.excess_business_loss_follows_federal_limit`, `WV.2025.excess_business_loss_follows_federal_limit`, `WV.2026.excess_business_loss_follows_federal_limit` |
 | `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) | `WV.2025.nonresident_pa_reciprocity_rent`, `WV.2024.resident_pa_rent_schedule_e` |
 | `WI.retirement_income.social_security` | Social Security benefits fully exempt | `WI.2024.social_security_subtracted`, `WI.2025.social_security_subtracted`, `WI.2026.social_security_subtracted` |
 | `WI.retirement_income.age67_subtraction` | New 2025 retirement income subtraction for age 67+ (up to $24,000 per person) | `WI.2024.retirement_5000_low_income_65`, `WI.2025.retirement_5000_low_income_65`, `WI.2026.retirement_5000_low_income_65`, `WI.2025.age67_retirement_subtraction`, `WI.2026.age67_retirement_subtraction` |
+| `WI.business_income.excess_business_loss` | Limit on business losses: none in Wisconsin (Schedule I) | `WI.2024.excess_business_loss_taken_out`, `WI.2025.excess_business_loss_taken_out`, `WI.2026.excess_business_loss_taken_out`, `WI.2025.excess_business_loss_in_typed_schedule_i_amount`, `WI.2025.nonresident_excess_business_loss`, `WI.2025.credit_other_state_without_excess_business_loss` |
 | `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) | `WI.2025.nonresident_il_reciprocity_rent` |
 | `WI.eitc` | Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable) | `WI.2024.eitc_two_children`, `WI.2025.eitc_two_children`, `WI.2026.eitc_two_children` |
 | `WI.other_credits.working_families` | Working families tax credit (low-income nonrefundable credit) | `WI.2024.mfj_two_earners_married_couple_credit`, `WI.2025.mfj_two_earners_married_couple_credit`, `WI.2026.mfj_two_earners_married_couple_credit` |

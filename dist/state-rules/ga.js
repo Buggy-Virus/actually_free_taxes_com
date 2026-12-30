@@ -1,4 +1,5 @@
 import { alimonyReceivedAmounts } from './alimony-amounts.js';
+import { federalBusinessLossThreshold, federalExcessBusinessLoss, federalExcessBusinessLossIsTyped, netBusinessIncomeForLossLimit, stateExcessBusinessLoss } from './excess-business-loss.js';
 import { noteForTypedAmountsWithoutPerson } from './typed-amounts-of-each-spouse.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
 import { federalNetOperatingLossAddBack, form4797Amounts, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
@@ -131,6 +132,29 @@ export function gaSchedule3(py, line7, deduction, exemptions) {
     return L;
 }
 /**
+ * IRC 461(l) under Georgia law (IT-511 2024 and 2025, Schedule 4 Part I line 7): "compute the business income and deductions
+ * pursuant to the I.R.C. as defined for Georgia purposes (with the I.R.C. Section 168(k) disallowance, etc.)", then apply the
+ * limit "in the same manner as was required before the CARES Act", so wages count as business income. It is figured on
+ * income from everywhere (Schedule 3 Column A, "as if you were a Georgia resident").
+ */
+function gaBusinessLossLimit(stateReturnContext) {
+    const depreciationAddedBack = dollars(panelRows(stateReturnContext, 'ga-additions').filter(typedAdditionRow => String(typedAdditionRow.line) === '3').reduce((sumSoFar, typedAdditionRow) => sumSoFar + pos(typedAdditionRow.amount), 0));
+    const georgiaDepreciationDifference = depreciationAddedBack - dollars(panelSum(stateReturnContext, 'ga-depreciation'));
+    const georgiaBusinessLoss = stateExcessBusinessLoss(netBusinessIncomeForLossLimit(stateReturnContext) + georgiaDepreciationDifference, pos(stateReturnContext.federal.incomeLines?.['1z']), federalBusinessLossThreshold(stateReturnContext));
+    return { georgiaBusinessLoss, excessLossDifference: federalExcessBusinessLossIsTyped(stateReturnContext) ? 0 : georgiaBusinessLoss.excessBusinessLoss - dollars(federalExcessBusinessLoss(stateReturnContext)) };
+}
+/**
+ * Schedule 3 Column C: the Georgia part of the difference follows the federal adjustment, or the business losses without
+ * one. "Column A must equal Column B plus Column C", so one limit is divided between the columns.
+ */
+const gaColumnCExcessLossDifference = (georgiaIncomeSplit, excessLossDifference) => dollars(excessLossDifference * columnShare(georgiaIncomeSplit, num(georgiaIncomeSplit.lines['s1-8p']?.federal) ? ['s1-8p'] : ['s1-3', 's1-4', 's1-5', 's1-6']));
+/** The excess business loss in Georgia income: the federal adjustment with the Georgia difference. */
+function gaExcessBusinessLossInIncome(stateReturnContext) {
+    const { excessLossDifference } = gaBusinessLossLimit(stateReturnContext);
+    const georgiaIncomeSplit = stateReturnContext.partYear || stateReturnContext.nonresident;
+    return georgiaIncomeSplit ? num(georgiaIncomeSplit.lines['s1-8p']?.state) + gaColumnCExcessLossDifference(georgiaIncomeSplit, excessLossDifference) : federalExcessBusinessLoss(stateReturnContext) + excessLossDifference;
+}
+/**
  * Worksheet for Other State(s) Tax Credit (IT-511 2024 and 2025, p. 34), one worksheet with the other states' income and
  * tax added together (Line 18: "If you paid tax to more than one state, use the total of the other state's income").
  * Full-year residents: line 1 the other states' adjusted gross income (the income received while a resident and sourced
@@ -252,6 +276,15 @@ function computeGa(ctx, rules) {
         S['2'] = dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
     // Line 4: "Net operating loss carryover deducted on Federal return" (IT-511 2024 and 2025).
     S['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, S['4'], 'Schedule 1 line 4', 'Enter a Georgia loss (line 15b) under the Georgia inputs.'));
+    // The Georgia excess business loss: the difference from federal line 8p is an addition (line 5) or a subtraction (line 12).
+    const { georgiaBusinessLoss, excessLossDifference } = gaBusinessLossLimit(ctx);
+    S['5-excess-business-loss'] = Math.max(0, excessLossDifference);
+    S['12-excess-business-loss'] = Math.max(0, -excessLossDifference);
+    if (federalExcessBusinessLossIsTyped(ctx))
+        notes.push('Your federal excess business loss is an amount you typed, so Georgia\'s is taken to be the same. Georgia figures it with its own depreciation and with wages as business income: enter any difference under the Georgia additions or subtractions.');
+    else if (excessLossDifference)
+        notes.push(`Georgia excess business loss = the net business loss with Georgia depreciation, less wages, over the limit: business income or loss ${dollars(georgiaBusinessLoss.netBusinessIncome).toLocaleString('en-US')} + wages ${dollars(georgiaBusinessLoss.wagesCountedAsBusinessIncome).toLocaleString('en-US')} + limit ${georgiaBusinessLoss.businessLossThreshold.toLocaleString('en-US')}, so ${georgiaBusinessLoss.excessBusinessLoss.toLocaleString('en-US')} is over it. The federal amount is ${dollars(federalExcessBusinessLoss(ctx)).toLocaleString('en-US')}; the difference is on Schedule 1 line ${excessLossDifference > 0 ? '5' : '12'}. Counting wages is this app's reading of Georgia's rule (the law before the CARES Act).`);
+    S['5'] += S['5-excess-business-loss'];
     S['6'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'];
     // ---- Schedule 1 subtractions. 1099-R facts: military retirement (page 3, under 62).
     const rFacts = panelRows(ctx, 'ga-retirement');
@@ -385,7 +418,7 @@ function computeGa(ctx, rules) {
         const tips = blank(ot.tips) ? pos(fed.additionalDeductionsCalc?.tipsDeduction) : pos(ot.tips);
         S['12-overtime-tips'] = Math.min(rules.overtimeTipsMax, dollars(overtime)) + Math.min(rules.overtimeTipsMax, dollars(tips));
     }
-    S['12'] = S['12-refunds'] + S['12-entered'] + S['12-overtime-tips'];
+    S['12'] = S['12-refunds'] + S['12-entered'] + S['12-overtime-tips'] + S['12-excess-business-loss'];
     S['13'] = S['7a'] + S['7b'] + S['7c'] + S['7d'] + S['7e'] + S['7f'] + S['8'] + S['9'] + S['10'] + S['11'] + S['12'];
     S['14'] = S['6'] - S['13'];
     // ---- Part-year: the Georgia part of each Schedule 1 adjustment (Schedule 3 line 7, Column C). An adjustment tied to an
@@ -413,7 +446,7 @@ function computeGa(ctx, rules) {
         C['1'] = dollars(S['1'] * sh('2b'));
         // Line 4 adds back the federal net operating loss, which Column C does not hold when it is on the federal return.
         const lossAddBack = num(py.lines['s1-8a']?.federal) ? 0 : S['4'];
-        C['2-5'] = dollars((typedLumpSum + S['3'] + lossAddBack + S['5']) * py.dayShare + (typedLumpSum ? 0 : lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')));
+        C['2-5'] = dollars((typedLumpSum + S['3'] + lossAddBack + S['5'] - S['5-excess-business-loss']) * py.dayShare + (typedLumpSum ? 0 : lumpSumTotal(ctx, lumpSumTaxedAmount, 'receivedAsResident')));
         C['7-retirement'] = rxC('taxpayer') + (joint ? rxC('spouse') : 0);
         C['7-military'] = dollars((S['7b'] + S['7e']) * sh('5b', '4b'));
         C['8'] = dollars(S['8'] * sh('6b'));
@@ -428,14 +461,16 @@ function computeGa(ctx, rules) {
             + panelSum(ctx, 'ga-us-obligations') * sh('2b', '3b'));
         C['11'] = dollars(S['11'] * py.dayShare);
         C['12'] = dollars(S['12-refunds'] * sh('s1-1') + S['12-entered'] * py.dayShare + S['12-overtime-tips'] * sh('1z'));
-        line7C = C['1'] + C['2-5'] - C['7-retirement'] - C['7-military'] - C['8'] - C['9'] - C['10'] - C['11'] - C['12'];
+        // The Georgia difference in the excess business loss follows the federal adjustment, or the business losses without one.
+        C['excess-business-loss'] = gaColumnCExcessLossDifference(py, excessLossDifference);
+        line7C = C['excess-business-loss'] + C['1'] + C['2-5'] - C['7-retirement'] - C['7-military'] - C['8'] - C['9'] - C['10'] - C['11'] - C['12'];
         Object.entries(C).forEach(([k, v]) => { S[`C-${k}`] = v; });
         S['C-14'] = line7C;
         if (C['7-retirement'])
             notes.push(`Retirement income exclusion prorated for a part-year resident (IT-511 p. 24): earned part x ${earnedRatio.toFixed(4)}, unearned part x ${unearnedRatio.toFixed(4)} (Georgia / everywhere income of each kind; this return uses both spouses' income together).`);
         if (C['2-5'] || C['9'] || C['11'] || S['12-entered'])
             notes.push('Schedule 3 Column C: the Schedule 1 amounts you typed are taken in proportion to your days of Georgia residence. Enter only the part that applies to your Georgia income if you know it.');
-        if (nr && (typedLumpSum + S['3'] + S['4'] + S['5'] + S['9'] + S['11'] + S['12-entered'] > 0))
+        if (nr && (typedLumpSum + S['3'] + S['4'] + S['5'] - S['5-excess-business-loss'] + S['9'] + S['11'] + S['12-entered'] > 0))
             notes.push('Nonresident: the Schedule 1 amounts you typed are left out of Column C (none of them is taken as relating to income from Georgia sources); enter the part that does on your return yourself.');
     }
     // ---- Lines 9 to 15c.
@@ -760,6 +795,9 @@ export const GA = {
         return { taxable, tax: r2(taxable * 0.0539), deduction };
     },
     // Georgia has no reciprocal agreements (residents claim the credit for taxes paid to other states).
+    treatmentOfFederalLossAmounts: {
+        excessBusinessLoss: { kind: 'own_amount', amountInStateIncome: gaExcessBusinessLossInIncome },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

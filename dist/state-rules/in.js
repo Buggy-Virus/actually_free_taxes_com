@@ -1,5 +1,6 @@
 import { addsFederalAmountBesideTyped, federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
+import { federalExcessBusinessLoss } from './excess-business-loss.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://forms.in.gov/Download.aspx?id=';
 const RENTER = { other: 3000, mfs: 1500 }; // Schedule 2 line 1 (2024, 2025)
@@ -169,7 +170,7 @@ const TYPED_LINES = [
     ['S1-2', 'Schedule 1 line 2: net operating loss deduction on federal Schedule 1 line 8a'],
     ['S1-4', 'Schedule 1 line 4: bonus depreciation add-back (may be negative)'],
     ['S1-5', 'Schedule 1 line 5: section 179 expense over the $25,000 ceiling'],
-    ['S1-6', 'Schedule 1 line 6: other add-back (codes 113-157, e.g. 148 employer student loan payments, 150 student loan discharge through 2025)'],
+    ['S1-6', 'Schedule 1 line 6: other add-back (codes 113-157, e.g. 148 employer student loan payments, 150 student loan discharge through 2025; code 151 is figured unless you type it)'],
     ['S2-9', 'Schedule 2 line 9: Indiana net operating loss deduction (Schedule IT-40NOL)'],
     ['S2-11', 'Schedule 2 line 11: other deduction (codes 601-649 not asked elsewhere, e.g. 603 enterprise zone, 605 human services, 630 repayment)'],
 ];
@@ -328,7 +329,17 @@ function computeIn(ctx, rules, py) {
         notes.push(addsStudentLoans
             ? `Schedule 1 line 6, code 150: Indiana adds back $${dollars(studentLoansLeftOut).toLocaleString('en-US')} of canceled student loans that your federal return leaves out.`
             : 'Schedule 1 line 6, code 150: your canceled student loan is taken to be in the add-back you typed. If it is not, answer the question there.');
-    S1['6'] = typedLine6 + (addsStudentLoans ? dollars(studentLoansLeftOut) : 0);
+    // Line 6, code 151 (instructions 2023 on): with a current-year excess business loss, "report the lesser of these add-backs
+    // required for Indiana purposes or the IRC section 461(l) disallowance (Form 1040, Schedule 1, Line 8p) as a Code 151
+    // deduction". The add-backs are the business deductions on lines 1, 4 and 5; a negative line 4 is a catch-up for an earlier
+    // year's depreciation, which is not counted. IT-40PNR: the part of line 8p from Indiana sources.
+    const excessBusinessLossOfIndiana = SA ? Math.max(0, num(py.lines['s1-8p']?.state)) : federalExcessBusinessLoss(ctx);
+    const businessAddBacks = S1['1'] + Math.max(0, S1['4']) + S1['5'];
+    const code151IsTyped = typed.some(r => String(r.line) === 'S1-6' && String(r.code ?? '').trim() === '151');
+    S1['6-code151'] = code151IsTyped ? 0 : -dollars(Math.min(businessAddBacks, excessBusinessLossOfIndiana)) || 0;
+    if (S1['6-code151'])
+        notes.push(`Schedule 1 line 6, code 151: the lesser of the add-backs on lines 1, 4 and 5 and the federal excess business loss (Schedule 1 line 8p) is deducted, because the federal limit already kept that much of your loss out: the lesser of $${businessAddBacks.toLocaleString('en-US')} and $${dollars(excessBusinessLossOfIndiana).toLocaleString('en-US')} = $${(-S1['6-code151']).toLocaleString('en-US')}. If you typed another code's add-back for a deduction of this year's business, type a code 151 row with the whole amount instead (as a negative).`);
+    S1['6'] = typedLine6 + (addsStudentLoans ? dollars(studentLoansLeftOut) : 0) + S1['6-code151'];
     S1['7'] = S1['1'] + S1['2'] + S1['3'] + S1['4'] + S1['5'] + S1['6'];
     lines['2'] = S1['7'];
     lines['3'] = lines['1'] + lines['2'];

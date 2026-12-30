@@ -25,6 +25,10 @@ any federal figure.
   prorate the deductions, or tax only the state's share. Each module names the one its form uses.
 - **Order:** nonresident returns first, then the home state's return, which reads them for its credit
   for tax paid elsewhere, then the few states that give that credit in the other direction.
+- **Business losses over the yearly limit** (federal Schedule 1 line 8p): a state follows the federal
+  amount unless its module says that it leaves the amount out, figures its own, or has a rule the app
+  can't figure. The shared income splits read that one statement, so a state's income and its credit
+  for tax paid elsewhere count the same amount. (agent's reading, 2026-12-29)
 - **Reciprocity** (two states agreeing not to tax each other's commuters) covers wages only.
 
 ## Promises

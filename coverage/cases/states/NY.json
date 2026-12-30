@@ -5770,6 +5770,126 @@
         "stateReturnsCalc.NY.lines.45-x10000": 3333,
         "stateReturnsCalc.NY.lines.ATT-25": 0
       }
+    },
+    {
+      "id": "NY.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nysenate.gov/legislation/laws/TAX/607",
+      "sourceNote": "Tax Law 607(a): the Internal Revenue Code as it is amended from time to time. Form IT-225 has no code for the business loss limit; its addition A-215 is about the net operating loss deduction. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. IT-201 line 19 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 295000
+      }
+    },
+    {
+      "id": "NY.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nysenate.gov/legislation/laws/TAX/607",
+      "sourceNote": "Tax Law 607(a): the Internal Revenue Code as it is amended from time to time. Form IT-225 has no code for the business loss limit; its addition A-215 is about the net operating loss deduction. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. IT-201 line 19 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 287000
+      }
+    },
+    {
+      "id": "NY.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nysenate.gov/legislation/laws/TAX/607",
+      "sourceNote": "Tax Law 607(a): the Internal Revenue Code as it is amended from time to time. Form IT-225 has no code for the business loss limit; its addition A-215 is about the net operating loss deduction. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. IT-201 line 19 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "NY.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 344000
+      }
     }
   ]
 }

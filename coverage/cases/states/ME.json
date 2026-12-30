@@ -3501,6 +3501,126 @@
         "stateReturnsCalc.ME.stateTaxableIncome": 39000,
         "stateReturnsCalc.ME.stateTaxBeforeCredit": 2375
       }
+    },
+    {
+      "id": "ME.2024.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ME",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://legislature.maine.gov/statutes/36/title36sec111.html",
+      "sourceNote": "36 M.R.S. 111(1-A): the Code as of December 31, 2025. The addition for excess business losses in 5122(1)(MM) is for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 305,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2024.pdf), so 195,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 195,000 = 295,000. Form 1040ME line 14 is that amount, with the 195,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ME.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 295000
+      }
+    },
+    {
+      "id": "ME.2025.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://legislature.maine.gov/statutes/36/title36sec111.html",
+      "sourceNote": "36 M.R.S. 111(1-A): the Code as of December 31, 2025. The addition for excess business losses in 5122(1)(MM) is for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 313,000 (Form 461 line 15, https://www.irs.gov/pub/irs-prior/f461--2025.pdf), so 187,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 187,000 = 287,000. Form 1040ME line 14 is that amount, with the 187,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ME.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 287000
+      }
+    },
+    {
+      "id": "ME.2026.excess_business_loss_follows_federal_limit",
+      "jurisdiction": "ME",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.maine.gov/statutes/36/title36sec111.html",
+      "sourceNote": "36 M.R.S. 111(1-A): the Code as of December 31, 2025. The addition for excess business losses in 5122(1)(MM) is for 2018 to 2020 only. Wages 600,000, business loss 500,000; the federal limit is 256,000 (Form 461 line 15, https://www.irs.gov/pub/irs-pdf/f461.pdf), so 244,000 is added back on Schedule 1 line 8p. Federal AGI = 600,000 - 500,000 + 244,000 = 344,000. Form 1040ME line 14 is that amount, with the 244,000 left in. (Read 2026-12-29.)",
+      "covers": [
+        "ME.business_income.excess_business_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME",
+        "w2s": [
+          {
+            "box1": 600000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 600000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 500000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 344000
+      }
     }
   ]
 }

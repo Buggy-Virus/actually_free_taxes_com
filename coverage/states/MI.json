@@ -243,6 +243,22 @@
       "testAnchor": "MI.2025.self_employment_tax_addback"
     },
     {
+      "id": "MI.business_income.excess_business_loss",
+      "category": "business_income",
+      "title": "Limit on business losses: Form MI-461",
+      "form": "Federal Schedule 1 line 8p (Form 461, IRC 461(l))",
+      "authority": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-12",
+      "status": "partial",
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "kind: 'own_rule_not_figured', fromTaxYear: 2024,",
+      "gap": "Michigan has its own Form MI-461. michigan.gov answered HTTP 403 on 2026-12-29, so the form was not read: the federal amount is kept, with a note that is on a resident return only, not on the nonresident approximation, and that the screen does not show yet (docs/owner_actions.md A9).",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-12",
+        "finding": "MCL 206.12(3): the Code as of January 1, 2025 or, at the taxpayer's option, in effect for the tax year."
+      }
+    },
+    {
       "id": "MI.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax imposed by government units outside Michigan",
