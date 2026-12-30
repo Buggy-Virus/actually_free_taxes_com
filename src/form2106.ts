@@ -17,7 +17,9 @@
  */
 import { dollarsAndCents } from './amount-text.js';
 import { MILEAGE_RATE } from './income-docs.js';
-import { macrsTablePercent, specialAllowanceRate } from './form4562.js';
+import { specialAllowanceRate } from './depreciable-asset-history.js';
+import { macrsTablePercent } from './macrs-depreciation.js';
+import { automobileLimitForYearOfUse, passengerAutomobileLimits, SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT } from './passenger-automobile-limits.js';
 import { EmployeeBusinessExpenseForm, EmployeeVehicle, PersonRole, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -38,22 +40,6 @@ const STRAIGHT_LINE: Record<'januaryToSeptember' | 'octoberToDecember', number[]
   januaryToSeptember: [10, 20, 20, 20, 20, 10],
   octoberToDecember: [2.5, 20, 20, 20, 20, 17.5],
 };
-
-/** Line 36: the most depreciation for a passenger automobile, by the calendar year it was placed in service: first year with
- * the special allowance, first year without it, second, third, and each later year. */
-const PASSENGER_AUTOMOBILE_LIMITS: Record<number, [number, number, number, number, number]> = {
-  2018: [18000, 10000, 16000, 9600, 5760],
-  2019: [18100, 10100, 16100, 9700, 5760],
-  2020: [18100, 10100, 16100, 9700, 5760],
-  2021: [18200, 10200, 16400, 9800, 5860],
-  2022: [19200, 11200, 18000, 10800, 6460],
-  2023: [20200, 12200, 19500, 11700, 6960],
-  2024: [20400, 12400, 19800, 11900, 7160],
-  2025: [20200, 12200, 19600, 11800, 7060],
-  2026: [20300, 12300, 19800, 11900, 7160],
-};
-/** The part of the cost of a sport utility vehicle (not under the line 36 limits) that section 179 can cover. */
-const SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT: Record<TaxYear, number> = { 2024: 30500, 2025: 31300, 2026: 32000 };
 
 /** Line 34, a vehicle sold in the year and placed in service October to December: the part of the year's depreciation. */
 const yearOfSaleShare = (monthSold: number) => [0.125, 0.375, 0.625, 0.875][Math.floor((monthSold - 1) / 3)];
@@ -142,7 +128,7 @@ function depreciationOfVehicle(vehicle: EmployeeVehicle, year: TaxYear, business
   const yearPlaced = Number(vehicle.datePlacedInService.slice(0, 4));
   const yearOfUse = year - yearPlaced + 1;
   const isUnderLimits = !vehicle.isNotUnderPassengerAutomobileLimits;
-  const limits = PASSENGER_AUTOMOBILE_LIMITS[yearPlaced];
+  const limits = yearPlaced >= 2018 ? passengerAutomobileLimits(yearPlaced) : undefined;
   if (isUnderLimits && !limits) {
     notes.push('Form 2106 line 36: the limits for a car placed in service before 2018 are in Pub. 463; figure its depreciation there and enter it as line 28.');
     return 0;
@@ -162,7 +148,7 @@ function depreciationOfVehicle(vehicle: EmployeeVehicle, year: TaxYear, business
   if (isFirstYear && isMostlyBusiness && vehicle.takesSpecialDepreciationAllowance && !takesSpecialAllowance) {
     notes.push('Form 2106 line 31: a vehicle acquired before September 28, 2017 gets no special depreciation allowance, so none is taken and the lower first-year limit applies on line 36.');
   }
-  const yearLimit = !isUnderLimits ? undefined : isFirstYear ? limits[takesSpecialAllowance ? 0 : 1] : limits[Math.min(yearOfUse, 4)];
+  const yearLimit = !isUnderLimits || !limits ? undefined : automobileLimitForYearOfUse(limits, yearOfUse, takesSpecialAllowance);
   L['30'] = cost;
   if (yearLimit !== undefined) {
     L['36'] = yearLimit;
@@ -231,6 +217,8 @@ export function computeForm2106(input: {
   agiBeforePerformingArtistExpenses?: number;
   /** Form W-2 box 12 code L by person. */
   reimbursementsInBox12CodeL: Record<PersonRole, number>;
+  /** Form 4562 depreciation of the assets used in the job, by Form 2106: part of line 4. */
+  depreciationFromForm4562?: (idOfForm2106: number) => { ofVehicles: number; ofOtherAssets: number };
 }): Form2106Result {
   const notes: string[] = [];
   let excessReimbursement = 0;
@@ -239,11 +227,16 @@ export function computeForm2106(input: {
     vehicles.forEach(v => notes.push(...v.notes));
     const split = allocateReimbursement(positive(form.reimbursementForMealsAndOthers), positive(form.expensesCoveredByThatReimbursement), positive(form.mealsCoveredByThatReimbursement));
     const mealsRate = form.isUnderHoursOfServiceLimits ? 0.8 : 0.5;
+    // The cost of a vehicle is deducted in one place: here with the job's vehicles, or from Form 4562.
+    const { ofVehicles = 0, ofOtherAssets = 0 } = input.depreciationFromForm4562?.(form.id) || {};
+    const hasVehicleExpense = vehicles.some(v => v.expense > 0);
+    if (ofVehicles > 0 && hasVehicleExpense) notes.push(`Form 2106: a vehicle is entered for this job here and also in the Depreciation and Amortization panel. Its ${dollarsAndCents(ofVehicles)} of depreciation from that panel is left out, so that one car isn't deducted twice. If it is a second car, enter it here as well.`);
+    else if (ofVehicles > 0) notes.push(`Form 2106 line 4: ${dollarsAndCents(ofVehicles)} is the depreciation of a vehicle from the Depreciation and Amortization panel. The form has vehicles in Part II and on line 1: to have it there, with its gas, repairs and mileage, enter the vehicle with this job instead.`);
     const L: Record<string, number> = {};
     L['1'] = r2(vehicles.reduce((t, v) => t + v.expense, 0));
     L['2'] = positive(form.parkingTollsAndLocalTransportation);
     L['3'] = r2(positive(form.lodging) + positive(form.otherTravel));
-    L['4'] = positive(form.otherExpenses);
+    L['4'] = r2(positive(form.otherExpenses) + ofOtherAssets + (hasVehicleExpense ? 0 : ofVehicles));
     L['5'] = positive(form.meals);
     L['6A'] = r2(L['1'] + L['2'] + L['3'] + L['4']);
     L['6B'] = L['5'];

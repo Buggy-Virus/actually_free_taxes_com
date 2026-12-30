@@ -99,6 +99,8 @@ export interface ScheduleFOptions {
   ownerOf: (farm: ScheduleFFarm) => PersonRole;
   /** Form 4562 line 22 for the farm's assets; undefined when it has none (the typed line 14 is then used). */
   depreciationFromForm4562: (farmId: number) => number | undefined;
+  /** Amortization of the farm's costs, on line 32 with the other expenses. */
+  amortizationOfFarm?: (idOfTheFarm: number) => number;
   /** Losses Form 8582 allows for each passive farm (this year's and earlier years'); undefined on the first figuring. */
   passiveLossAllowed?: Record<number, number>;
 }
@@ -122,6 +124,11 @@ export function computeScheduleFs(farms: ScheduleFFarm[], options: ScheduleFOpti
     L['10'] = r2(mileage + positive(farm.parkingAndTolls) + positive(e.carTruckActual));
     if (mileage > 0 && positive(e.carTruckActual) > 0) notes.push('line 10 has both standard mileage and actual car expenses; use one method for each vehicle.');
     PLAIN_EXPENSE_LINES.forEach(([line, key]) => { L[line] = r2(positive(e[key])); });
+    const amortizationThisYear = options.amortizationOfFarm?.(farm.id) || 0;
+    if (amortizationThisYear > 0) {
+      L['32a'] = r2(L['32a'] + amortizationThisYear);
+      notes.push(`line 32: ${dollarsAndCents(amortizationThisYear)} of amortization is added to the other expenses.`);
+    }
     if (year >= 2026) {
       L['21b'] = r2(positive(e.vehicleLoanInterest));
       L['21c'] = r2(positive(e.otherInterest));
