@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1220 | 0 | 283 | 42 | 895 | 260 | 5 |
-| States + DC | 3808 | 22 | 185 | 405 | 3196 | 332 | 15 |
+| States + DC | 3810 | 22 | 185 | 405 | 3198 | 332 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 5223 | 22 | 487 | 452 | 4262 | 601 | 20 |
+| All | 5225 | 22 | 487 | 452 | 4264 | 601 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1351 | 6 | 144 | 196 | 1005 |
-| 2025 | 2802 | 8 | 280 | 208 | 2306 |
+| 2024 | 1352 | 6 | 144 | 196 | 1006 |
+| 2025 | 2803 | 8 | 280 | 208 | 2307 |
 | 2026 | 1070 | 8 | 63 | 48 | 951 |
 
 ## By jurisdiction
@@ -32,7 +32,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
 | Arizona (AZ) | 76 | 0 | 6 | 3 | 67 | 9 | 0 |
 | Arkansas (AR) | 120 | 0 | 6 | 18 | 96 | 2 | 0 |
-| California (CA) | 134 | 0 | 3 | 24 | 107 | 5 | 1 |
+| California (CA) | 135 | 0 | 3 | 24 | 108 | 5 | 1 |
 | Colorado (CO) | 92 | 0 | 0 | 10 | 82 | 7 | 0 |
 | Connecticut (CT) | 110 | 0 | 19 | 20 | 71 | 11 | 0 |
 | Delaware (DE) | 79 | 0 | 7 | 4 | 68 | 11 | 0 |
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 62 | 0 | 0 | 0 | 62 | 11 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 148 | 0 | 3 | 10 | 135 | 17 | 0 |
+| New Jersey (NJ) | 149 | 0 | 3 | 10 | 136 | 17 | 0 |
 | New Mexico (NM) | 68 | 0 | 9 | 3 | 56 | 9 | 0 |
 | New York (NY) | 126 | 0 | 2 | 18 | 106 | 11 | 1 |
 | North Carolina (NC) | 91 | 0 | 0 | 16 | 75 | 9 | 0 |
@@ -458,7 +458,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.eitc` | NJ Earned Income Tax Credit (40% of federal EIC) | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2026.eitc_age_exception_266`, `NJ.2026.eitc_age_exception_part_year` |
 | `NJ.child_dependent_credits.ctc` | NJ Child Tax Credit for children age 5 and under | `NJ.2024.eitc_40_percent`, `NJ.2025.eitc_40_percent`, `NJ.2026.eitc_40_percent`, `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_tax_credit_taxable_income_30000`, `NJ.2026.child_tax_credit_taxable_income_30001`, `NJ.2026.child_tax_credit_taxable_income_50000`, `NJ.2026.child_tax_credit_taxable_income_60000`, `NJ.2026.child_tax_credit_taxable_income_80000`, `NJ.2026.child_tax_credit_taxable_income_80001`, `NJ.2026.child_tax_credit_only_children_five_or_younger`, `NJ.2026.child_tax_credit_none_married_separate`, `NJ.2026.child_tax_credit_part_year` |
 | `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | `NJ.2025.child_care_and_child_tax_credits`, `NJ.2026.child_care_credit_40_percent` |
-| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | `NJ.2025.property_tax_deduction_homeowner`, `NJ.2025.property_tax_credit_tenant`, `NJ.2026.property_tax_deduction_cap` |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | `NJ.2025.property_tax_deduction_homeowner`, `NJ.2025.property_tax_credit_tenant`, `NJ.2026.property_tax_deduction_cap`, `NJ.2025.home_office_whole_property_taxes` |
 | `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
 | `NJ.payroll_contributions` | Excess UI/WF/SWF, disability (DI) and family leave (FLI) contributions | `NJ.2025.nj2450_two_employers_over_maximum`, `NJ.2025.nj2450_two_employers_cents`, `NJ.2024.single_employer_over_maximum_no_credit`, `NJ.2024.nj2450_two_employers_ui_only`, `NJ.2026.two_employers_under_maximum`, `NJ.2026.joint_each_spouse_own_nj2450`, `NJ.2025.nonresident_nj2450_lines_53_55` |
 | `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | `NJ.2025.use_tax_chart_and_large_purchase`, `NJ.2026.use_tax_chart` |

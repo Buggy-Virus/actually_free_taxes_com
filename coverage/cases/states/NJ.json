@@ -7441,6 +7441,52 @@
         "stateReturnsCalc.NJ.lines.27": 100000,
         "stateReturnsCalc.NJ.lines.29": 100000
       }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.home_office_whole_property_taxes",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040i.pdf",
+      "sourceNote": "Line 40a: \"Enter the amount of property taxes due and paid to the municipality on your main home.\" It is reduced for a co-owner and for a multi-unit property, not for a room used for business, so line 40a is the whole 5,000, although Form 8829 takes 10% (200 of 2,000 square feet) and the federal Schedule A has 4,500.",
+      "covers": [
+        "NJ.property_rent_credits.deduction"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "mortgageInterestIndirect": 20000,
+              "realEstateTaxesIndirect": 5000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5b": 4500,
+        "stateReturnsCalc.NJ.lines.40a": 5000
+      }
     }
   ]
 }

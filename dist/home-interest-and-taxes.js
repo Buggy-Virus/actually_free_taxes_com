@@ -38,6 +38,9 @@ export function divideInterestAndTaxes(propertyWithBothUses, loansOfReturn) {
         personalPartOnScheduleA: 0,
     };
     const taxesAddedByPlace = { onlyHere: r2(taxesTyped + directTaxesTyped - typedTaxesInBusiness), wholeAmountOnScheduleA: -typedTaxesInBusiness, personalPartOnScheduleA: 0 };
+    const wholeTaxesTyped = r2(taxesTyped + directTaxesTyped);
+    const changeForOwnHome = { onlyHere: wholeTaxesTyped, wholeAmountOnScheduleA: 0, personalPartOnScheduleA: typedTaxesInBusiness };
+    const changeForRentedHome = { onlyHere: 0, wholeAmountOnScheduleA: -wholeTaxesTyped, personalPartOnScheduleA: 0 };
     const interestOfLoansOnProperty = r2(costsOfLoansOnProperty.interestWithinLimits + costsOfLoansOnProperty.interestOverLimits);
     const interestOfYear = r2(interestTyped + directInterestTyped + interestOfLoansOnProperty);
     const taxesOfYear = r2(taxesTyped + directTaxesTyped + costsOfLoansOnProperty.realEstateTaxes);
@@ -48,18 +51,19 @@ export function divideInterestAndTaxes(propertyWithBothUses, loansOfReturn) {
         personalInterest: r2(interestOfYear - interestInBusinessOrRental), personalTaxes: r2(taxesOfYear - taxesInBusinessOrRental),
         percentInBusinessOrRental: Math.round(shareInBusinessOrRental * 1e8) / 1e6, directMortgageInterest: directInterestTyped, directRealEstateTaxes: directTaxesTyped,
         interestAddedToScheduleA: interestAddedByPlace[placeOfInterestAndTaxes],
-        typedTaxesAddedToScheduleA: taxesAddedByPlace[placeOfInterestAndTaxes],
+        changeToTaxesOfMainHome: (keyOfProperty.startsWith('rental:') ? changeForRentedHome : changeForOwnHome)[placeOfInterestAndTaxes],
         // The taxes of a linked loan are counted with all the Forms 1098, so their business part comes off again.
         taxesAddedToScheduleA: r2(taxesAddedByPlace[placeOfInterestAndTaxes] - r2(costsOfLoansOnProperty.realEstateTaxes * shareInBusinessOrRental)),
     };
 }
 /**
- * The Schedule A input as a state rule should read it: only the personal part of each home, so that a state that figures
- * mortgage interest itself (California) or takes the property taxes of the main home (New Jersey) neither counts the
- * business or rental part again nor misses the personal part entered with the home. The personal taxes of a rented home
- * are left out of the typed amount, because New Jersey reads that amount as the taxes of the main home.
+ * The Schedule A input as a state rule should read it. Mortgage interest is only the personal part of each home, so that a
+ * state that figures the interest itself (California) neither counts the business or rental part again nor misses the
+ * personal part entered with the home. The typed real estate taxes are the whole taxes of the filer's own home and none of
+ * a rented home's, because New Jersey reads them as the taxes paid on the main home and doesn't reduce them for a home
+ * office (Form NJ-1040 instructions, line 40a). The personal part of the taxes is on the federal Schedule A.
  */
-export function itemizedInputOfPersonalParts(itemizedDeductionsEntered, propertiesDividedInParts) {
+export function itemizedInputForStateRules(itemizedDeductionsEntered, propertiesDividedInParts) {
     if (propertiesDividedInParts.every(({ interestAddedToScheduleA, taxesAddedToScheduleA, percentInBusinessOrRental, isQualifiedHome }) => interestAddedToScheduleA === 0 && taxesAddedToScheduleA === 0 && percentInBusinessOrRental === 0 && isQualifiedHome))
         return itemizedDeductionsEntered;
     const loansWithPersonalPart = (itemizedDeductionsEntered?.form1098s || []).flatMap(oneLoanOnHome => {
@@ -80,9 +84,8 @@ export function itemizedInputOfPersonalParts(itemizedDeductionsEntered, properti
         oneLoanOnHome.mortgageInterest = r2(amount(oneLoanOnHome.mortgageInterest) - takenOffLoan);
         interestStillToTakeOff = r2(interestStillToTakeOff - takenOffLoan);
     });
-    // The taxes of a linked loan are in its own row, so only the typed ones change the typed amount.
-    const taxesTypedForScheduleA = r2(amount(itemizedDeductionsEntered?.realEstateTax) + totalAddedByProperties(({ keyOfProperty, typedTaxesAddedToScheduleA }) => (keyOfProperty.startsWith('rental:') ? Math.min(0, typedTaxesAddedToScheduleA) : typedTaxesAddedToScheduleA)));
-    return { ...itemizedDeductionsEntered, mortgageInterest: Math.max(0, interestTypedForScheduleA), realEstateTax: Math.max(0, taxesTypedForScheduleA), ...(itemizedDeductionsEntered?.form1098s ? { form1098s: loansWithPersonalPart } : {}) };
+    const taxesOfMainHome = r2(amount(itemizedDeductionsEntered?.realEstateTax) + totalAddedByProperties(({ changeToTaxesOfMainHome }) => changeToTaxesOfMainHome));
+    return { ...itemizedDeductionsEntered, mortgageInterest: Math.max(0, interestTypedForScheduleA), realEstateTax: Math.max(0, taxesOfMainHome), ...(itemizedDeductionsEntered?.form1098s ? { form1098s: loansWithPersonalPart } : {}) };
 }
 export const LIMITS_BEFORE_FIRST_ROUND = { stateAndLocalTaxLimit: 0, personalStateAndLocalTaxes: 0, premiumShareByProperty: {} };
 export const areSameHomeLimits = (limitsOfOneRound, limitsOfNextRound) => {

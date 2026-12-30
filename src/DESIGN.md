@@ -38,7 +38,7 @@ Not responsible for what a particular state or place does: that is in the parts 
 - A home that also serves a business or is also rented is entered once, however many businesses share
   it (`homes-used-for-business.ts`). Its interest and taxes are divided in one place
   (`home-interest-and-taxes.ts`) among Form 8829 or Schedule E and Schedule A, and the state rules get
-  only the personal part, so no payment is deducted twice. Enforced by:
+  the interest without that part, so no payment is deducted twice. Enforced by:
   `test-home-expenses-deducted-once`. (agent's reading, 2026-12-30)
 - The standard or itemized deduction decides the lines of Form 8829 and of the rented-home worksheet,
   and they change the income that limits the deduction. The engine settles it from the outside: it
