@@ -35,6 +35,7 @@ export const RENTAL_EXPENSE_LINES = [
 const DIRECT_RENTAL_EXPENSE_LINES = ['5', '6', '8', '10', '11', '13'];
 /** Pub. 527 Worksheet 5-1 line 4a: operating and maintenance expenses, divided by days. */
 const OPERATING_EXPENSE_LINES = ['7', '9', '14', '15', '17', '19'];
+export const DIVIDED_EXPENSE_LINES = ['7', '9', '12', '14', '15', '16', '17', '18', '19'];
 export function useOfRentalProperty(row) {
     const fairRentalDays = Math.max(0, Math.round(Number(row.fairRentalDays) || 0));
     const personalUseDays = Math.max(0, Math.round(Number(row.personalUseDays) || 0));
@@ -58,12 +59,16 @@ export function rentalThatIsSecondHome(rentalPropertyRows, interestOfLinkedLoans
     return rentalPropertyRows.filter(row => useOfRentalProperty(row).usedAsHome)
         .reduce((bestRowSoFar, row) => (!bestRowSoFar || interestOfRental(row) > interestOfRental(bestRowSoFar) ? row : bestRowSoFar), undefined);
 }
+/** Without personal use there is nothing to divide, unless the filer said that the amounts are on Schedule A too. */
+export function isPlaceOfInterestAsked(row) {
+    const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
+    return rentalUsePercentage < 1 || isNotReported || row.placeOfInterestAndTaxes === 'wholeAmountOnScheduleA';
+}
 export function rentalWithBothUses(row, isQualifiedHome) {
     const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
     return {
         keyOfProperty: keyOfRentalProperty(row), nameOfProperty: nameOfRentalProperty(row), isQualifiedHome,
-        // Without personal use there is nothing to divide, and the question isn't asked.
-        placeOfInterestAndTaxes: rentalUsePercentage < 1 || isNotReported ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
+        placeOfInterestAndTaxes: isPlaceOfInterestAsked(row) ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
         shareInBusinessOrRental: isNotReported ? 0 : rentalUsePercentage, interestTyped: amount(row.mortgageInterest), directInterestTyped: 0, taxesTyped: amount(row.taxes), directTaxesTyped: 0,
     };
 }
@@ -114,6 +119,16 @@ export function computeRentalProperty(row, contextOfProperty) {
     if (rentalUsePercentage < 1) {
         notes.push(`${label}: ${fairRentalDays} rental days and ${personalUseDays} personal days, so ${(rentalUsePercentage * 100).toFixed(2)}% of the expenses that serve both uses are rental expenses (Pub. 527 chapter 5).`);
     }
+    const rentalUsePercent = Math.round(rentalUsePercentage * 1e8) / 1e6;
+    const totalOfLines = (scheduleELines) => r2(scheduleELines.reduce((t, l) => t + rentalPart[l], 0));
+    if (rentalUsePercentage < 1 || usedAsHome) {
+        base.dividedExpenses = { fairRentalDays, personalUseDays, rentalUsePercent };
+        DIVIDED_EXPENSE_LINES.forEach(l => { Object.assign(base.dividedExpenses, { [`wholeExpense${l}`]: whole[l], [`rentalPart${l}`]: rentalPart[l] }); });
+        Object.assign(base.dividedExpenses, { operatingExpenses: totalOfLines(OPERATING_EXPENSE_LINES), directRentalExpenses: totalOfLines(DIRECT_RENTAL_EXPENSE_LINES) });
+    }
+    if (rentalUsePercentage < 1 && !row.placeOfInterestAndTaxes && whole['12'] + whole['16'] > 0) {
+        notes.push(`${label}: the personal part of its mortgage interest and taxes is not moved to Schedule A until you answer "Where these interest and tax amounts are entered".`);
+    }
     const lines = { '3': rents };
     const totalRentalExpenses = r2(Object.values(rentalPart).reduce((t, v) => t + v, 0) + operatingCarryIn + depreciationCarryIn);
     // Pub. 527 Worksheet 5-1 when the property was used as a home (or carries expenses from a year it was) and the rents
@@ -127,7 +142,7 @@ export function computeRentalProperty(row, contextOfProperty) {
         if (itemizes && usedAsHome && rentalPart['16'] > 0) {
             const dividedTaxes = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
             taxesOverLimit = dividedTaxes.taxesOverLimit;
-            base.line2bWorksheet = dividedTaxes.taxLimitWorksheet;
+            base.line2bWorksheet = { taxesOnHome: whole['16'], rentalUsePercent, ...dividedTaxes.taxLimitWorksheet };
             base.stateAndLocalTaxLimitUsed = dividedTaxes.taxesWithinLimit;
         }
         w['2a'] = itemizes ? rentalInterestWithinLimits : 0;

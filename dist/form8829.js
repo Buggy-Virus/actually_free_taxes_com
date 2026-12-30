@@ -49,9 +49,12 @@ function depreciationOfHome(formLines, { homeRow, taxReturnYear }, notes) {
     if (figuredMethodYear.isTableMissing)
         notes.push(`Form 8829 line 41: the percentage table for ${nameOfHome(homeRow)} is still loading, so its depreciation is not figured yet.`);
     formLines['41'] = figuredMethodYear.percentFromTable || 0;
-    if (figuredMethodYear.partOfYearInService !== undefined)
+    const isStartedAndEndedInYear = isUseEndedInYear && dateFirstUsed.startsWith(String(taxReturnYear));
+    if (isStartedAndEndedInYear)
+        formLines['41'] = 0;
+    if (figuredMethodYear.partOfYearInService !== undefined && !isStartedAndEndedInYear)
         formLines.partOfYearBeforeUseEnded = Math.round(figuredMethodYear.partOfYearInService * 1e6) / 1e6;
-    if (isUseEndedInYear && dateFirstUsed.startsWith(String(taxReturnYear)))
+    if (isStartedAndEndedInYear)
         notes.push(`Form 8829 line 41: ${nameOfHome(homeRow)} started and stopped being used for business in the same year, so it has no depreciation (Pub. 946).`);
     else if (dateFirstUsed.startsWith(String(taxReturnYear)))
         notes.push(`Form 4562 line 19: ${nameOfHome(homeRow)} was first used for business this year, so enter ${dollarsAndCents(formLines['40'])} in column (c) and ${dollarsAndCents(depreciationThisYear)} in column (g), and attach Form 4562. Don't add it to Schedule C line 13.`);
@@ -64,20 +67,28 @@ export function computeForm8829(form8829Input) {
     const notes = [];
     const formLines = businessPercentLinesOfHome(homeRow, form8829Input.businessIdsOfPerson, taxReturnYear);
     const businessPercentShare = formLines['7'] / 100;
-    const { shareOfWholeYearAmounts, isWholeYear } = periodOfBusinessUse(homeRow, taxReturnYear);
+    const { shareOfWholeYearAmounts, isWholeYear, daysOfBusinessUse, daysHomeOwned } = periodOfBusinessUse(homeRow, taxReturnYear);
     const timeShareOfDirect = formLines['6'] === undefined ? 1 : timeShareOfDirectExpenses(homeRow, formLines['6']);
-    const directAmount = (enteredDollarAmount) => r2(amountNotBelowZero(enteredDollarAmount) * shareOfDirectExpenses * timeShareOfDirect);
+    const shareOfDirectCounted = Math.round(shareOfDirectExpenses * timeShareOfDirect * 1e6) / 1e6;
+    const directAmount = (enteredDollarAmount) => r2(amountNotBelowZero(enteredDollarAmount) * shareOfDirectCounted);
+    if (shareOfDirectCounted !== 1)
+        formLines.shareOfDirectCounted = shareOfDirectCounted;
     const forPeriodOfUse = (wholeYearAmount) => r2(wholeYearAmount * shareOfWholeYearAmounts);
+    if (shareOfWholeYearAmounts < 1 || formLines['5'] !== undefined)
+        Object.assign(formLines, { daysOfBusinessUse, daysHomeOwned });
     formLines['8'] = r2(Math.max(0, form8829Input.incomeFromHome));
     // Premiums count as mortgage interest only from 2026 (Instructions for Form 8829, 2026); the earlier ones don't name them.
     const premiumsOfYear = arePremiumsTreatedAsInterest(taxReturnYear) ? costsOfLinkedLoansOfHome.mortgageInsurancePremiums : 0;
     if (premiumsOfYear < costsOfLinkedLoansOfHome.mortgageInsurancePremiums)
         notes.push(`Form 8829: the mortgage insurance premiums of ${nameOfHome(homeRow)} are not counted; they are treated as mortgage interest only from 2026.`);
     const premiumsWithinLimit = premiumsOfYear * premiumShareAllowed;
-    const interestWithinLimits = forPeriodOfUse(amountNotBelowZero(homeRow.mortgageInterestIndirect) + costsOfLinkedLoansOfHome.interestWithinLimits + premiumsWithinLimit);
-    const interestOverLimits = forPeriodOfUse(amountNotBelowZero(homeRow.excessMortgageInterestIndirect) + costsOfLinkedLoansOfHome.interestOverLimits + premiumsOfYear - premiumsWithinLimit);
+    const interestOfYearWithinLimits = r2(amountNotBelowZero(homeRow.mortgageInterestIndirect) + costsOfLinkedLoansOfHome.interestWithinLimits + premiumsWithinLimit);
+    const interestOfYearOverLimits = r2(amountNotBelowZero(homeRow.excessMortgageInterestIndirect) + costsOfLinkedLoansOfHome.interestOverLimits + premiumsOfYear - premiumsWithinLimit);
+    const interestWithinLimits = forPeriodOfUse(interestOfYearWithinLimits);
+    const interestOverLimits = forPeriodOfUse(interestOfYearOverLimits);
     const directInterest = directAmount(homeRow.mortgageInterestDirect);
-    const indirectTaxes = forPeriodOfUse(amountNotBelowZero(homeRow.realEstateTaxesIndirect) + costsOfLinkedLoansOfHome.realEstateTaxes);
+    const taxesOfYear = r2(amountNotBelowZero(homeRow.realEstateTaxesIndirect) + costsOfLinkedLoansOfHome.realEstateTaxes);
+    const indirectTaxes = forPeriodOfUse(taxesOfYear);
     const directTaxes = directAmount(homeRow.realEstateTaxesDirect);
     const businessPartOfTaxes = r2(directTaxes + indirectTaxes * businessPercentShare);
     let line11Worksheet;
@@ -89,9 +100,12 @@ export function computeForm8829(form8829Input) {
         // "Not more than $10,000": the limit is never below that, so the test only decides how line 11 is filled in.
         isWorksheetNeeded = dividedTaxes.taxesOverLimit > 0 || dividedTaxes.taxLimitWorksheet['5'] > TAXES_WITHOUT_WORKSHEET / (form8829Input.isMarriedFilingSeparately ? 2 : 1);
         if (isWorksheetNeeded)
-            line11Worksheet = dividedTaxes.taxLimitWorksheet;
+            line11Worksheet = { taxesOnHome: indirectTaxes, businessPercentOfHome: formLines['7'], directTaxesOnHome: directTaxes, ...dividedTaxes.taxLimitWorksheet };
     }
     const isWithoutWorksheet = itemizesDeductions && !isWorksheetNeeded;
+    // The whole-year amounts behind lines 10, 11, 16 and 17, for the shown working: each line has its own.
+    Object.assign(formLines, itemizesDeductions ? { interestOfYearWithinLimits, interestOfYearOverLimits, ...(isWithoutWorksheet ? { taxesOfYearForLine11: taxesOfYear } : {}) }
+        : { interestOfYear: r2(interestOfYearWithinLimits + interestOfYearOverLimits), taxesOfYearForLine17: taxesOfYear });
     // Lines 9, 29 and 35: casualty losses are not figured.
     formLines['10a'] = itemizesDeductions ? directInterest : 0;
     formLines['10b'] = itemizesDeductions ? interestWithinLimits : 0;
@@ -119,14 +133,17 @@ export function computeForm8829(form8829Input) {
     const totalOfColumn = (columnLetter) => r2(['16', '17', '18', '19', '20', '21', '22'].reduce((totalSoFar, lineNumber) => totalSoFar + formLines[lineNumber + columnLetter], 0));
     formLines['23a'] = totalOfColumn('a');
     formLines['23b'] = totalOfColumn('b');
+    if (shareOfDirectCounted !== 1)
+        formLines.otherDirectExpensesEntered = r2(['insurance', 'rent', 'repairs', 'utilities', 'otherExpenses'].reduce((totalSoFar, nameOfExpense) => totalSoFar + amountNotBelowZero(homeRow[`${nameOfExpense}Direct`]), 0));
     formLines['24'] = r2(formLines['23b'] * businessPercentShare);
     formLines['25'] = r2(form8829Input.operatingExpenseCarryover);
     formLines['26'] = r2(formLines['23a'] + formLines['24'] + formLines['25']);
     formLines['27'] = Math.min(formLines['15'], formLines['26']);
     formLines['28'] = r2(formLines['15'] - formLines['27']);
     const depreciationOfHomeItself = depreciationOfHome(formLines, form8829Input, notes);
+    formLines.depreciationOfHomeItself = depreciationOfHomeItself;
     if (form8829Input.depreciationOfImprovements > 0)
-        Object.assign(formLines, { depreciationOfHomeItself, depreciationOfImprovements: form8829Input.depreciationOfImprovements });
+        Object.assign(formLines, { depreciationOfImprovements: form8829Input.depreciationOfImprovements });
     formLines['42'] = r2(depreciationOfHomeItself + form8829Input.depreciationOfImprovements);
     formLines['29'] = 0;
     formLines['30'] = formLines['42'];

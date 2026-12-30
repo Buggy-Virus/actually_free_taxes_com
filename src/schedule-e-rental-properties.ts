@@ -40,6 +40,8 @@ const DIRECT_RENTAL_EXPENSE_LINES = ['5', '6', '8', '10', '11', '13'];
 /** Pub. 527 Worksheet 5-1 line 4a: operating and maintenance expenses, divided by days. */
 const OPERATING_EXPENSE_LINES = ['7', '9', '14', '15', '17', '19'];
 
+export const DIVIDED_EXPENSE_LINES = ['7', '9', '12', '14', '15', '16', '17', '18', '19'];
+
 /** How Form 8582 treats a property. */
 export type RentalActivityTreatment =
   | 'rental_active_participation' // Form 8582 Part IV, with the special allowance
@@ -62,6 +64,8 @@ export interface RentalPropertyResult {
   lines: Record<string, number>;
   /** Pub. 527 Worksheet 5-1 lines, when the worksheet applies. */
   worksheet51?: Record<string, number>;
+  /** The rental part of each expense, when the property also had personal use. */
+  dividedExpenses?: Record<string, number>;
   /** Pub. 527 Line 2b Worksheet, when the state and local tax limit may matter. */
   line2bWorksheet?: Record<string, number>;
   stateAndLocalTaxLimitUsed: number;
@@ -113,12 +117,17 @@ export function rentalThatIsSecondHome(rentalPropertyRows: RentalPropertyRow[], 
     .reduce<RentalPropertyRow | undefined>((bestRowSoFar, row) => (!bestRowSoFar || interestOfRental(row) > interestOfRental(bestRowSoFar) ? row : bestRowSoFar), undefined);
 }
 
+/** Without personal use there is nothing to divide, unless the filer said that the amounts are on Schedule A too. */
+export function isPlaceOfInterestAsked(row: RentalPropertyRow): boolean {
+  const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
+  return rentalUsePercentage < 1 || isNotReported || row.placeOfInterestAndTaxes === 'wholeAmountOnScheduleA';
+}
+
 export function rentalWithBothUses(row: RentalPropertyRow, isQualifiedHome: boolean): PropertyWithBothUses {
   const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
   return {
     keyOfProperty: keyOfRentalProperty(row), nameOfProperty: nameOfRentalProperty(row), isQualifiedHome,
-    // Without personal use there is nothing to divide, and the question isn't asked.
-    placeOfInterestAndTaxes: rentalUsePercentage < 1 || isNotReported ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
+    placeOfInterestAndTaxes: isPlaceOfInterestAsked(row) ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
     shareInBusinessOrRental: isNotReported ? 0 : rentalUsePercentage, interestTyped: amount(row.mortgageInterest), directInterestTyped: 0, taxesTyped: amount(row.taxes), directTaxesTyped: 0,
   };
 }
@@ -186,6 +195,16 @@ export function computeRentalProperty(row: RentalPropertyRow, contextOfProperty:
   if (rentalUsePercentage < 1) {
     notes.push(`${label}: ${fairRentalDays} rental days and ${personalUseDays} personal days, so ${(rentalUsePercentage * 100).toFixed(2)}% of the expenses that serve both uses are rental expenses (Pub. 527 chapter 5).`);
   }
+  const rentalUsePercent = Math.round(rentalUsePercentage * 1e8) / 1e6;
+  const totalOfLines = (scheduleELines: string[]) => r2(scheduleELines.reduce((t, l) => t + rentalPart[l], 0));
+  if (rentalUsePercentage < 1 || usedAsHome) {
+    base.dividedExpenses = { fairRentalDays, personalUseDays, rentalUsePercent };
+    DIVIDED_EXPENSE_LINES.forEach(l => { Object.assign(base.dividedExpenses!, { [`wholeExpense${l}`]: whole[l], [`rentalPart${l}`]: rentalPart[l] }); });
+    Object.assign(base.dividedExpenses, { operatingExpenses: totalOfLines(OPERATING_EXPENSE_LINES), directRentalExpenses: totalOfLines(DIRECT_RENTAL_EXPENSE_LINES) });
+  }
+  if (rentalUsePercentage < 1 && !row.placeOfInterestAndTaxes && whole['12'] + whole['16'] > 0) {
+    notes.push(`${label}: the personal part of its mortgage interest and taxes is not moved to Schedule A until you answer "Where these interest and tax amounts are entered".`);
+  }
   const lines: Record<string, number> = { '3': rents };
   const totalRentalExpenses = r2(Object.values(rentalPart).reduce((t, v) => t + v, 0) + operatingCarryIn + depreciationCarryIn);
 
@@ -200,7 +219,7 @@ export function computeRentalProperty(row: RentalPropertyRow, contextOfProperty:
     if (itemizes && usedAsHome && rentalPart['16'] > 0) {
       const dividedTaxes = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
       taxesOverLimit = dividedTaxes.taxesOverLimit;
-      base.line2bWorksheet = dividedTaxes.taxLimitWorksheet;
+      base.line2bWorksheet = { taxesOnHome: whole['16'], rentalUsePercent, ...dividedTaxes.taxLimitWorksheet };
       base.stateAndLocalTaxLimitUsed = dividedTaxes.taxesWithinLimit;
     }
     w['2a'] = itemizes ? rentalInterestWithinLimits : 0;

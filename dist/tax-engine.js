@@ -2698,9 +2698,9 @@ function computeReturn(state, opts) {
         allowableRentalNet = r2(reported.reduce((t, p) => t + Math.max(0, p.lines['21'] || 0) + Math.min(0, p.lines['22'] || 0), 0));
         rentalPropertyRows.filter(row => row.isQualifiedJointVenture).forEach(row => {
             const rentalResult = rentalPropertyResults.find(p => p.id === row.id);
-            if (isJointReturn)
+            if (isJointReturn && rentalResult.treatment !== 'not_reported')
                 rentalResult.jointVentureShares = jointVentureSharesOf(row, rentalResult.lines);
-            else
+            else if (!isJointReturn)
                 rentalNotes.push(`${rentalResult.label}: the qualified joint venture box is only for a married couple filing a joint return, so it is left out.`);
         });
     }

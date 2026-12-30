@@ -18,7 +18,7 @@ import type { MortgageLoanResult } from './itemized.js';
 import type { HomeUsedForBusinessRow, PersonRole, ScheduleCBusiness, ScheduleCResult, TaxYear } from './types.js';
 
 /** One business's part of Form 8829 line 8, or line 1 of the Simplified Method Worksheet. */
-export interface BusinessInHome { businessId: number; nameOfBusiness: string; incomeLines: Record<string, number>; simplifiedWorksheet?: Record<string, number>; deductionOfBusiness: number }
+export interface BusinessInHome { businessId: number; nameOfBusiness: string; incomeLines: Record<string, number>; simplifiedWorksheet?: Record<string, number>; deductionOfBusiness: number; divisionOfDeduction?: Record<string, number> }
 
 export interface FiguredHomeOfPerson {
   homeId: number;
@@ -153,7 +153,10 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
       figuredHome.form8829 = form8829;
       figuredHome.operatingExpenseCarryover = form8829.lines['43'];
       figuredHome.depreciationCarryover = form8829.lines['44'];
-      divideByWeight(form8829.lines['36'], businessesOfPerson.map(weightOfBusiness)).forEach((dividedAmount, i) => { businessesInHome[i].deductionOfBusiness = dividedAmount; });
+      divideByWeight(form8829.lines['36'], businessesOfPerson.map(weightOfBusiness)).forEach((dividedAmount, i) => {
+        businessesInHome[i].deductionOfBusiness = dividedAmount;
+        if (businessesInHome.length > 1) businessesInHome[i].divisionOfDeduction = { deductionOfAllBusinesses: form8829.lines['36'], areaOfBusiness: r2(weightOfBusiness(businessesOfPerson[i])), areaOfAllBusinesses: r2(weightOfPerson), deductionOfBusiness: dividedAmount };
+      });
       if (businessesInHome.length > 1) addNote(businessIdsOfPerson[0], `Form 8829 line 36: ${dollarsAndCents(form8829.lines['36'])} for ${nameOfHome(homeRow)} is divided among its businesses by area: ${businessesInHome.map(businessInHome => `${businessInHome.nameOfBusiness} ${dollarsAndCents(businessInHome.deductionOfBusiness)}`).join(', ')}.`);
       form8829.notes.forEach(noteForFiler => addNote(businessIdsOfPerson[0], noteForFiler));
     });
@@ -161,7 +164,7 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
     const isActualMethod = !usesSimplifiedMethod(homeRow);
     const shareOfDirectInBusiness = personsInHome.length > 0 ? timeShareOfDirectExpenses(homeRow, daycareTimeShare) : 0;
     propertiesWithBothUses.push({
-      keyOfProperty: keyOfHome, nameOfProperty: nameOfHome(homeRow), isQualifiedHome: true, placeOfInterestAndTaxes: homeRow.placeOfInterestAndTaxes || 'wholeAmountOnScheduleA',
+      keyOfProperty: keyOfHome, nameOfProperty: nameOfHome(homeRow), isQualifiedHome: true, placeOfInterestAndTaxes: homeRow.placeOfInterestAndTaxes || 'onlyHere',
       shareInBusinessOrRental: isActualMethod ? Math.min(1, percentOfHomeInBusiness / 100) * periodOfBusinessUse(homeRow, taxReturnYear).shareOfWholeYearAmounts : 0,
       interestTyped: amount(homeRow.mortgageInterestIndirect), directInterestTyped: r2(amount(homeRow.mortgageInterestDirect) * shareOfDirectInBusiness),
       taxesTyped: amount(homeRow.realEstateTaxesIndirect), directTaxesTyped: r2(amount(homeRow.realEstateTaxesDirect) * shareOfDirectInBusiness),

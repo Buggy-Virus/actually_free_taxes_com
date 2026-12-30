@@ -64,6 +64,13 @@ export interface DividedInterestAndTaxes {
   taxesOfYear: number;
   interestInBusinessOrRental: number;
   taxesInBusinessOrRental: number;
+  /** What remains: the personal part. The debt limit and the state and local tax limit come after this. */
+  personalInterest: number;
+  personalTaxes: number;
+  percentInBusinessOrRental: number;
+  /** The part of the whole amounts that is for the business alone. */
+  directInterest: number;
+  directTaxes: number;
   /** The change the property makes to what is entered for Schedule A: plus for a personal part added, minus for a part taken off. */
   interestAddedToScheduleA: number;
   taxesAddedToScheduleA: number;
@@ -83,12 +90,14 @@ export function divideInterestAndTaxes(propertyWithBothUses: PropertyWithBothUse
   };
   const taxPlaces: Record<PlaceOfInterestAndTaxes, number> = { onlyHere: r2(taxesTyped + directTaxesTyped - typedTaxesInBusiness), wholeAmountOnScheduleA: -typedTaxesInBusiness, personalPartOnScheduleA: 0 };
   const linkedInterest = r2(linkedCosts.interestWithinLimits + linkedCosts.interestOverLimits);
+  const interestOfYear = r2(interestTyped + directInterestTyped + linkedInterest);
+  const taxesOfYear = r2(taxesTyped + directTaxesTyped + linkedCosts.realEstateTaxes);
+  const interestInBusinessOrRental = r2(typedInterestInBusiness + linkedInterest * shareInBusinessOrRental);
+  const taxesInBusinessOrRental = r2(typedTaxesInBusiness + linkedCosts.realEstateTaxes * shareInBusinessOrRental);
   return {
-    keyOfProperty, nameOfProperty, isQualifiedHome,
-    interestOfYear: r2(interestTyped + directInterestTyped + linkedInterest),
-    taxesOfYear: r2(taxesTyped + directTaxesTyped + linkedCosts.realEstateTaxes),
-    interestInBusinessOrRental: r2(typedInterestInBusiness + linkedInterest * shareInBusinessOrRental),
-    taxesInBusinessOrRental: r2(typedTaxesInBusiness + linkedCosts.realEstateTaxes * shareInBusinessOrRental),
+    keyOfProperty, nameOfProperty, isQualifiedHome, interestOfYear, taxesOfYear, interestInBusinessOrRental, taxesInBusinessOrRental,
+    personalInterest: r2(interestOfYear - interestInBusinessOrRental), personalTaxes: r2(taxesOfYear - taxesInBusinessOrRental),
+    percentInBusinessOrRental: Math.round(shareInBusinessOrRental * 1e8) / 1e6, directInterest: directInterestTyped, directTaxes: directTaxesTyped,
     interestAddedToScheduleA: interestPlaces[placeOfInterestAndTaxes],
     // The taxes of a linked loan are counted with all the Forms 1098, so their business part comes off again.
     taxesAddedToScheduleA: r2(taxPlaces[placeOfInterestAndTaxes] - r2(linkedCosts.realEstateTaxes * shareInBusinessOrRental)),

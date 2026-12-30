@@ -16,6 +16,8 @@ export const SIMPLIFIED_METHOD_RATE = 5;
 export const MOST_SQUARE_FEET_SIMPLIFIED = 300;
 const LEAST_DAYS_IN_MONTH = 15;
 
+const roundToFourDecimals = (averageArea: number) => Math.round(averageArea * 1e4) / 1e4;
+
 export interface AllowedAreaOfBusiness { averageMonthlyArea: number; averageAreaSharedWithFamily: number; allowedAreaByMonth: number[] }
 
 /** The average monthly allowable square footage of each of one person's businesses in the home. */
@@ -49,7 +51,7 @@ export function allowedAreaByBusiness(homeRow: HomeUsedForBusinessRow, businessI
       monthlyAreas[businessId].ofSharedRooms.push(sharedAreaAllowed);
     });
   }
-  const averageOfMonths = (areaByMonth: number[]) => r2(areaByMonth.reduce((areaSoFar, areaInMonth) => areaSoFar + areaInMonth, 0) / 12);
+  const averageOfMonths = (areaByMonth: number[]) => roundToFourDecimals(areaByMonth.reduce((areaSoFar, areaInMonth) => areaSoFar + areaInMonth, 0) / 12);
   return Object.fromEntries(businessIdsOfPerson.map(businessId => [String(businessId), {
     averageMonthlyArea: averageOfMonths(monthlyAreas[businessId].ofAllRooms), averageAreaSharedWithFamily: averageOfMonths(monthlyAreas[businessId].ofSharedRooms), allowedAreaByMonth: monthlyAreas[businessId].ofAllRooms,
   }]));
