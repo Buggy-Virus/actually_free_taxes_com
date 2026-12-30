@@ -248,6 +248,24 @@
       }
     },
     {
+      "id": "NM.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: added back (PIT-ADJ line 2); New Mexico loss on line 8",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+      "status": "partial",
+      "gap": "RPD-41369, PIT-ADJ line 8: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "'PIT-ADJ line 2'",
+      "testFile": "coverage/cases/states/NM.json",
+      "testAnchor": "NM.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "PIT-ADJ instructions 2024 and 2025: line 2 adds the federal deduction back, line 8 takes the New Mexico loss (RPD-41369), forward 19 years for losses of 2013 and later, never back. PIT-B line 7: \"Do not enter a net operating loss carryforward\". No 2026 instructions yet."
+      }
+    },
+    {
       "id": "NM.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to another state (PIT-1 line 20 worksheet)",

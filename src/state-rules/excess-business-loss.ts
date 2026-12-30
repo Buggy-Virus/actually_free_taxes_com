@@ -6,8 +6,6 @@
 import { EXCESS_BUSINESS_LOSS_THRESHOLD } from '../form461.js';
 import type { TaxYear } from '../types.js';
 import { dollars, num, r2 } from './common.js';
-import type { PartYearInfo } from './residency.js';
-import { ALLOCATION_LINES } from './residency.js';
 import type { StateContext, StateTreatmentOfFederalLossAmount } from './types.js';
 
 /** The federal adjustment on Schedule 1 line 8p, as a positive number. */
@@ -31,22 +29,6 @@ export function statePartOfExcessBusinessLoss(federalAmountOfPart: number, state
   if (treatmentOfAdjustment?.kind === 'left_out') return 0;
   if (treatmentOfAdjustment?.kind === 'own_amount' && shareOfStateAmount !== undefined) return r2(treatmentOfAdjustment.amountInStateIncome(stateReturnContext) * shareOfStateAmount);
   return federalAmountOfPart;
-}
-
-/** The income split of a part-year or nonresident return, with the state's part of the adjustment and the totals it changes. */
-export function incomeSplitWithStateLossRule<T extends PartYearInfo>(incomeSplitOfState: T, stateReturnContext: StateContext): T {
-  const splitOfAdjustment = incomeSplitOfState.lines['s1-8p'];
-  if (!splitOfAdjustment || !splitOfAdjustment.federal) return incomeSplitOfState;
-  const linesWithStateRule = { ...incomeSplitOfState.lines };
-  linesWithStateRule['s1-8p'] = { ...splitOfAdjustment };
-  linesWithStateRule['9'] = { ...linesWithStateRule['9'] };
-  linesWithStateRule['11'] = { ...linesWithStateRule['11'] };
-  (['resident', 'sourced', 'state'] as const).forEach(partOfLine => {
-    linesWithStateRule['s1-8p'][partOfLine] = statePartOfExcessBusinessLoss(splitOfAdjustment[partOfLine], stateReturnContext);
-    linesWithStateRule['9'][partOfLine] = r2(ALLOCATION_LINES.reduce((sumSoFar, incomeLineOfSplit) => sumSoFar + linesWithStateRule[incomeLineOfSplit.key][partOfLine], 0));
-    linesWithStateRule['11'][partOfLine] = r2(linesWithStateRule['9'][partOfLine] - linesWithStateRule['adj'][partOfLine]);
-  });
-  return { ...incomeSplitOfState, lines: linesWithStateRule };
 }
 
 /** Whether the federal adjustment is an amount the filer typed, so that the business income behind it is not known. */

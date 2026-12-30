@@ -4090,6 +4090,7 @@
       "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in VT; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the VT period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In VT: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "VT.business_income.net_operating_loss",
         "VT.part_year"
       ],
       "input": {
@@ -4356,6 +4357,7 @@
       "source": "https://legislature.vermont.gov/statutes/section/32/151/05811",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: section 5811(21): federal AGI; the loss is added back only for corporations (18). Starting point 40,000.",
       "covers": [
+        "VT.business_income.net_operating_loss",
         "VT.starting_point"
       ],
       "input": {
@@ -4735,6 +4737,123 @@
       },
       "expect": {
         "stateReturnsCalc.VT.lines.1": 344000
+      }
+    },
+    {
+      "id": "VT.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://legislature.vermont.gov/statutes/section/32/151/05811",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 90000,
+        "stateReturnsCalc.VT.lines.3": 90000
+      }
+    },
+    {
+      "id": "VT.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://legislature.vermont.gov/statutes/section/32/151/05811",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 90000,
+        "stateReturnsCalc.VT.lines.3": 90000
+      }
+    },
+    {
+      "id": "VT.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.vermont.gov/statutes/section/32/151/05811",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "VT.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 90000,
+        "stateReturnsCalc.VT.lines.3": 90000
       }
     }
   ]

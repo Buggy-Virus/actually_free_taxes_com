@@ -1,4 +1,5 @@
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, creditableReturns, dollars, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { formRatio } from './residency.js';
 const DOC = 'https://azdor.gov/sites/default/files/document';
@@ -100,6 +101,8 @@ const SUBTRACTIONS = [
     ['R', '36R: net capital gain from exchanges of legal tender'], ['S', '36S-T: virtual currency airdrops, gas fees'], ['U', '36U: Arizona Families Tax Rebate'],
     ['V', '36V: other adjustments'],
 ];
+/** Line 18K as typed: the part of the federal net operating loss deduction that Arizona does not allow. */
+const typedNonArizonaLoss = (contextOfReturn) => amountTypedOnFormLine(contextOfReturn, 'az-additions', 'K', 'code');
 function computeAz(ctx, rules) {
     const year = ctx.year;
     const fedStatus = ctx.input.filingStatus;
@@ -160,8 +163,7 @@ function computeAz(ctx, rules) {
     L['15'] = dollars(Math.max(0, Math.max(0, exemptInterest) - pos(interest.arizonaExemptInterest) + pos(interest.otherStateInterestNotReported) - pos(interest.relatedExpenses)));
     const adds = {};
     panelRows(ctx, 'az-additions').forEach(r => { const c = String(r.code || 'S'); adds[c] = (adds[c] || 0) + dollars(pos(r.amount)); });
-    if (!adds['K'])
-        noteFederalNetOperatingLossKept(ctx, notes, 'If the loss came from sources outside Arizona while you lived elsewhere, Arizona does not allow it: enter it under the Arizona other additions, 18K.');
+    adds['K'] = dollars(typedNonArizonaLoss(ctx));
     // Line 18, item C: "Arizona law does not provide for averaging. Enter the amount of the distribution that you treated as
     // ordinary income on your federal return." Form 140PY line 31: "received while an Arizona resident".
     if (!adds['C'])
@@ -537,7 +539,9 @@ function computeAzPartYear(ctx, rules) {
     // Line 31: non-Arizona municipal interest "earned ... while an Arizona resident" (the 1099 amounts in the proportion
     // of the interest line), plus the other additions as entered.
     L['31A'] = dollars(F['15'] * share('2b'));
-    L['31'] = L['31A'] + F['16'] + F['18'];
+    // The Arizona column of line 22 already leaves out a loss from outside Arizona, so item K is not added to it again.
+    const lossNotInColumn = federalNetOperatingLossDeduction(ctx.federal) ? dollars(typedNonArizonaLoss(ctx)) : 0;
+    L['31'] = L['31A'] + F['16'] + F['18'] - lossNotInColumn;
     L['32'] = L['29'] + L['30'] + L['31'];
     // ---- Lines 33-39: capital gain subtraction on the Arizona column's gains.
     L['33'] = L['20'];
@@ -964,6 +968,16 @@ export const AZ = {
         const deduction = s === '4' ? rules.standardDeduction.joint : s === '5' ? rules.standardDeduction.hoh : s === '6' ? rules.standardDeduction.separate : rules.standardDeduction.single;
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: r2(taxable * rules.rate), deduction };
+    },
+    treatmentOfFederalLossAmounts: {
+        // Form 140 instructions, line 18K; A.R.S. 43-1021: a loss carried from a year of nonresidence is added back as far
+        // as it came from outside Arizona.
+        netOperatingLoss: {
+            kind: 'part_allowed',
+            amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - typedNonArizonaLoss(contextOfReturn),
+            isPartNotAllowedFromOutsideState: true,
+            sentenceOnReturn: () => 'Arizona does not allow a loss from sources outside Arizona of a year you lived elsewhere: enter that part under the Arizona other additions, 18K.',
+        },
     },
     // No wage reciprocity. The arrangement with CA, IN, OR and VA is a credit rule (Form 309 above), not reciprocity.
     reciprocalWith: [],

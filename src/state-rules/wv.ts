@@ -868,6 +868,10 @@ export const WV: StateModule<WvYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: wvTax(taxable, st.mfs, rules), deduction };
   },
+  treatmentOfFederalLossAmounts: {
+    // W. Va. Code 11-21-12 starts from federal adjusted gross income and names no change for the deduction.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   reciprocalWith: WV_RECIPROCAL, // Schedule A Part II; wages only (Schedule E instructions: "wage and salary ... income")
   panels: PANELS,
 };

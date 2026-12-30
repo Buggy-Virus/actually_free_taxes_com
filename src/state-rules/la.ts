@@ -903,6 +903,14 @@ export const LA: StateModule<LaYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: taxable * (rules.flatRate as number), deduction };
   },
+  treatmentOfFederalLossAmounts: {
+    // R.S. 47:293 starts from federal adjusted gross income and names no change for the deduction; the instructions
+    // ask for a schedule of the loss.
+    netOperatingLoss: {
+      kind: 'follows_federal',
+      sentenceOnReturn: () => 'Louisiana asks for a schedule of the loss with the return. If the loss came from a year in which your pass-through entity paid Louisiana tax at its own level, add that part back on Schedule E, under the Louisiana inputs.',
+    },
+  },
   reciprocalWith: [],
   panels: PANELS,
 };

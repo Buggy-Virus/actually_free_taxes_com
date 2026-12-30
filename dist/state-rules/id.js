@@ -1,4 +1,5 @@
-import { federalNetOperatingLossAddBack, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm, addsFederalAmountBesideTyped } from './common.js';
+import { amountTypedOnFormLine, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit, federalAdjustedGrossIncomeOnForm, addsFederalAmountBesideTyped } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumInTypedAmountField, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { alimonyPaidAmounts } from './alimony-amounts.js';
 import { monthsOfResidence } from './residency.js';
@@ -111,7 +112,7 @@ function computeId(ctx, rules) {
     lines['7'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Form 39R Part A: additions.
     // Line 1: "Enter any NOL carryover from your federal return" (Form 39R).
-    A['1'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('A1'), 'Form 39R Part A line 1', 'Enter an Idaho loss carryover (Part B line 1) under the Idaho inputs.'));
+    A['1'] = dollars(federalNetOperatingLossAddBack(ctx));
     A['2'] = typedSum('A2');
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0) + pos(facts.otherExemptInterest);
     A['3'] = dollars(Math.max(0, exemptInterest - pos(facts.idahoBondInterest)));
@@ -811,6 +812,15 @@ export const ID = {
         const deduction = LEGACY_NR_DEDUCTION[st.key];
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: idTax(taxable, st.joint, rules), deduction };
+    },
+    treatmentOfFederalLossAmounts: {
+        // Idaho Code 63-3022(b); Form 39R Part A line 1. Form 43 line 20: "Don't include federal NOL on this line."
+        netOperatingLoss: {
+            kind: 'left_out',
+            addBackLine: { formLineName: 'Form 39R Part A line 1', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'id-39r', 'A1') },
+            sentenceOnReturn: () => 'Idaho adds it back and allows its own loss carryover (Form 56; Form 39R Part B line 1, or Form 39NR).',
+            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'id-39r', 'B1') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Idaho inputs.' },
+        },
     },
     reciprocalWith: [],
     panels: PANELS,

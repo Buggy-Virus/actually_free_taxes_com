@@ -256,6 +256,23 @@
       }
     },
     {
+      "id": "DC.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.03",
+      "status": "implemented",
+      "engineFile": "src/state-rules/dc.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/DC.json",
+      "testAnchor": "DC.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.03",
+        "finding": "D.C. Code 47-1803.02(b) starts from federal gross income; the District loss rules of 47-1803.03(a)(14) are for corporations, unincorporated businesses and financial institutions, not for Form D-40. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "DC.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state",

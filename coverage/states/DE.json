@@ -250,6 +250,23 @@
       }
     },
     {
+      "id": "DE.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction; a carryback over $30,000 is added back",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+      "status": "implemented",
+      "engineFile": "src/state-rules/de.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/DE.json",
+      "testAnchor": "DE.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+        "finding": "30 Del. C. 1106(a)(3) adds back only the part of a loss carried back that is over $30,000. A loss carried forward stays in. Carrybacks are not on these returns."
+      }
+    },
+    {
       "id": "DE.credit_other_states",
       "category": "credit_other_states",
       "title": "Other state tax credit (PIT-RES line 28 worksheet; PIT-NON line 45 worksheet; Schedule I)",

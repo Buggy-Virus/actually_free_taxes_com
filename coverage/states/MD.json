@@ -286,6 +286,24 @@
       }
     },
     {
+      "id": "MD.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction, except a double benefit (addition h)",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "status": "partial",
+      "gap": "The double benefit (Form 502 line 5, code h): not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "engineFile": "src/state-rules/md.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/MD.json",
+      "testAnchor": "MD.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+        "finding": "Form 502 instructions 2024 and 2025, addition \"Net operating loss deduction to the extent of a double benefit\"; Administrative Release 18; Tax-General 10-210.1(3). No 2026 booklet yet. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "MD.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to other states (Form 502CR Part A)",

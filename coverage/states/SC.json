@@ -259,6 +259,24 @@
       }
     },
     {
+      "id": "SC.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction; only a difference from the South Carolina loss is added or subtracted",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.scstatehouse.gov/code/t12c006.php",
+      "status": "partial",
+      "gap": "The South Carolina loss, when it differs. The federal amount is kept, and the return says so.",
+      "engineFile": "src/state-rules/sc.ts",
+      "engineAnchor": "netOperatingLoss: {",
+      "testFile": "coverage/cases/states/SC.json",
+      "testAnchor": "SC.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.scstatehouse.gov/code/t12c006.php",
+        "finding": "SC1040 instructions 2024 and 2025 and the 2026 draft: add the federal loss back only as far as it is larger than the South Carolina loss, subtract it when it is smaller. S.C. Code title 12, chapter 6: no carryback. Schedule NR line 15 takes the part of a resident period or from South Carolina."
+      }
+    },
+    {
       "id": "SC.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to another state (SC1040TC line 1 worksheet)",

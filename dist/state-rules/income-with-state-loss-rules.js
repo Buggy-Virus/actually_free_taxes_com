@@ -1,0 +1,48 @@
+/**
+ * The federal income lines as a state counts them: the split of a part-year or nonresident return, and the income two
+ * states tax, each with the state's own rule on the two federal loss amounts (Schedule 1 lines 8a and 8p). Both read the
+ * one statement on the module (`treatmentOfFederalLossAmounts`).
+ */
+import { r2 } from './common.js';
+import { statePartOfExcessBusinessLoss } from './excess-business-loss.js';
+import { partOfNetOperatingLossAllowed } from './net-operating-loss.js';
+import { ALLOCATION_LINES, incomeSourcedWhileResident, shareOfExcessBusinessLossTaxedByBoth } from './residency.js';
+/** Total income and adjusted gross income (lines '9' and '11') from the lines above them. */
+const totalsOfIncomeLines = (amountOfLine) => {
+    const totalIncomeOfLines = r2(ALLOCATION_LINES.reduce((sumSoFar, incomeLineOfSplit) => sumSoFar + amountOfLine(incomeLineOfSplit.key), 0));
+    return { totalIncomeOfLines, adjustedGrossIncomeOfLines: r2(totalIncomeOfLines - amountOfLine('adj')) };
+};
+/** The income split of a part-year or nonresident return, with the state's part of the loss amounts and the totals they change. */
+export function incomeSplitWithStateLossRules(incomeSplitOfState, stateReturnContext) {
+    const splitOfDeduction = incomeSplitOfState.lines['s1-8a'];
+    const splitOfAdjustment = incomeSplitOfState.lines['s1-8p'];
+    if (!splitOfDeduction?.federal && !splitOfAdjustment?.federal)
+        return incomeSplitOfState;
+    const allowedInStateColumn = partOfNetOperatingLossAllowed(splitOfDeduction.state, stateReturnContext);
+    const shareOfDeductionAllowed = splitOfDeduction.state ? allowedInStateColumn / splitOfDeduction.state : 0;
+    const linesWithStateRule = { ...incomeSplitOfState.lines };
+    ['s1-8a', 's1-8p', '9', '11'].forEach(incomeLineKey => { linesWithStateRule[incomeLineKey] = { ...linesWithStateRule[incomeLineKey] }; });
+    ['resident', 'sourced', 'state'].forEach(partOfLine => {
+        linesWithStateRule['s1-8a'][partOfLine] = r2(splitOfDeduction[partOfLine] * shareOfDeductionAllowed);
+        linesWithStateRule['s1-8p'][partOfLine] = statePartOfExcessBusinessLoss(splitOfAdjustment[partOfLine], stateReturnContext);
+        const totalsOfPart = totalsOfIncomeLines(incomeLineKey => linesWithStateRule[incomeLineKey][partOfLine]);
+        linesWithStateRule['9'][partOfLine] = totalsOfPart.totalIncomeOfLines;
+        linesWithStateRule['11'][partOfLine] = totalsOfPart.adjustedGrossIncomeOfLines;
+    });
+    return { ...incomeSplitOfState, lines: linesWithStateRule };
+}
+/**
+ * Income received while a resident of `stateOfResidence` and sourced to `stateOfSource`, by allocation line, as the state
+ * of this return counts it: its own rule on the loss amounts, and the totals they change.
+ */
+export function incomeTaxedByHomeAndSourceState(stateReturnContext, stateOfResidence, stateOfSource) {
+    const incomeItemsOfYear = stateReturnContext.allocation?.items || [];
+    const federalAmountsByLine = incomeSourcedWhileResident(incomeItemsOfYear, stateReturnContext.federal, stateOfResidence, stateOfSource);
+    const amountsOfState = {
+        ...federalAmountsByLine,
+        's1-8a': partOfNetOperatingLossAllowed(federalAmountsByLine['s1-8a'], stateReturnContext),
+        's1-8p': statePartOfExcessBusinessLoss(federalAmountsByLine['s1-8p'], stateReturnContext, shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear, stateOfResidence, stateOfSource)),
+    };
+    const totalsOfState = totalsOfIncomeLines(incomeLineKey => amountsOfState[incomeLineKey]);
+    return { ...amountsOfState, '9': totalsOfState.totalIncomeOfLines, '11': totalsOfState.adjustedGrossIncomeOfLines };
+}

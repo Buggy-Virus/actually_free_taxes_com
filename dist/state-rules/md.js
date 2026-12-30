@@ -1028,6 +1028,14 @@ export const MD = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: mdScheduleTax(taxable, joint ? rules.schedule.joint : rules.schedule.single), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // Form 502 instructions; Administrative Release 18: Maryland takes the federal deduction, and adds back only "a
+        // double benefit".
+        netOperatingLoss: {
+            kind: 'follows_federal',
+            sentenceOnReturn: () => 'If part of the loss was already deducted on an earlier Maryland return, or came from a difference between Maryland and federal rules, add that part back (Form 502 line 5) under the Maryland inputs.',
+        },
+    },
     reciprocalWith: ['DC', 'PA', 'VA', 'WV'],
     panels: PANELS,
 };

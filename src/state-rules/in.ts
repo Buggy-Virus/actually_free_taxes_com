@@ -41,7 +41,8 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { StateReturnCalculation } from '../types.js';
-import { addsFederalAmountBesideTyped, federalNetOperatingLossAddBack, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, addsFederalAmountBesideTyped, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { STUDENT_LOAN_REASONS_OF_AMERICAN_RESCUE_PLAN, canceledDebtInTypedAmountField, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
 import { federalExcessBusinessLoss } from './excess-business-loss.js';
 import { formRatio } from './residency.js';
@@ -415,7 +416,7 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   S1['1'] = typedLine('S1-1');
   // Part-year: line 2 adds back the federal net operating loss, which Schedule A line 20 column B does not hold.
   S1['2'] = py && num(py.lines['s1-8a']?.federal) ? 0
-    : dollars(federalNetOperatingLossAddBack(ctx, notes, typedLine('S1-2'), 'Schedule 1 line 2', 'Enter an Indiana loss (Schedule 2 line 9, Schedule IT-40NOL) under the Indiana inputs.'));
+    : dollars(federalNetOperatingLossAddBack(ctx));
   // Line 3: interest on obligations of other states acquired after 2011 (not in federal AGI): 1099-INT box 8 and
   // 1099-DIV box 12, less the part from Indiana obligations or obligations acquired before 2012.
   const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
@@ -870,6 +871,15 @@ export const IN: StateModule<InYearRules> = {
     const deduction = status === 'married_joint' ? 2000 : 1000;
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: taxable * rules.rate, deduction };
+  },
+  treatmentOfFederalLossAmounts: {
+    // IT-40 booklet, Schedule 1 line 2; IT-40PNR line 20: the deduction is "a negative amount in Column A only".
+    netOperatingLoss: {
+      kind: 'left_out',
+      addBackLine: { formLineName: 'Schedule 1 line 2', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'in-schedule-lines', 'S1-2') },
+      sentenceOnReturn: () => 'Indiana adds it back and allows its own loss (Schedule IT-40NOL; Schedule 2 line 9, or Schedule C line 11 of Form IT-40PNR).',
+      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'in-schedule-lines', 'S2-9') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Indiana inputs.' },
+    },
   },
   // IT-40 and IT-40PNR booklets 2024 and 2025, Group B, and IB #28: wages, salaries, tips and commissions only (Indiana
   // riverboat and lottery winnings and every other kind of income stay taxed); county tax is still due on the wages.

@@ -7,10 +7,13 @@
  *   in full, and with payments they can produce a refund.
  * - Builds the StateReturnCalculation the summary and the UI read, and the calculation blocks shown for the state.
  */
-import type { CalcBlockDefinition, CalcLineItem, CalcVariableBreakdown, FilingStatus, StateReturnCalculation } from '../types.js';
-import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
+import type { CalcBlockDefinition, CalcLineItem, CalcVariableBreakdown, FilingStatus, StateLineFormula, StateReturnCalculation } from '../types.js';
+import type { FormulaNode } from '../formula-graph.js';
+import { constNode, inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { r2, stateWithholding } from './common.js';
-import { excessBusinessLossNote, incomeSplitWithStateLossRule } from './excess-business-loss.js';
+import { excessBusinessLossNote } from './excess-business-loss.js';
+import { incomeSplitWithStateLossRules } from './income-with-state-loss-rules.js';
+import { netOperatingLossNote } from './net-operating-loss.js';
 import type { StateComputation, StateContext, StateModule, StateYearRulesBase } from './types.js';
 
 const money = (n: number): string => {
@@ -134,7 +137,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
   const form = formOf(module, ctx);
   const sourceIds = Array.from(new Set(comp.steps.reduce((acc, s) => acc.concat(s.sourceIds || []), [] as string[])
     .concat(comp.payments.reduce((acc, p) => acc.concat(p.sourceIds || []), [] as string[]))));
-  const lossRuleNote = excessBusinessLossNote(ctx, module.treatmentOfFederalLossAmounts?.excessBusinessLoss);
+  const lossRuleNotes = [netOperatingLossNote(ctx, module.treatmentOfFederalLossAmounts?.netOperatingLoss), excessBusinessLossNote(ctx, module.treatmentOfFederalLossAmounts?.excessBusinessLoss)].filter((n): n is string => !!n);
 
   return {
     result: totalTax,
@@ -162,7 +165,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
     localTaxWithheld: local.withheld,
     netOutcome: Math.abs(net),
     isRefund: net >= 0,
-    notes: lossRuleNote ? comp.notes.concat(lossRuleNote) : comp.notes,
+    notes: comp.notes.concat(lossRuleNotes),
     isFlat: undefined,
     stateExemptionAmount: comp.exemptions,
     engine: 'module',
@@ -191,8 +194,8 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
 function contextWithStateLossRule(moduleOfState: StateModule, contextOfReturn: StateContext): StateContext {
   if (!moduleOfState.treatmentOfFederalLossAmounts) return contextOfReturn;
   const contextWithRule: StateContext = { ...contextOfReturn, treatmentOfFederalLossAmounts: moduleOfState.treatmentOfFederalLossAmounts };
-  if (contextWithRule.partYear) contextWithRule.partYear = incomeSplitWithStateLossRule(contextWithRule.partYear, contextWithRule);
-  if (contextWithRule.nonresident) contextWithRule.nonresident = incomeSplitWithStateLossRule(contextWithRule.nonresident, contextWithRule);
+  if (contextWithRule.partYear) contextWithRule.partYear = incomeSplitWithStateLossRules(contextWithRule.partYear, contextWithRule);
+  if (contextWithRule.nonresident) contextWithRule.nonresident = incomeSplitWithStateLossRules(contextWithRule.nonresident, contextWithRule);
   return contextWithRule;
 }
 
@@ -213,8 +216,8 @@ export function runModuleReturn(module: StateModule, contextOfReturn: StateConte
   if (ctx.residency === 'nonresident') {
     if (module.nonresident) {
       const comp = module.nonresident.compute(ctx, rules);
-      const sourceNotes = [ctx.nonresident?.netOperatingLossNote, ctx.nonresident?.unknownSourceNote].filter((n): n is string => !!n);
-      return finalizeModuleReturn(module, ctx, sourceNotes.length ? { ...comp, notes: comp.notes.concat(sourceNotes) } : comp);
+      const unknownSourceNote = ctx.nonresident?.unknownSourceNote;
+      return finalizeModuleReturn(module, ctx, unknownSourceNote ? { ...comp, notes: comp.notes.concat(unknownSourceNote) } : comp);
     }
     if (!module.computeNonresident) throw new Error(`${module.code}: no nonresident computation`);
     return finalizeModuleReturn(module, ctx, module.computeNonresident(ctx, rules));
@@ -282,6 +285,16 @@ export function legacyModuleNonresidentReturn(
   };
 }
 
+/** The parts of a state line's formula, for the general formula and the one with the filer's numbers. */
+function nodesOfStateFormula(formulaOfLine: StateLineFormula, idOfFormula: string, sourceOfAmounts: string): FormulaNode[] {
+  return formulaOfLine.partsOfFormula.map((partOfFormula, positionInFormula) => {
+    const idOfPart = `${idOfFormula}-${positionInFormula}`;
+    if (partOfFormula.formulaOfAmount) return opNode(idOfPart, partOfFormula.label, partOfFormula.formulaOfAmount.operationOnParts, nodesOfStateFormula(partOfFormula.formulaOfAmount, idOfPart, sourceOfAmounts), { value: partOfFormula.amount });
+    if (partOfFormula.isRate) return constNode(idOfPart, partOfFormula.label, partOfFormula.amount, 'percent');
+    return inputNode(idOfPart, sourceOfAmounts, partOfFormula.label, partOfFormula.amount);
+  });
+}
+
 /** Calculation blocks for a module return: one for income to taxable income, one for tax to refund. */
 export function buildModuleStateCalcBlocks(sr: StateReturnCalculation): CalcBlockDefinition[] {
   const key = sr.state.toLowerCase();
@@ -305,9 +318,10 @@ export function buildModuleStateCalcBlocks(sr: StateReturnCalculation): CalcBloc
   const incomeSteps = cut >= 0 ? steps.slice(0, cut + 1) : steps;
   const restSteps = cut >= 0 ? steps.slice(cut + 1) : [];
   const toLines = (list: typeof steps, prefix: string): CalcLineItem[] => list.reduce((acc, s, i) => {
-    const node = opNode(`line-state-${key}-${prefix}-${i}`, s.line ? `Line ${s.line}: ${s.label}` : s.label, 'add', [
-      inputNode(`st-${key}-${prefix}-${i}`, (s.sourceIds && s.sourceIds[0]) || `state-group-${key}`, s.label, s.amount),
-    ], { value: s.amount, formLineLabel: lineLabel(s.line) });
+    const idOfStep = `st-${key}-${prefix}-${i}`;
+    const sourceOfStep = (s.sourceIds && s.sourceIds[0]) || `state-group-${key}`;
+    const partsOfStep = s.formulaOfAmount ? nodesOfStateFormula(s.formulaOfAmount, idOfStep, sourceOfStep) : [inputNode(idOfStep, sourceOfStep, s.label, s.amount)];
+    const node = opNode(`line-state-${key}-${prefix}-${i}`, s.line ? `Line ${s.line}: ${s.label}` : s.label, s.formulaOfAmount?.operationOnParts || 'add', partsOfStep, { value: s.amount, formLineLabel: lineLabel(s.line) });
     return acc.concat(compileFormulaToLines(node, vars));
   }, [] as CalcLineItem[]);
 

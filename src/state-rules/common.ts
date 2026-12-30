@@ -5,8 +5,7 @@ import type { BracketDef, PersonRole, RetirementDistribution, TaxAppState, TaxCa
 import { scheduleOneOtherIncome } from '../schedule1-other-lines.js';
 import { adjustedGrossIncomeWithoutFloor, federalAdjustedGrossIncomeOnForm } from '../form172.js';
 import type { StateComputation, StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
-import { statePartOfExcessBusinessLoss } from './excess-business-loss.js';
-import { ALLOCATION_LINES, incomeSourcedWhileResident, shareOfExcessBusinessLossTaxedByBoth } from './residency.js';
+import { incomeTaxedByHomeAndSourceState } from './income-with-state-loss-rules.js';
 
 /** Round to cents. */
 export const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -30,60 +29,7 @@ export function addsFederalAmountBesideTyped(typedAmount: number, answer: unknow
 export const typedOtherIncomeOfPerson = (ctx: StateContext): Record<PersonRole, Record<string, number>> =>
   scheduleOneOtherIncome(ctx.input.otherIncome?.otherIncomeItems, ctx.input.filingStatus === 'married_joint').byLineOfPerson;
 
-/**
- * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
- * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used.
- */
-export function federalNetOperatingLossAddBack(ctx: StateContext, notes: string[], typedAmount: number, line: string, ownLossAdvice: string): number {
-  const federalDeduction = pos(-num(ctx.federal.schedule1Lines?.['8a']));
-  const asDollars = (amount: number) => `$${dollars(amount).toLocaleString('en-US')}`;
-  if (typedAmount > 0) {
-    if (federalDeduction && dollars(typedAmount) !== dollars(federalDeduction)) notes.push(`${line}: the ${asDollars(typedAmount)} you typed is added back, not your federal net operating loss deduction of ${asDollars(federalDeduction)} (Schedule 1 line 8a). Delete the typed amount to use the federal one.`);
-    // The starting line is the federal AGI below zero (WP-F8 part 11): a typed add-back of only the part of the loss that
-    // was used would leave out the rest.
-    if (dollars(typedAmount) < dollars(federalDeduction) && federalAdjustedGrossIncomeOnForm(ctx.federal) < 0) notes.push(`${line}: your federal adjusted gross income is below zero on this return, so the whole loss of ${asDollars(federalDeduction)} belongs on this line. The smaller amount you typed makes your state income too low.`);
-    return typedAmount;
-  }
-  if (federalDeduction && ctx.residency === 'resident') notes.push(`${line}: your federal net operating loss deduction of ${asDollars(federalDeduction)} is added back. If you already typed it with other additions, take it out there. ${ownLossAdvice}`);
-  return federalDeduction;
-}
-
-/**
- * A note on a full-year return whose state keeps the federal net operating loss deduction (Schedule 1 line 8a) but takes
- * some losses out: `exception` says which, and where to enter it.
- */
-export function noteFederalNetOperatingLossKept(ctx: StateContext, notes: string[], exception: string): void {
-  const federalDeduction = pos(-num(ctx.federal.schedule1Lines?.['8a']));
-  if (federalDeduction && ctx.residency === 'resident') notes.push(`Your federal net operating loss deduction of $${dollars(federalDeduction).toLocaleString('en-US')} lowers your income on this return too. ${exception}`);
-}
-
 export { federalAdjustedGrossIncomeOnForm };
-
-/** The federal net operating loss deduction, for a state that allows only the part the federal return could use (WP-F8). */
-export interface FederalNetOperatingLossUse {
-  /** Schedule 1 line 8a, as a positive amount. */
-  deduction: number;
-  /** The part that lowered federal taxable income: the lesser of the deduction and that income figured without it. */
-  used: number;
-  notUsed: number;
-  /** Federal AGI as the form adds it: below zero when the deduction is larger than the other income. */
-  adjustedGrossIncomeWithoutFloor: number;
-}
-
-/**
- * How much of the federal net operating loss deduction the federal return used. Losses from before 2018 have no 80%
- * limit, so they can be larger than the year's taxable income; so can a line 8a typed without the loss years. The
- * taxable income is figured without the qualified business income deduction, as Form 172 does.
- */
-export function federalNetOperatingLossUse(federal: Partial<TaxCalculationSummary>): FederalNetOperatingLossUse {
-  const deduction = pos(-num(federal.schedule1Lines?.['8a']));
-  const adjustedGrossIncome = adjustedGrossIncomeWithoutFloor(federal as TaxCalculationSummary);
-  if (!deduction) return { deduction: 0, used: 0, notUsed: 0, adjustedGrossIncomeWithoutFloor: adjustedGrossIncome };
-  const taxableIncomeWithoutDeduction = federal.form172?.carriedToYear?.taxableIncomeBeforeDeduction
-    ?? r2(adjustedGrossIncome + deduction - num(federal.itemizedCalc?.chosenDeduction) - num(federal.additionalDeductionsCalc?.total));
-  const used = r2(Math.min(deduction, Math.max(0, taxableIncomeWithoutDeduction)));
-  return { deduction, used, notUsed: r2(deduction - used), adjustedGrossIncomeWithoutFloor: adjustedGrossIncome };
-}
 
 /** Form 4797 gains and losses of one person or one kind of activity (WP-F8). */
 export interface Form4797StateAmounts {
@@ -248,6 +194,11 @@ export function panelRows(ctx: { panels: StatePanelItem[] }, key: string): Recor
   return panelItems(ctx, key).reduce((acc, p) => acc.concat(p.rows || []), [] as Record<string, unknown>[]);
 }
 
+/** Whole amounts typed in a panel whose rows each name a form line (or another item) and an amount: the sum for one of them. */
+export function amountTypedOnFormLine(stateReturnContext: { panels: StatePanelItem[] }, keyOfPanel: string, formLineKey: string, nameOfLineField = 'line'): number {
+  return r2(panelRows(stateReturnContext, keyOfPanel).filter(typedPanelRow => String(typedPanelRow[nameOfLineField]) === formLineKey).reduce((sumSoFar, typedPanelRow) => sumSoFar + pos(typedPanelRow.amount), 0));
+}
+
 /** Sum of one field over every row of a panel (for a one-amount panel, field 'amount' sums the amounts). */
 export function panelSum(ctx: { panels: StatePanelItem[] }, key: string, field = 'amount'): number {
   const items = panelItems(ctx, key);
@@ -343,13 +294,7 @@ export function creditableReturns(ctx: StateContext): StateReturnCalculation[] {
  */
 export function sourcedWhileResident(ctx: StateContext, other: StateReturnCalculation): Record<string, number> {
   if (!ctx.allocation) return { '11': otherStateBase(other).income };
-  const federalAmountsTaxedByBoth = incomeSourcedWhileResident(ctx.allocation.items, ctx.federal, ctx.code, other.state);
-  const excessBusinessLossOfState = statePartOfExcessBusinessLoss(federalAmountsTaxedByBoth['s1-8p'], ctx, shareOfExcessBusinessLossTaxedByBoth(ctx.allocation.items, ctx.code, other.state));
-  if (excessBusinessLossOfState === federalAmountsTaxedByBoth['s1-8p']) return federalAmountsTaxedByBoth;
-  const amountsTaxedByBoth: Record<string, number> = { ...federalAmountsTaxedByBoth, 's1-8p': excessBusinessLossOfState };
-  amountsTaxedByBoth['9'] = r2(ALLOCATION_LINES.reduce((sumSoFar, incomeLineOfSplit) => sumSoFar + amountsTaxedByBoth[incomeLineOfSplit.key], 0));
-  amountsTaxedByBoth['11'] = r2(amountsTaxedByBoth['9'] - amountsTaxedByBoth['adj']);
-  return amountsTaxedByBoth;
+  return incomeTaxedByHomeAndSourceState(ctx, ctx.code, other.state);
 }
 
 /**

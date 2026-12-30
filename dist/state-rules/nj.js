@@ -1042,6 +1042,13 @@ export const NJ = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: bracketTax(taxable, rules.schedules[s.schedule]), deduction };
     },
+    treatmentOfFederalLossAmounts: {
+        // NJ-1040 instructions (2024 to 2026): "No carryback or carryover of losses is allowed".
+        netOperatingLoss: {
+            kind: 'left_out',
+            sentenceOnReturn: () => 'New Jersey allows no carryover of losses.',
+        },
+    },
     reciprocalWith: ['PA'],
     panels: PANELS,
 };

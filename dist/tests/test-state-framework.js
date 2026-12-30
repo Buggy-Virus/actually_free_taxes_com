@@ -7,8 +7,8 @@ import assert from 'assert';
 import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
 import { azForm309 } from '../state-rules/az.js';
-import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
-import { incomeSplitWithStateLossRule } from '../state-rules/excess-business-loss.js';
+import { buildModuleStateCalcBlocks, finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
+import { incomeSplitWithStateLossRules } from '../state-rules/income-with-state-loss-rules.js';
 import { collectStateDocuments, legacyOtherStateCredit } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
@@ -353,8 +353,113 @@ const moverLossReturn = returnWithBusinessLoss(2025, 'AL', moverWithLoss);
 const moverLossInput = makeState({ year: 2025, residentState: 'AL', ...moverWithLoss });
 const moverLossPlan = residencyPlan(moverLossInput, 'AL');
 const moverLossContext = { code: 'AL', year: 2025, residency: 'part_year', federal: moverLossReturn, treatmentOfFederalLossAmounts: STATE_MODULES.AL.treatmentOfFederalLossAmounts };
-const partOfAdjustment = (homeStateCode) => incomeSplitWithStateLossRule(partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025), moverLossContext).lines['s1-8p'];
+const partOfAdjustment = (homeStateCode) => incomeSplitWithStateLossRules(partYearInfo(homeStateCode, moverLossPlan, allocateIncome(moverLossInput, moverLossReturn, moverLossPlan), moverLossReturn, 2025), moverLossContext).lines['s1-8p'];
 assert.strictEqual(partOfAdjustment('AL').federal, 187000);
 assert.strictEqual(partOfAdjustment('AL').state, 0, 'Alabama has no limit, so no part of the adjustment');
 console.log('✓ The federal excess business loss: states without a limit leave it out, and states whose own limit is not figured say so');
+// (l) The federal net operating loss deduction (Schedule 1 line 8a): every module with an income tax states what the state
+// does with it, and its income does as stated. The amounts on each state's lines are cases in coverage/cases/states/.
+const returnWithEarlierLoss = (taxYearOfReturn, homeStateCode, lossDeductionAmount) => calculateTaxes(makeState({
+    year: taxYearOfReturn, residentState: homeStateCode, w2s: [{ box1: 100000, states: [{ state: homeStateCode, stateWages: 100000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, otherIncomeItems: lossDeductionAmount ? [{ id: 1, line: '8a', amount: lossDeductionAmount }] : [] },
+})).stateReturnsCalc.find(r => r.state === homeStateCode);
+for (const [moduleStateCode, moduleOfState] of Object.entries(STATE_MODULES)) {
+    if (moduleOfState.noWageTax)
+        continue;
+    const treatmentOfLosses = moduleOfState.treatmentOfFederalLossAmounts;
+    assert.ok(treatmentOfLosses?.netOperatingLoss, `${moduleStateCode}: the module must state what it does with the federal net operating loss deduction`);
+    // A state without the yearly limit deducted the whole loss in its own year, so what the federal return carries over is not deducted again.
+    if (treatmentOfLosses.excessBusinessLoss?.kind === 'left_out')
+        assert.strictEqual(treatmentOfLosses.netOperatingLoss.kind, 'left_out', `${moduleStateCode}: a loss over the yearly limit would count twice`);
+    for (const taxYearOfReturn of SUPPORTED_TAX_YEARS) {
+        const returnWithDeduction = returnWithEarlierLoss(taxYearOfReturn, moduleStateCode, 10000);
+        const incomeLoweredBy = returnWithEarlierLoss(taxYearOfReturn, moduleStateCode, 0).stateTaxableIncome - returnWithDeduction.stateTaxableIncome;
+        // Not exactly 10,000: Alabama and Missouri deduct the federal tax, and Maine's and South Carolina's deductions fall with
+        // income. Leaving the loss out twice, or adding it back twice, would be 20,000 or -10,000.
+        if (treatmentOfLosses.netOperatingLoss.kind === 'left_out') {
+            assert.ok(incomeLoweredBy <= 0 && incomeLoweredBy > -2500, `${moduleStateCode} ${taxYearOfReturn}: the deduction is left out, but lowers taxable income by ${incomeLoweredBy}`);
+            assert.strictEqual((returnWithDeduction.notes || []).filter(n => n.includes('is not part of your income on this return')).length, 1, `${moduleStateCode} ${taxYearOfReturn}: one note says the deduction is left out`);
+        }
+        else
+            assert.ok(incomeLoweredBy > 9000 && incomeLoweredBy < 12000, `${moduleStateCode} ${taxYearOfReturn}: the deduction is kept, but lowers taxable income by ${incomeLoweredBy}`);
+    }
+}
+// (m) The same for a person who moved and for the credit for another state's tax. The loss is from 2021, which matters to Iowa only.
+const otherIncomeWithLossOf2021 = { ...makeState({}).otherIncome, netOperatingLosses: [{ id: 1, lossYear: 2021, amount: 10000 }] };
+const wagesOfTwoStates = (firstStateCode, secondStateCode) => [firstStateCode, secondStateCode].map((stateOfWages, positionInList) => ({ id: positionInList + 1, box1: 60000, states: [{ state: stateOfWages, stateWages: 60000 }] }));
+const HIGHEST_STATE_RATE = 0.14;
+for (const [moduleStateCode, moduleOfState] of Object.entries(STATE_MODULES)) {
+    if (moduleOfState.noWageTax)
+        continue;
+    const treatmentOfDeduction = moduleOfState.treatmentOfFederalLossAmounts.netOperatingLoss;
+    const isLeftOut = treatmentOfDeduction.kind === 'left_out' || moduleStateCode === 'IA';
+    const returnOfMover = (isLossOnReturn) => calculateTaxes(makeState({
+        year: 2025, residentState: moduleStateCode, w2s: wagesOfTwoStates('TX', moduleStateCode),
+        residencyPeriods: [{ id: 1, state: 'TX', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: moduleStateCode, from: '2025-07-01', to: '2025-12-31' }],
+        ...(isLossOnReturn ? { otherIncome: otherIncomeWithLossOf2021, incomeAssignments: [{ id: 1, item: 'netOperatingLoss', periodId: 2 }] } : {}),
+    })).stateReturnsCalc.find(r => r.state === moduleStateCode);
+    const moverTaxLoweredBy = returnOfMover(false).stateTaxLiability - returnOfMover(true).stateTaxLiability;
+    // Wisconsin's Form 1NPR keeps the deduction in the federal column (line 15), which changes its ratio a little.
+    if (isLeftOut)
+        assert.ok(Math.abs(moverTaxLoweredBy) < 100, `${moduleStateCode}: the deduction is left out, but changes the tax of a person who moved by ${moverTaxLoweredBy}`);
+    else
+        assert.ok(moverTaxLoweredBy > 30 && moverTaxLoweredBy < 10000 * HIGHEST_STATE_RATE, `${moduleStateCode}: the deduction is kept, but lowers the tax of a person who moved by ${moverTaxLoweredBy}`);
+    // The other state leaves the loss out as well, so its own tax is the same with and without it.
+    const stateOfOtherWages = moduleStateCode === 'NC' ? 'GA' : 'NC';
+    const returnWithCredit = (isLossOnReturn) => calculateTaxes(makeState({
+        year: 2025, residentState: moduleStateCode, w2s: wagesOfTwoStates(moduleStateCode, stateOfOtherWages),
+        ...(isLossOnReturn ? { otherIncome: otherIncomeWithLossOf2021, incomeAssignments: [{ id: 1, item: 'netOperatingLoss', state: stateOfOtherWages }] } : {}),
+    })).stateReturnsCalc.find(r => r.state === moduleStateCode);
+    const creditLoweredBy = Number(returnWithCredit(false).creditForOtherStates) - Number(returnWithCredit(true).creditForOtherStates);
+    if (isLeftOut)
+        assert.ok(Math.abs(creditLoweredBy) < 30, `${moduleStateCode}: the deduction is left out, but changes the credit for another state's tax by ${creditLoweredBy}`);
+    else
+        assert.ok(creditLoweredBy > -0.01, `${moduleStateCode}: a loss raises the credit for another state's tax by ${-creditLoweredBy}`);
+}
+console.log('✓ The federal net operating loss deduction: the return of a person who moved and the credit for another state follow the statement too');
+// (noteOnReturn) The notes on a return with the deduction say one thing: none asks for a state loss that is entered already, and none
+// contradicts the return.
+const lossNotesOfReturn = (inputOfReturn) => (calculateTaxes(makeState({ year: 2025, ...inputOfReturn })).stateReturnsCalc.find(r => r.state === inputOfReturn.statePanels?.[0]?.state || r.state === inputOfReturn.residentState).notes || []).filter(noteOnReturn => /net operating loss|Earned Income Worksheet|California loss/i.test(noteOnReturn));
+const panelOfState = (codeOfState, keyOfPanel, rowTypedByFiler) => [{ id: 1, state: codeOfState, section: 'adjustments', itemKey: keyOfPanel, amount: 0, rows: [{ id: 1, ...rowTypedByFiler }] }];
+const otherIncomeWithTypedDeduction = { ...makeState({}).otherIncome, otherIncomeItems: [{ id: 1, line: '8a', amount: 10000 }] };
+const wagesOfOneState = (codeOfState, amountOfWages) => [{ box1: amountOfWages, states: [{ state: codeOfState, stateWages: amountOfWages }] }];
+const OWN_LOSS_ENTERED = [
+    ['AL', 'al-credits', { taxFromFormNol85a: 0 }], ['AR', 'ar-oi', { line: '13', amount: 3000 }], ['CA', 'ca-other-adjustments', { californiaNetOperatingLossDeduction: 3000 }],
+    ['GA', 'ga-nol', { from2018: 3000 }], ['IA', 'ia-schedule-1', { line: '17', amount: 3000 }], ['ID', 'id-39r', { line: 'B1', amount: 3000 }], ['IN', 'in-schedule-lines', { line: 'S2-9', amount: 3000 }],
+    ['KY', 'ky-schedule-m', { line: '16', amount: 3000 }], ['MI', 'mi-schedule-1', { line: '30', amount: 3000 }], ['MS', 'ms-schedule-n', { kind: 'subtract', amount: 3000 }],
+    ['NC', 'nc-schedule-s', { line: '39', amount: 3000 }], ['NE', 'ne-schedule-i', { line: 'nebraskaNol', amount: 3000 }], ['NM', 'nm-schedules', { line: 'ADJ8', amount: 3000 }],
+    ['OK', 'ok-schedules', { line: 'A9', amount: 3000 }], ['WI', 'wi-schedule-sb', { line: '23', amount: 3000 }],
+];
+for (const [codeOfState, keyOfPanel, rowTypedByFiler] of OWN_LOSS_ENTERED) {
+    const asksForLoss = (noteOnReturn) => /This app does not figure/.test(noteOnReturn);
+    assert.ok(lossNotesOfReturn({ residentState: codeOfState, w2s: wagesOfOneState(codeOfState, 100000), otherIncome: otherIncomeWithTypedDeduction }).some(asksForLoss), `${codeOfState}: the return asks for the state's own loss`);
+    assert.ok(!lossNotesOfReturn({ residentState: codeOfState, w2s: wagesOfOneState(codeOfState, 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState(codeOfState, keyOfPanel, rowTypedByFiler) }).some(asksForLoss), `${codeOfState}: the return still asks for the state's own loss after it is entered`);
+}
+const statesWithOwnLoss = Object.entries(STATE_MODULES).filter(([, moduleOfState]) => moduleOfState.treatmentOfFederalLossAmounts?.netOperatingLoss.ownLossOfState).map(([codeOfState]) => codeOfState);
+assert.deepStrictEqual(statesWithOwnLoss.sort(), OWN_LOSS_ENTERED.map(([codeOfState]) => codeOfState).sort(), 'every state with a loss of its own is checked here');
+for (const amountTypedOnLine of [4000, 12000]) {
+    const notesOnTypedAddBack = lossNotesOfReturn({ residentState: 'NE', w2s: wagesOfOneState('NE', 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState('NE', 'ne-schedule-i', { line: 'federalNol', amount: amountTypedOnLine }) });
+    assert.strictEqual(notesOnTypedAddBack.length, 1, 'Nebraska: one note on a typed add-back that is not the deduction');
+    assert.ok(!notesOnTypedAddBack[0].includes('is not part of your income') && notesOnTypedAddBack[0].includes(`$${amountTypedOnLine.toLocaleString('en-US')} you typed`), 'Nebraska: the note names the typed amount');
+}
+const notesOverOneMillion = lossNotesOfReturn({ residentState: 'CA', w2s: wagesOfOneState('CA', 100000), otherIncome: { ...otherIncomeWithTypedDeduction, sources: [{ id: 5, type: '1099-NEC', payer: 'Client', amount: 1500000 }] } });
+assert.strictEqual(notesOverOneMillion.length, 1, 'California over $1,000,000: one note on the loss');
+assert.ok(notesOverOneMillion[0].includes('do not enter a California loss') && !/enter that loss/.test(notesOverOneMillion[0]), 'California over $1,000,000: the note does not ask for a loss that is suspended');
+const dependentsWithOneChild = { childrenCount: 0, list: [{ id: 1, name: 'Child', dateOfBirth: '2016-01-01', relationship: 'son_daughter', monthsLivedWithYou: 12, idType: 'ssn' }] };
+const nebraskaNonresidentReturn = calculateTaxes(makeState({ year: 2025, filingStatus: 'head_of_household', residentState: 'TX', w2s: wagesOfOneState('NE', 30000), dependents: dependentsWithOneChild, otherIncome: otherIncomeWithTypedDeduction })).stateReturnsCalc.find(r => r.state === 'NE');
+assert.ok(!(nebraskaNonresidentReturn.notes || []).some(noteOnReturn => noteOnReturn.includes('Earned Income Worksheet')), 'Nebraska nonresident: no note about a credit that a nonresident never gets');
+console.log('✓ Notes on a net operating loss: one for each return, asking for the state loss only until it is entered');
+// (o) Amounts with a formula of their own show it, in general form and with the filer's numbers.
+const formulaLinesOfReturn = (inputOfReturn, stateOfReturn) => buildModuleStateCalcBlocks(calculateTaxes(makeState({ year: 2025, ...inputOfReturn })).stateReturnsCalc.find(r => r.state === stateOfReturn))
+    .flatMap(blockOfReturn => blockOfReturn.lines).map(lineOfBlock => [lineOfBlock.generalTokens, lineOfBlock.pluggedTokens].map(tokensOfFormula => tokensOfFormula.map(t => (t.type === 'text' ? t.text : t.valueFormatted)).join('')));
+const isFormulaShown = (formulaLinesToSearch, partOfGeneralFormula, partWithNumbers) => formulaLinesToSearch.some(([generalFormula, formulaWithNumbers]) => generalFormula.includes(partOfGeneralFormula) && formulaWithNumbers.includes(partWithNumbers));
+const formulasOfNebraskaReturn = formulaLinesOfReturn({ filingStatus: 'head_of_household', residentState: 'NE', w2s: wagesOfOneState('NE', 40000), dependents: dependentsWithOneChild, otherIncome: { ...otherIncomeWithTypedDeduction, otherIncomeItems: [{ id: 1, line: '8a', amount: 5000 }] } }, 'NE');
+assert.ok(isFormulaShown(formulasOfNebraskaReturn, 'Earned income + Federal net operating loss deduction', '$40,000.00 + $5,000.00 = $45,000.00'), 'Nebraska: the worksheet sum');
+assert.ok(isFormulaShown(formulasOfNebraskaReturn, 'Limit for your children and filing status − Earned Income Worksheet line 3', '$50,434.00 − $45,000.00 = $5,434.00'), 'Nebraska: the comparison with the limit');
+const formulasOfColoradoReturn = formulaLinesOfReturn({ residentState: 'CO', w2s: wagesOfOneState('CO', 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState('CO', 'co-options', { netOperatingLossNotFromColorado: 4000 }) }, 'CO');
+assert.ok(isFormulaShown(formulasOfColoradoReturn, 'max($0, (federal taxable income + loss not allowed)) − max($0, federal taxable income)', '= $4,000.00'), `Colorado: the add-back: ${JSON.stringify(formulasOfColoradoReturn)}`);
+const formulasOfOhioReturn = formulaLinesOfReturn({ residentState: 'OH', w2s: wagesOfOneState('OH', 100000), otherIncome: otherIncomeWithTypedDeduction, statePanels: panelOfState('OH', 'oh-deductions', { line: '27', amount: 5000 }) }, 'OH');
+assert.ok(isFormulaShown(formulasOfOhioReturn, 'Amount you entered − Not allowed in a year with a federal loss or loss carryforward', '$5,000.00 − $5,000.00 = $0.00'), 'Ohio: the cancelled deduction');
+console.log('✓ Formulas of the Nebraska worksheet, the Colorado add-back and the cancelled Ohio deduction are on the screen');
+console.log('✓ The federal net operating loss deduction: every income tax module states its treatment, and its income follows it in every year');
 console.log('\nState framework checks passed.');

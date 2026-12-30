@@ -2443,6 +2443,7 @@
       "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in DE; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the DE period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In DE: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "DE.business_income.net_operating_loss",
         "DE.part_year"
       ],
       "input": {
@@ -2756,6 +2757,7 @@
       "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: section 1106(a)(3) adds back only a carryback over 30,000. Starting point 40,000.",
       "covers": [
+        "DE.business_income.net_operating_loss",
         "DE.starting_point"
       ],
       "input": {
@@ -4173,6 +4175,123 @@
       },
       "expect": {
         "stateReturnsCalc.DE.lines.1": 344000
+      }
+    },
+    {
+      "id": "DE.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "DE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 90000,
+        "stateReturnsCalc.DE.lines.4": 90000
+      }
+    },
+    {
+      "id": "DE.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "DE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 90000,
+        "stateReturnsCalc.DE.lines.4": 90000
+      }
+    },
+    {
+      "id": "DE.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "DE",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://delcode.delaware.gov/title30/c011/sc02/index.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 4: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "DE.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 90000,
+        "stateReturnsCalc.DE.lines.4": 90000
       }
     }
   ]

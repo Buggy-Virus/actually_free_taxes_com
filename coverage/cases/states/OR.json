@@ -2749,6 +2749,7 @@
       "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in OR; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the OR period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In OR: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "OR.business_income.net_operating_loss",
         "OR.part_year"
       ],
       "input": {
@@ -3062,6 +3063,7 @@
       "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: \"Generally, your NOL carryback and carryover amounts will be reflected in your federal AGI\". Starting point 40,000.",
       "covers": [
+        "OR.business_income.net_operating_loss",
         "OR.starting_point"
       ],
       "input": {
@@ -4320,6 +4322,565 @@
       },
       "expect": {
         "stateReturnsCalc.OR.lines.7": 344000
+      }
+    },
+    {
+      "id": "OR.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 9: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.9": 90000
+      }
+    },
+    {
+      "id": "OR.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 9: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.9": 90000
+      }
+    },
+    {
+      "id": "OR.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 7: 90,000; line 9: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.9": 90000
+      }
+    },
+    {
+      "id": "OR.2024.net_operating_loss_from_nonresident_year_added_back",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf",
+      "sourceNote": "Single, wages 100,000 less a loss of 10,000, of which 4,000 comes from outside Oregon in a year of nonresidence and is added back with code 116: 90,000 + 4,000 = 94,000 of income after additions. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.8": 4000,
+        "stateReturnsCalc.OR.lines.9": 94000
+      }
+    },
+    {
+      "id": "OR.2025.net_operating_loss_from_nonresident_year_added_back",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Single, wages 100,000 less a loss of 10,000, of which 4,000 comes from outside Oregon in a year of nonresidence and is added back with code 116: 90,000 + 4,000 = 94,000 of income after additions. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.8": 4000,
+        "stateReturnsCalc.OR.lines.9": 94000
+      }
+    },
+    {
+      "id": "OR.2026.net_operating_loss_from_nonresident_year_added_back",
+      "jurisdiction": "OR",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregonlegislature.gov/bills_laws/ors/ors316.html",
+      "sourceNote": "Single, wages 100,000 less a loss of 10,000, of which 4,000 comes from outside Oregon in a year of nonresidence and is added back with code 116: 90,000 + 4,000 = 94,000 of income after additions. (Read 2026-12-29.)",
+      "covers": [
+        "OR.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.7": 90000,
+        "stateReturnsCalc.OR.lines.8": 4000,
+        "stateReturnsCalc.OR.lines.9": 94000
+      }
+    },
+    {
+      "id": "OR.2025.credit_other_state_with_loss_from_nonresident_year",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Single, wages 60,000 in Oregon and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business, 4,000 of it from a year of nonresidence (addition 116). Oregon takes 6,000: income taxed by both is 60,000 - 6,000 = 54,000, and modified AGI is 110,000 + 4,000 = 114,000. (Read 2026-12-30.)",
+      "covers": [
+        "OR.business_income.net_operating_loss",
+        "OR.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.802-NC-both": 54000,
+        "stateReturnsCalc.OR.lines.802-NC-magi": 114000
+      }
+    },
+    {
+      "id": "OR.2025.part_year_credit_other_state_with_loss_from_nonresident_year",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 40,000 from Texas, 40,000 from Oregon and, while a Oregon resident, 40,000 from North Carolina; a federal net operating loss deduction of 10,000 from a North Carolina business, 4,000 of it from a year of nonresidence (addition 116). Oregon takes 6,000: income taxed by both is 40,000 - 6,000 = 34,000, and Oregon income is 80,000 - 6,000 = 74,000. (Read 2026-12-30.)",
+      "covers": [
+        "OR.business_income.net_operating_loss",
+        "OR.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "state": "NC"
+          },
+          {
+            "id": 2,
+            "item": "w2:3",
+            "periodId": 2,
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.802-NC-R-both": 34000,
+        "stateReturnsCalc.OR.lines.802-NC-R-magi": 74000
+      }
+    },
+    {
+      "id": "OR.2025.part_year_loss_assigned_and_typed_is_counted_once",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; a federal net operating loss deduction of 10,000, of which 6,000 is assigned to the Oregon period, and the other 4,000 is typed with addition code 116. Both say the same: Oregon takes 6,000, so the Oregon column is 60,000 - 6,000 = 54,000 (line 29S), with nothing to add back (line 30S). (Read 2026-12-30.)",
+      "covers": [
+        "OR.business_income.net_operating_loss",
+        "OR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "amount": -6000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-asc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "section": "addition",
+                "code": "116",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.29S": 54000,
+        "stateReturnsCalc.OR.lines.30S": 0
       }
     }
   ]

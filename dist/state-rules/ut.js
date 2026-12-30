@@ -604,6 +604,11 @@ export const UT = {
         const taxable = Math.max(0, sourced);
         return { taxable, tax: taxable * rules.rate, deduction: 0 };
     },
+    treatmentOfFederalLossAmounts: {
+        // TC-40 instructions: "treat federal net operating losses on your Utah return in the same manner as" on the
+        // federal one.
+        netOperatingLoss: { kind: 'follows_federal' },
+    },
     reciprocalWith: [],
     panels: PANELS,
 };

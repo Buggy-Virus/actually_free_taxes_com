@@ -27,7 +27,8 @@
 import { dollarsAndCents } from '../amount-text.js';
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { federalNetOperatingLossAddBack, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
@@ -137,6 +138,20 @@ const TYPED: [string, string][] = [
   ['17', '17 Iowa net operating loss prior to 1/1/23 (IA 124)'], ['18', '18 Farm tenancy income exclusion (2025 on, IA 125)'], ['19', '19 Other adjustments'],
 ];
 
+/**
+ * Line 10 of IA 1040 Schedule 1: the federal net operating loss deduction from tax years that began before 2023. The year is
+ * known when the losses are entered year by year (Form 172); an amount typed for the line wins.
+ */
+function iaFederalLossFromBefore2023(contextOfReturn: StateContext): { amountAddedBack: number; amountOnFederalReturn: number; isTyped: boolean; isYearOfLossUnknown: boolean } {
+  const lossesByYear = contextOfReturn.federal.form172?.carriedToYear?.losses;
+  const amountOnFederalReturn = r2((lossesByYear || []).filter(lossOfYear => lossOfYear.lossYear < 2023).reduce((sumSoFar, lossOfYear) => sumSoFar + lossOfYear.deducted, 0));
+  const amountTypedByFiler = amountTypedOnFormLine(contextOfReturn, 'ia-schedule-1', '10A');
+  return {
+    amountAddedBack: amountTypedByFiler || amountOnFederalReturn, amountOnFederalReturn, isTyped: amountTypedByFiler > 0,
+    isYearOfLossUnknown: !amountTypedByFiler && !lossesByYear && federalNetOperatingLossDeduction(contextOfReturn.federal) > 0,
+  };
+}
+
 function computeIa(ctx: StateContext, rules: IaYearRules): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
@@ -200,12 +215,10 @@ function computeIa(ctx: StateContext, rules: IaYearRules): StateComputation {
   S['9A'] = typedLine('9A'); S['9B'] = typedLine('9B');
   // Line 10: only "your federal net operating loss carried forward from a year prior to January 1, 2023"; a later loss stays
   // in, as Iowa taxable income starts from the federal one. The Form 172 rows give the year; a typed deduction does not.
-  const lossesBefore2023 = (fed.form172?.carriedToYear?.losses || []).filter(l => l.lossYear < 2023).reduce((t, l) => t + l.deducted, 0);
-  const federalLossDeduction = pos(-num(fed.schedule1Lines?.['8a']));
-  S['10A'] = typedLine('10A') || r2(lossesBefore2023);
-  if (typedLine('10A') && lossesBefore2023 && typedLine('10A') !== r2(lossesBefore2023)) notes.push(`IA 1040 Schedule 1 line 10: the $${Math.round(typedLine('10A')).toLocaleString('en-US')} you typed is added back, not the $${Math.round(lossesBefore2023).toLocaleString('en-US')} of losses from before 2023 on your federal return. Delete the typed amount to use the federal one.`);
-  else if (!typedLine('10A') && lossesBefore2023) notes.push(`IA 1040 Schedule 1 line 10: the $${Math.round(lossesBefore2023).toLocaleString('en-US')} of your federal net operating loss deduction that comes from before 2023 is added back. Enter the Iowa loss (line 17, form IA 124) under the Iowa inputs.`);
-  else if (!typedLine('10A') && federalLossDeduction && !fed.form172?.carriedToYear) notes.push('Your federal net operating loss deduction lowers your Iowa income. If any of it comes from a year before 2023, Iowa adds that part back (IA 1040 Schedule 1 line 10): enter it under the Iowa inputs, or enter your losses year by year on the federal return.');
+  const lossFromBefore2023 = iaFederalLossFromBefore2023(ctx);
+  S['10A'] = lossFromBefore2023.amountAddedBack;
+  if (lossFromBefore2023.isTyped && lossFromBefore2023.amountOnFederalReturn && S['10A'] !== lossFromBefore2023.amountOnFederalReturn) notes.push(`IA 1040 Schedule 1 line 10: the $${Math.round(S['10A']).toLocaleString('en-US')} you typed is added back, not the $${Math.round(lossFromBefore2023.amountOnFederalReturn).toLocaleString('en-US')} of losses from before 2023 on your federal return. Delete the typed amount to use the federal one.`);
+  else if (lossFromBefore2023.isYearOfLossUnknown) notes.push('Your federal net operating loss deduction is typed as one amount, so the app does not know which year it comes from. All of it lowers your Iowa income here, which is right only for losses from 2023 and later: enter the part from before 2023 under the Iowa inputs (Schedule 1 line 10), or enter your losses year by year on the federal return.');
   S['11A'] = typedLine('11A'); S['11B'] = typedLine('11B');
   S['12A'] = r2(S['1A'] + S['2A'] + S['3A'] + S['9A'] + S['10A'] + S['11A']);
   S['12B'] = r2(S['1B'] + S['2B'] + S['3B'] + S['4B'] + S['5B'] + S['6B'] + S['7B'] + S['8B'] + S['9B'] + S['11B']);
@@ -425,12 +438,18 @@ export function iaForm130(ctx: StateContext, home: OtherStateCreditHome, py?: { 
     const l13 = r2(Math.max(0, Math.min(inc, base.income)));
     if (l13 <= 0) return;
     const l16 = r2(home.income);
+    // Line 16 is federal total income less the deduction, even when Iowa adds the loss back (lines 14 and 15), while line 13
+    // has no line for it. The credit "must not exceed the amount of the Iowa tax imposed on the same income" (filing
+    // requirements; Iowa Code 422.8(1)(a)), so the income Iowa taxes, with the loss it adds back, sets a limit (agent's
+    // reading, 2026-12-30).
+    const incomeTaxedByIowa = r2(l16 + (py ? 0 : iaFederalLossFromBefore2023(ctx).amountAddedBack));
     const l17 = l16 > 0 ? formRatio(l13, l16, 6) : 1;
     const l19 = r2(home.tax * l17);
     const l22 = r2(base.tax);
     const k = `130-${r.state}-`;
     Object.assign(L, { [`${k}13`]: l13, [`${k}16`]: l16, [`${k}17-x1000000`]: Math.round(l17 * 1000000), [`${k}18`]: home.tax, [`${k}19`]: l19, [`${k}20`]: l22, [`${k}22`]: l22 });
     let allowed: number;
+    const iowaTaxOnSameIncome = r2(home.tax * (incomeTaxedByIowa > 0 ? formRatio(Math.min(l13, incomeTaxedByIowa), incomeTaxedByIowa, 6) : 1));
     if (py) {
       const l24 = r2(base.income);
       const l25 = l24 > 0 ? formRatio(l13, l24, 6) : 1;
@@ -438,8 +457,9 @@ export function iaForm130(ctx: StateContext, home: OtherStateCreditHome, py?: { 
       allowed = Math.min(l19, l26);
       Object.assign(L, { [`${k}24`]: l24, [`${k}25-x1000000`]: Math.round(l25 * 1000000), [`${k}26`]: l26, [`${k}27`]: allowed });
     } else {
-      allowed = Math.min(l19, l22);
+      allowed = Math.min(l19, l22, iowaTaxOnSameIncome);
       L[`${k}23`] = allowed;
+      if (iowaTaxOnSameIncome < l19) L[`${k}iowa-tax-on-same-income`] = iowaTaxOnSameIncome;
     }
     out.credited.push({ fromState: r.state, sourceTaxPaid: l22, homeAttributableTax: l19, creditAllowed: allowed });
     out.total = r2(out.total + allowed);
@@ -734,6 +754,18 @@ export const IA: StateModule<IaYearRules> = {
   legacyNonresidentTax: (sourced, status, rules) => {
     const taxable = Math.max(0, sourced);
     return { taxable, tax: iaRateTax(taxable, status === 'married_joint', rules), deduction: 0 };
+  },
+  treatmentOfFederalLossAmounts: {
+    // Iowa Code 422.7(3): only a loss from a tax year that began before January 1, 2023 is added back (Schedule 1 line
+    // 10). IA 126 instructions: carryover losses "should not be used in the calculation".
+    netOperatingLoss: {
+      kind: 'part_allowed',
+      amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - iaFederalLossFromBefore2023(contextOfReturn).amountAddedBack,
+      sentenceOnReturn: () => 'Iowa takes only losses from 2023 and later. It adds an earlier loss back (IA 1040 Schedule 1 line 10) and allows its own loss from form IA 124 (line 17).',
+      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ia-schedule-1', '17') > 0, sentenceAskingForLoss: 'This app does not figure form IA 124: enter that loss under the Iowa inputs.' },
+      // The IA 130 has no line for a loss carryover among lines 1 to 12, for any filer.
+      comparedIncomeWithoutDeduction: { residencyOfReturns: ['resident', 'part_year', 'nonresident'], sentenceOnReturn: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).' },
+    },
   },
   reciprocalWith: ['IL'],
   panels: PANELS,

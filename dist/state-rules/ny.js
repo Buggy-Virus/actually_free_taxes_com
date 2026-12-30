@@ -1,5 +1,6 @@
 import { alimonyNotOnFederalReturn, alimonyPaidAmounts, alimonyReceivedAmounts } from './alimony-amounts.js';
-import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, federalNetOperatingLossUse, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { federalNetOperatingLossDeduction, federalNetOperatingLossUse } from './net-operating-loss.js';
 import { lumpSumInTypedAmountField, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { nyLumpSumTaxes } from './ny-lump-sum-tax.js';
 import { canceledDebtInTypedAmountField, shareOfCanceledDebtIncome, studentLoanDebtTaxedFederally } from './canceled-debt.js';
@@ -170,14 +171,10 @@ function computeNy(ctx, rules) {
     const federalLoss = federalNetOperatingLossUse(fed);
     const typedAdditions = pos(panelSum(ctx, 'ny-modifications', 'otherAdditions'));
     const modificationAnswers = panelRows(ctx, 'ny-modifications')[0] || {};
-    const addsLossLimitation = federalLoss.notUsed > 0 && addsFederalAmountBesideTyped(typedAdditions, modificationAnswers.federalNolInOtherAdditions);
-    if (federalLoss.notUsed) {
-        const asDollars = (amount) => `$${dollars(amount).toLocaleString('en-US')}`;
-        notes.push(addsLossLimitation
-            ? `Form IT-225 addition A-215: New York limits your net operating loss deduction of ${asDollars(federalLoss.deduction)} to your federal taxable income without it, ${asDollars(federalLoss.used)}. The other ${asDollars(federalLoss.notUsed)} is added back.`
-            : `Form IT-225 addition A-215 (${asDollars(federalLoss.notUsed)} of your net operating loss deduction) is taken to be in the other additions you typed. If it is not, answer the question there.`);
-    }
-    L['A-215'] = addsLossLimitation ? dollars(federalLoss.notUsed) : 0;
+    const addsLossLimitation = federalLoss.partNotUsed > 0 && addsFederalAmountBesideTyped(typedAdditions, modificationAnswers.federalNolInOtherAdditions);
+    if (federalLoss.partNotUsed && !addsLossLimitation)
+        notes.push(`Form IT-225 addition A-215 ($${dollars(federalLoss.partNotUsed).toLocaleString('en-US')} of your net operating loss deduction) is taken to be in the other additions you typed. If it is not, answer the question there.`);
+    L['A-215'] = addsLossLimitation ? dollars(federalLoss.partNotUsed) : 0;
     L['19'] = dollars(federalAdjustedGrossIncomeOnForm(fed));
     // ---- Lines 20-24: additions.
     // Line 20: interest on other states' bonds (1099-INT box 8, 1099-DIV box 12) less the New York part.
@@ -816,6 +813,15 @@ export const NY = {
         const rows = rules.schedules[st.schedule];
         const brackets = rows.map((r, i) => ({ min: r[0], max: i + 1 < rows.length ? rows[i + 1][0] : Infinity, rate: r[2] }));
         return { taxable, tax: r2(bracketTax(taxable, brackets)), deduction };
+    },
+    treatmentOfFederalLossAmounts: {
+        // IT-201 instructions; Form IT-225 addition A-215. Form IT-203 limits the New York column in a way of its own
+        // (computeNyPartYear).
+        netOperatingLoss: {
+            kind: 'part_allowed',
+            amountOfFederalDeductionAllowed: contextOfReturn => (contextOfReturn.residency === 'resident' ? federalNetOperatingLossUse(contextOfReturn.federal).partThatWasUsed : federalNetOperatingLossDeduction(contextOfReturn.federal)),
+            sentenceOnReturn: () => 'New York takes no more of it than your federal taxable income without it, and adds the rest back (Form IT-225, A-215).',
+        },
     },
     reciprocalWith: [],
     panels: PANELS,

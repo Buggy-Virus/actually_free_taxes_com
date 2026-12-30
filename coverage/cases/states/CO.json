@@ -3076,6 +3076,7 @@
       "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in CO; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the CO period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In CO: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000.",
       "covers": [
+        "CO.business_income.net_operating_loss",
         "CO.part_year"
       ],
       "input": {
@@ -3175,6 +3176,7 @@
       "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in CO; an earlier year's net operating loss of 20,000 that is not assigned to a period, so no part of it is in the CO income. DR 0104PN lines 20 and 21: 100,000 and 60,000.",
       "covers": [
+        "CO.business_income.net_operating_loss",
         "CO.part_year"
       ],
       "input": {
@@ -3452,6 +3454,7 @@
       "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal taxable income and no addition line names the loss (60,000 - 20,000 - 15,750). Starting point 24,250.",
       "covers": [
+        "CO.business_income.net_operating_loss",
         "CO.starting_point"
       ],
       "input": {
@@ -4061,6 +4064,643 @@
       },
       "expect": {
         "stateReturnsCalc.CO.lines.1": 327900
+      }
+    },
+    {
+      "id": "CO.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 14,600, federal taxable income is 75,400. The state takes the deduction as it stands, so no line adds it back. line 1: 75,400; line 9: 75,400. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 75400,
+        "stateReturnsCalc.CO.lines.9": 75400
+      }
+    },
+    {
+      "id": "CO.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 15,750, federal taxable income is 74,250. The state takes the deduction as it stands, so no line adds it back. line 1: 74,250; line 10: 74,250. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 74250,
+        "stateReturnsCalc.CO.lines.10": 74250
+      }
+    },
+    {
+      "id": "CO.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. Less the standard deduction of 16,100, federal taxable income is 73,900. The state takes the deduction as it stands, so no line adds it back. line 1: 73,900; line 10: 73,900. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 73900,
+        "stateReturnsCalc.CO.lines.10": 73900
+      }
+    },
+    {
+      "id": "CO.2024.net_operating_loss_not_from_colorado_added_back",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000, a federal net operating loss deduction of 10,000, of which 4,000 comes from outside Colorado in a year lived elsewhere: not \"that portion of the federal net operating loss allocated to Colorado\" (C.R.S. 39-22-504(1)(a)). Federal taxable income 100,000 - 10,000 - 14,600 = 75,400; plus 4,000 = 79,400. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.net-operating-loss-add-back": 4000,
+        "stateReturnsCalc.CO.lines.9": 79400
+      }
+    },
+    {
+      "id": "CO.2025.net_operating_loss_not_from_colorado_added_back",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000, a federal net operating loss deduction of 10,000, of which 4,000 comes from outside Colorado in a year lived elsewhere: not \"that portion of the federal net operating loss allocated to Colorado\" (C.R.S. 39-22-504(1)(a)). Federal taxable income 100,000 - 10,000 - 15,750 = 74,250; plus 4,000 = 78,250. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.net-operating-loss-add-back": 4000,
+        "stateReturnsCalc.CO.lines.10": 78250
+      }
+    },
+    {
+      "id": "CO.2026.net_operating_loss_not_from_colorado_added_back",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 100,000, a federal net operating loss deduction of 10,000, of which 4,000 comes from outside Colorado in a year lived elsewhere: not \"that portion of the federal net operating loss allocated to Colorado\" (C.R.S. 39-22-504(1)(a)). Federal taxable income 100,000 - 10,000 - 16,100 = 73,900; plus 4,000 = 77,900. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.net-operating-loss-add-back": 4000,
+        "stateReturnsCalc.CO.lines.10": 77900
+      }
+    },
+    {
+      "id": "CO.2025.net_operating_loss_add_back_is_at_most_the_deduction",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "As the case of 2025 with 4,000, but 12,000 entered as not from Colorado: no more than the federal deduction of 10,000 is added back, so Colorado taxable income is 74,250 + 10,000 = 84,250. (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.net-operating-loss-add-back": 10000,
+        "stateReturnsCalc.CO.lines.10": 84250
+      }
+    },
+    {
+      "id": "CO.2025.credit_other_state_with_net_operating_loss",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, wages 60,000 in Colorado and 60,000 in North Carolina; a federal net operating loss deduction of 10,000 from a North Carolina business, 4,000 of it from a year lived elsewhere. Colorado takes 10,000 - 4,000 = 6,000. Income taxed by both: 60,000 - 6,000 = 54,000 (DR 0104CR line 29); modified federal AGI 110,000 + 4,000 = 114,000 (line 30). (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss",
+        "CO.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.CR-NC-29": 54000,
+        "stateReturnsCalc.CO.lines.CR-NC-30": 114000
+      }
+    },
+    {
+      "id": "CO.2025.nonresident_net_operating_loss",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "A Texas resident with wages of 60,000 from Texas and 60,000 from Colorado, and a federal net operating loss deduction of 10,000 from a Colorado business: all of it is allocated to Colorado. DR 0104PN: federal income 110,000 (line 20), Colorado income 60,000 - 10,000 = 50,000 (line 21). (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss",
+        "CO.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "CO"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-20": 110000,
+        "stateReturnsCalc.CO.lines.PN-21": 50000
+      }
+    },
+    {
+      "id": "CO.2025.part_year_net_operating_loss_partly_not_from_colorado",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Single, moved from Texas on 2025-07-01; wages 60,000 in each state; a federal net operating loss deduction of 10,000 assigned to the Colorado period, 4,000 of it entered as not Colorado's. DR 0104PN: federal income 110,000 (line 20); Colorado income 60,000 - 6,000 = 54,000 (line 21); the 4,000 goes back into the federal column only (line 26); modified incomes 114,000 and 54,000 (lines 28 and 29). (Read 2026-12-29.)",
+      "covers": [
+        "CO.business_income.net_operating_loss",
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-20": 110000,
+        "stateReturnsCalc.CO.lines.PN-21": 54000,
+        "stateReturnsCalc.CO.lines.PN-26": 4000,
+        "stateReturnsCalc.CO.lines.PN-28": 114000,
+        "stateReturnsCalc.CO.lines.PN-29": 54000
+      }
+    },
+    {
+      "id": "CO.2025.part_year_loss_assigned_and_typed_is_counted_once",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; a federal net operating loss deduction of 10,000, of which 6,000 is assigned to the Colorado period, and the other 4,000 is entered as not Colorado's. Both say the same: Colorado takes 6,000, so DR 0104PN line 21 is 60,000 - 6,000 = 54,000. (Read 2026-12-30.)",
+      "covers": [
+        "CO.business_income.net_operating_loss",
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "amount": -6000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-20": 110000,
+        "stateReturnsCalc.CO.lines.PN-21": 54000,
+        "stateReturnsCalc.CO.lines.PN-29": 54000
       }
     }
   ]

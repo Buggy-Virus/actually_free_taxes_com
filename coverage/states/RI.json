@@ -239,6 +239,23 @@
       }
     },
     {
+      "id": "RI.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction; no carryback",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "RI-1040 instructions 2024, 2025 and 2026 (R.I. Gen. Laws 44-30-87.1): no carryback; a carryforward counts as it is used on the federal return."
+      }
+    },
+    {
       "id": "RI.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to other states (RI-1040 Schedule II; RI-1040NR Schedule III Part 2)",

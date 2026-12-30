@@ -694,6 +694,11 @@ export const ND: StateModule<NdYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: ndScheduleTax(taxable, s, rules), deduction };
   },
+  treatmentOfFederalLossAmounts: {
+    // Form ND-1 starts from federal taxable income and names no change for the deduction; the add-back in
+    // 57-38-01.3 is for corporations.
+    netOperatingLoss: { kind: 'follows_federal' },
+  },
   // Reciprocal agreements with Minnesota and Montana (Form NDW-R; booklets 2024 and 2025, "Reciprocity").
   reciprocalWith: ND_RECIPROCAL,
   panels: PANELS,

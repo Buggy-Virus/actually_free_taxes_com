@@ -286,6 +286,23 @@
       }
     },
     {
+      "id": "VA.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+      "status": "implemented",
+      "engineFile": "src/state-rules/va.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/VA.json",
+      "testAnchor": "VA.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://law.lis.virginia.gov/admincode/title23/agency10/chapter110/section81/",
+        "finding": "23VAC10-110-81: there is no separate Virginia net operating loss; the changes there are for five-year carrybacks of 2008 and 2009 losses and for the CARES Act. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "VA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state (Schedule OSC)",

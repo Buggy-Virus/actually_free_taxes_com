@@ -235,6 +235,23 @@
       }
     },
     {
+      "id": "UT.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ut.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/UT.json",
+      "testAnchor": "UT.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+        "finding": "TC-40 instructions 2024, 2025 and the 2026 draft: treat federal net operating losses on the Utah return in the same manner as on the federal return. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "UT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state (TC-40S, TC-40A Part 4 code 17)",

@@ -3574,6 +3574,7 @@
       "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
       "sourceNote": "Single, moved from Texas on 2025-07-01. Wages 60,000 in Texas and 60,000 in OH; interest 1,000, a K-1 business loss of 40,000 and an earlier year's net operating loss of 20,000 (Schedule 1 line 8a) all assigned to the OH period; excess business loss adjustment 15,000 (line 8p), which is not assigned and so follows the K-1 loss. Federal line 9 = 60,000 + 60,000 + 1,000 - 40,000 + 15,000 - 20,000 = 76,000. In OH: other income -20,000 + 15,000 = -5,000, total 60,000 + 1,000 - 40,000 - 5,000 = 16,000. IT NRC: the adjustment is with the business income (line 5) and the loss with the federal deductions (line 14).",
       "covers": [
+        "OH.business_income.net_operating_loss",
         "OH.part_year"
       ],
       "input": {
@@ -3672,6 +3673,7 @@
       "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
       "sourceNote": "Single, Texas resident all year. Wages 60,000 in Texas and 60,000 in OH; a K-1 business loss of 40,000 from OH, an earlier year's net operating loss of 20,000 assigned to OH, and an excess business loss adjustment of 15,000 that follows the K-1 loss; interest 1,000 with no state source. OH other income -5,000, total 60,000 - 40,000 - 5,000 = 15,000 of 76,000. IT NRC line 5: -40,000 + 15,000 - 20,000 = -45,000.",
       "covers": [
+        "OH.business_income.net_operating_loss",
         "OH.nonresident_sourcing"
       ],
       "input": {
@@ -3911,6 +3913,7 @@
       "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "sourceNote": "Wages 60,000 less a federal net operating loss deduction of 20,000 (Schedule 1 line 8a) = 40,000 of federal AGI. The state keeps the deduction: line 1 is federal AGI; Schedule IT NOL adjusts carrybacks only. Starting point 40,000.",
       "covers": [
+        "OH.business_income.net_operating_loss",
         "OH.starting_point"
       ],
       "input": {
@@ -4290,6 +4293,540 @@
       },
       "expect": {
         "stateReturnsCalc.OH.lines.1": 344000
+      }
+    },
+    {
+      "id": "OH.2024.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OH",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2025.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2026.net_operating_loss_of_earlier_year",
+      "jurisdiction": "OH",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000 and 10,000 on federal Schedule 1 line 8a (a loss carried from an earlier year); federal AGI is 90,000. The state takes the deduction as it stands, so no line adds it back. line 1: 90,000; line 3: 90,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2024.depreciation_deduction_not_allowed_in_loss_year",
+      "jurisdiction": "OH",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, a loss carried forward of 10,000 (Schedule 1 line 8a), and a deduction of 5,000 for earlier depreciation add-backs. It \"cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\": Ohio AGI is 90,000, not 85,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2024.depreciation_deduction_allowed_without_loss",
+      "jurisdiction": "OH",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, no loss, and a deduction of 5,000 for earlier depreciation add-backs: Ohio AGI is 95,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 100000,
+        "stateReturnsCalc.OH.lines.3": 95000
+      }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_not_allowed_in_loss_year",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, a loss carried forward of 10,000 (Schedule 1 line 8a), and a deduction of 5,000 for earlier depreciation add-backs. It \"cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\": Ohio AGI is 90,000, not 85,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_allowed_without_loss",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, no loss, and a deduction of 5,000 for earlier depreciation add-backs: Ohio AGI is 95,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 100000,
+        "stateReturnsCalc.OH.lines.3": 95000
+      }
+    },
+    {
+      "id": "OH.2026.depreciation_deduction_not_allowed_in_loss_year",
+      "jurisdiction": "OH",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, a loss carried forward of 10,000 (Schedule 1 line 8a), and a deduction of 5,000 for earlier depreciation add-backs. It \"cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\": Ohio AGI is 90,000, not 85,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 90000,
+        "stateReturnsCalc.OH.lines.3": 90000
+      }
+    },
+    {
+      "id": "OH.2026.depreciation_deduction_allowed_without_loss",
+      "jurisdiction": "OH",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 100,000, no loss, and a deduction of 5,000 for earlier depreciation add-backs: Ohio AGI is 95,000. (Read 2026-12-29.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 100000,
+        "stateReturnsCalc.OH.lines.3": 95000
+      }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_not_allowed_with_loss_carryforward_only",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 10,000 and a loss of 5,000 from 2022. Federal taxable income is 0, so none of the loss is deducted and all of it is carried forward. The deduction of 5,000 for earlier depreciation add-backs \"cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\": Ohio AGI is 10,000, not 5,000. (Read 2026-12-30.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 10000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 5000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 10000,
+        "stateReturnsCalc.OH.lines.3": 10000
+      }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_not_allowed_in_year_that_makes_a_loss",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 20,000 and a business loss of 100,000, so this year makes a federal net operating loss of 80,000. The deduction of 5,000 for earlier depreciation add-backs \"cannot be claimed in any tax year with a federal NOL\": Ohio AGI is 20,000 - 100,000 = -80,000, not -85,000. (Read 2026-12-30.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 100000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": -80000,
+        "stateReturnsCalc.OH.lines.3": -80000
       }
     }
   ]

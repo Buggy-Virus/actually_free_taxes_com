@@ -39,7 +39,7 @@
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, noteFederalNetOperatingLossKept, num, otherStateBase, sourcedWhileResident, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { lumpSumAveragingTax, lumpSumForms, shareOfLumpSumReceivedAsResident, taxByRateSchedule } from './lump-sum-distribution.js';
 import { formRatio, type PartYearInfo } from './residency.js';
 
@@ -357,7 +357,6 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
   const typed = panelRows(ctx, 'sc-adjustments');
   const typedSum = (key: string) => dollars(typed.filter(r => String(r.kind) === key).reduce((s, r) => s + pos(r.amount), 0));
 
-  if (!typedSum('other_addition')) noteFederalNetOperatingLossKept(ctx, notes, 'If your South Carolina net operating loss is smaller (for example because of bonus depreciation), enter the difference as an other addition.');
 
   // ---- Shared amounts (each is a line in both layouts).
   const agi = dollars(federalAdjustedGrossIncomeOnForm(fed));
@@ -1041,6 +1040,11 @@ export const SC: StateModule<ScYearRules> = {
     return { taxable, tax: Math.max(0, scScheduleTax(taxable, rules.schedule)), deduction };
   },
   treatmentOfFederalLossAmounts: {
+    // SC1040 instructions: only the difference between the federal and the South Carolina loss is added or subtracted.
+    netOperatingLoss: {
+      kind: 'follows_federal',
+      sentenceOnReturn: () => 'South Carolina figures the loss with its own rules. If your South Carolina loss is smaller, for example because of bonus depreciation, enter the difference as an other addition; if it is larger, as an other subtraction, under the South Carolina inputs.',
+    },
     excessBusinessLoss: {
       kind: 'own_rule_not_figured', fromTaxYear: 2026,
       sentenceOnReturn: 'South Carolina follows the federal tax law as of December 31, 2024, so its 2026 limit on business losses is not the new federal one. No official amount for it was published, so your federal excess business loss is kept, and it may be too high for South Carolina.',

@@ -254,6 +254,23 @@
       }
     },
     {
+      "id": "MN.business_income.net_operating_loss",
+      "category": "business_income",
+      "title": "Loss carried from an earlier year: follows the federal deduction",
+      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
+      "authority": "https://www.revisor.mn.gov/statutes/cite/290.0131",
+      "status": "implemented",
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "netOperatingLoss: { kind: 'follows_federal' },",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.net_operating_loss_of_earlier_year",
+      "verified": {
+        "date": "2026-12-29",
+        "source": "https://www.revisor.mn.gov/statutes/cite/290.0131",
+        "finding": "Minn. Stat. 290.0131 subd. 20 changes only losses of 2018 to 2020 under the CARES Act; 290.095 is for corporations. Form M1 instructions 2024 to 2026 name no other change. Carry years are the federal ones."
+      }
+    },
+    {
       "id": "MN.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state (Schedule M1CR; Schedule M1RCR for Wisconsin)",
