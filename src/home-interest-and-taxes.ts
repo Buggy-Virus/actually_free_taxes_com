@@ -103,7 +103,7 @@ export interface DividedInterestAndTaxes {
 export function divideInterestAndTaxes(propertyWithBothUses: PropertyWithBothUses, loansOfReturn: MortgageLoanResult[]): DividedInterestAndTaxes {
   const { keyOfProperty, nameOfProperty, keysOfRentalsInHome, shareInBusiness, shareOfTypedInBusiness, shareInRental, isQualifiedHome, placeOfInterestAndTaxes, mortgageInterestTyped, realEstateTaxesTyped, directTaxesTyped, shareOfDirectInBusiness } = propertyWithBothUses;
   const costsOfLoansOnProperty = costsOfLinkedLoans(loansOfReturn, keyOfProperty);
-  const partOfTypedAmount = (amountTyped: number) => r2(r2(amountTyped * shareOfTypedInBusiness) + r2(amountTyped * shareInRental));
+  const partOfTypedAmount = (amountTypedWithProperty: number) => r2(r2(amountTypedWithProperty * shareOfTypedInBusiness) + r2(amountTypedWithProperty * shareInRental));
   const partOfLoanAmount = (amountOfLoan: number) => r2(r2(amountOfLoan * shareInBusiness) + r2(amountOfLoan * shareInRental));
   const directTaxesInBusiness = r2(directTaxesTyped * shareOfDirectInBusiness);
   const typedInterestInBusinessOrRental = partOfTypedAmount(mortgageInterestTyped);
@@ -125,13 +125,13 @@ export function divideInterestAndTaxes(propertyWithBothUses: PropertyWithBothUse
   const taxesOfYear = r2(wholeTaxesTyped + costsOfLoansOnProperty.realEstateTaxes);
   const interestInBusinessOrRental = r2(typedInterestInBusinessOrRental + partOfLoanAmount(interestOfLoansOnProperty));
   const taxesInBusinessOrRental = r2(typedTaxesInBusinessOrRental + partOfLoanAmount(costsOfLoansOnProperty.realEstateTaxes));
-  const asPercent = (shareOfWhole: number) => Math.round(shareOfWhole * 1e8) / 1e6;
+  const shareAsPercent = (shareOfWhole: number) => Math.round(shareOfWhole * 1e8) / 1e6;
   return {
     keyOfProperty, nameOfProperty, keysOfRentalsInHome, isQualifiedHome, interestOfYear, taxesOfYear, interestInBusinessOrRental, taxesInBusinessOrRental,
     personalPartOfInterest: r2(interestOfYear - interestInBusinessOrRental), personalPartOfTaxes: r2(taxesOfYear - taxesInBusinessOrRental),
-    percentInBusiness: asPercent(shareInBusiness), percentInRental: asPercent(shareInRental), percentInBusinessOrRental: asPercent(shareInBusiness + shareInRental),
+    percentInBusiness: shareAsPercent(shareInBusiness), percentInRental: shareAsPercent(shareInRental), percentInBusinessOrRental: shareAsPercent(shareInBusiness + shareInRental),
     directRealEstateTaxes: directTaxesTyped, directTaxesInBusiness,
-    ...(shareOfTypedInBusiness !== shareInBusiness ? { typedForBusinessPeriod: { interestTypedForPeriod: mortgageInterestTyped, taxesTypedForPeriod: realEstateTaxesTyped, percentOfTypedAmounts: asPercent(shareOfTypedInBusiness + shareInRental) } } : {}),
+    ...(shareOfTypedInBusiness !== shareInBusiness ? { typedForBusinessPeriod: { interestTypedForPeriod: mortgageInterestTyped, taxesTypedForPeriod: realEstateTaxesTyped, percentOfTypedAmounts: shareAsPercent(shareOfTypedInBusiness + shareInRental) } } : {}),
     interestAddedToScheduleA: interestAdded, changeToTaxesOfMainHome: isRentedHome ? changeForRentedHome : changeForOwnHome,
     // The taxes of a linked loan are counted with all the Forms 1098, so their business part comes off again.
     taxesAddedToScheduleA: r2(taxesAdded - partOfLoanAmount(costsOfLoansOnProperty.realEstateTaxes)),
@@ -176,10 +176,10 @@ export function itemizedInputForStateRules(itemizedDeductionsEntered: ItemizedDe
  * on a rental isn't on the main home.
  */
 export function wholeTaxesOfMainHome(itemizedDeductionsEntered: ItemizedDeductionsInput | undefined, propertiesDividedInParts: DividedInterestAndTaxes[]): number {
-  const typedTaxes = amount(itemizedDeductionsEntered?.realEstateTax) + propertiesDividedInParts.reduce((totalSoFar, { changeToTaxesOfMainHome }) => totalSoFar + changeToTaxesOfMainHome, 0);
+  const taxesNotOnForms1098 = amount(itemizedDeductionsEntered?.realEstateTax) + propertiesDividedInParts.reduce((totalSoFar, { changeToTaxesOfMainHome }) => totalSoFar + changeToTaxesOfMainHome, 0);
   const taxesOfLoans = (itemizedDeductionsEntered?.form1098s || []).filter(({ propertySecuringLoan }) => !propertyOfLoanIn(propertiesDividedInParts, propertySecuringLoan)?.keyOfProperty.startsWith('rental:'))
     .reduce((totalSoFar, { realEstateTaxes }) => totalSoFar + amount(realEstateTaxes), 0);
-  return r2(Math.max(0, typedTaxes) + taxesOfLoans);
+  return r2(Math.max(0, taxesNotOnForms1098) + taxesOfLoans);
 }
 
 /**

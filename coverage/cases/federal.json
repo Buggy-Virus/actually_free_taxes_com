@@ -52830,6 +52830,65 @@
         "rentalProperties.0.treatment": "used_as_home",
         "rentalProperties.0.lines.21": 1500
       }
+    },
+    {
+      "id": "FED.2025.simplified_method_no_depreciation_of_improvement",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sc--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Schedule C (2025), line 30, simplified method: depreciation of the part of the home used for business is deemed to be zero, so a roof of 2022 (10% typed) has none. A computer of the business, 1,000 of 2022, five-year property, fourth year 11.52% (Pub. 946 Table A-1) = 115.20 is all of Form 4562 line 17. Line 30 is 200 x 5 = 1,000.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.f4562.depreciation"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "homeExpenseMethod": "simplifiedMethod",
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              }
+            }
+          ],
+          "depreciableAssets": [
+            {
+              "id": 1,
+              "description": "Roof",
+              "usedIn": "home:1",
+              "recoveryPeriod": "39",
+              "datePlacedInService": "2022-03-10",
+              "cost": 20000,
+              "businessUsePercent": 10
+            },
+            {
+              "id": 2,
+              "description": "Computer",
+              "usedIn": "business:1",
+              "recoveryPeriod": "5",
+              "datePlacedInService": "2022-03-10",
+              "cost": 1000,
+              "electOutOfSpecialAllowance": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form4562.lines.17": 115.2,
+        "scheduleC.0.lines.13": 115.2,
+        "scheduleC.0.lines.30": 1000
+      }
     }
   ]
 }

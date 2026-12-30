@@ -84,15 +84,15 @@ export function computeForm8829(factsOfForm8829) {
     const premiumsWithinLimit = premiumsOfYear * premiumShareAllowed;
     // Interest and taxes of a linked loan are always for the whole year; those typed with the home may be for these days only.
     const areTypedForPeriod = shareOfTypedAmounts !== shareOfWholeYearAmounts;
-    const typedInterest = amountInCents(rowOfTheHome.mortgageInterestIndirect);
+    const interestTypedWithHome = amountInCents(rowOfTheHome.mortgageInterestIndirect);
     const typedInterestOverLimits = amountInCents(rowOfTheHome.excessMortgageInterestIndirect);
-    const typedTaxes = amountInCents(rowOfTheHome.realEstateTaxesIndirect);
-    const interestOfYearWithinLimits = r2((areTypedForPeriod ? 0 : typedInterest) + costsOfLinkedLoansOfHome.interestWithinLimits + premiumsWithinLimit);
+    const taxesTypedWithHome = amountInCents(rowOfTheHome.realEstateTaxesIndirect);
+    const interestOfYearWithinLimits = r2((areTypedForPeriod ? 0 : interestTypedWithHome) + costsOfLinkedLoansOfHome.interestWithinLimits + premiumsWithinLimit);
     const interestOfYearOverLimits = r2((areTypedForPeriod ? 0 : typedInterestOverLimits) + costsOfLinkedLoansOfHome.interestOverLimits + premiumsOfYear - premiumsWithinLimit);
-    const taxesOfYear = r2((areTypedForPeriod ? 0 : typedTaxes) + costsOfLinkedLoansOfHome.realEstateTaxes);
-    const interestWithinLimits = r2(forPeriodOfUse(interestOfYearWithinLimits) + (areTypedForPeriod ? typedInterest : 0));
+    const taxesOfYear = r2((areTypedForPeriod ? 0 : taxesTypedWithHome) + costsOfLinkedLoansOfHome.realEstateTaxes);
+    const interestWithinLimits = r2(forPeriodOfUse(interestOfYearWithinLimits) + (areTypedForPeriod ? interestTypedWithHome : 0));
     const interestOverLimits = r2(forPeriodOfUse(interestOfYearOverLimits) + (areTypedForPeriod ? typedInterestOverLimits : 0));
-    const indirectRealEstateTaxes = r2(forPeriodOfUse(taxesOfYear) + (areTypedForPeriod ? typedTaxes : 0));
+    const indirectRealEstateTaxes = r2(forPeriodOfUse(taxesOfYear) + (areTypedForPeriod ? taxesTypedWithHome : 0));
     const directRealEstateTaxes = directAmountThatCounts(rowOfTheHome.realEstateTaxesDirect);
     const businessPartOfTaxes = r2(directRealEstateTaxes + indirectRealEstateTaxes * businessPercentShare);
     let line11Worksheet;
@@ -111,7 +111,7 @@ export function computeForm8829(factsOfForm8829) {
     Object.assign(linesOfForm8829, isReturnItemizing ? { interestOfYearWithinLimits, interestOfYearOverLimits, ...(isWithoutWorksheet ? { taxesOfYearForLine11: taxesOfYear } : {}) }
         : { interestOfYear: r2(interestOfYearWithinLimits + interestOfYearOverLimits), taxesOfYearForLine17: taxesOfYear });
     if (areTypedForPeriod)
-        Object.assign(linesOfForm8829, { interestTypedForPeriod: isReturnItemizing ? typedInterest : r2(typedInterest + typedInterestOverLimits), ...(isReturnItemizing ? { interestOverLimitsTypedForPeriod: typedInterestOverLimits } : {}), taxesTypedForPeriod: typedTaxes });
+        Object.assign(linesOfForm8829, { interestTypedForPeriod: isReturnItemizing ? interestTypedWithHome : r2(interestTypedWithHome + typedInterestOverLimits), ...(isReturnItemizing ? { interestOverLimitsTypedForPeriod: typedInterestOverLimits } : {}), taxesTypedForPeriod: taxesTypedWithHome });
     // Lines 9, 29 and 35: casualty losses are not figured. Interest is never in column (a) (instructions, line 10).
     linesOfForm8829['10a'] = 0;
     linesOfForm8829['10b'] = isReturnItemizing ? interestWithinLimits : 0;

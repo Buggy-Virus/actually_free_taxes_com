@@ -1554,10 +1554,10 @@ function computeReturn(state, opts) {
     // A loan can name the home or rental that secures it; one that is no longer entered leaves a loan for personal use.
     const rentalPropertyRows = state.otherIncome?.rentalProperties || [];
     const keysOfHomesAndRentals = [...homesUsedForBusiness.map(keyOfHomeActivity), ...rentalPropertyRows.map(keyOfRentalProperty)];
-    const rentalsThatArePartOfHome = rentalPropertyRows.filter(rentalRow => homeOfRental(rentalRow, homesUsedForBusiness));
-    const rentalsOfTheirOwn = rentalPropertyRows.filter(rentalRow => !rentalsThatArePartOfHome.includes(rentalRow));
+    const rentalsThatArePartOfHome = rentalPropertyRows.filter(rowOfTheRental => homeOfRental(rowOfTheRental, homesUsedForBusiness));
+    const rentalsOfTheirOwn = rentalPropertyRows.filter(rowOfTheRental => !rentalsThatArePartOfHome.includes(rowOfTheRental));
     // A loan on a rental that is a part of a home is a loan on that home.
-    const propertyOfLoan = (keyOfPropertyEntered) => rentalsThatArePartOfHome.find(rentalRow => keyOfRentalProperty(rentalRow) === keyOfPropertyEntered)?.homeThisRentalIsPartOf || (keysOfHomesAndRentals.includes(keyOfPropertyEntered) ? keyOfPropertyEntered : '');
+    const propertyOfLoan = (keyOfPropertyEntered) => rentalsThatArePartOfHome.find(rowOfTheRental => keyOfRentalProperty(rowOfTheRental) === keyOfPropertyEntered)?.homeThisRentalIsPartOf || (keysOfHomesAndRentals.includes(keyOfPropertyEntered) ? keyOfPropertyEntered : '');
     const loansOnHomesEntered = (state.itemizedDeductions?.form1098s || []).map(oneLoanOnHome => (oneLoanOnHome.propertySecuringLoan ? { ...oneLoanOnHome, propertySecuringLoan: propertyOfLoan(oneLoanOnHome.propertySecuringLoan) } : oneLoanOnHome));
     const form1098 = form1098Totals(loansOnHomesEntered);
     const otherRecoveryAmounts = form1098.refunds;
@@ -2550,7 +2550,7 @@ function computeReturn(state, opts) {
             addNoteOnRentals('Schedule E: the typed rents, expenses and depreciation are figured as one property in which you actively participated.');
         }
         let taxLimitUsedByOtherHomes = taxLimitUsedByHomes;
-        const areaShareByRental = Object.assign({}, ...homesUsedForBusiness.map(rowOfTheHome => areaSharesOfRentals(rentalsThatArePartOfHome.filter(rentalRow => homeOfRental(rentalRow, homesUsedForBusiness) === rowOfTheHome), shareOfAreaInBusiness[keyOfHomeActivity(rowOfTheHome)] || 0)));
+        const areaShareByRental = Object.assign({}, ...homesUsedForBusiness.map(rowOfTheHome => areaSharesOfRentals(rentalsThatArePartOfHome.filter(rowOfTheRental => homeOfRental(rowOfTheRental, homesUsedForBusiness) === rowOfTheHome), shareOfAreaInBusiness[keyOfHomeActivity(rowOfTheHome)] || 0)));
         rentalPropertyResults = rows.map(row => {
             const keyOfProperty = keyOfRentalProperty(row);
             const homeOfThisRental = homeOfRental(row, homesUsedForBusiness);

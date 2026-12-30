@@ -26,20 +26,20 @@ export const EXPENSES_SHARED_WITH_RENTAL: { fieldsOfTheHome: (keyof HomeUsedForB
 ];
 
 /** The home a rental is a part of; undefined when none is named or it is no longer entered. */
-export const homeOfRental = (rentalRow: RentalPropertyRow, rowsOfTheHomes: HomeUsedForBusinessRow[]): HomeUsedForBusinessRow | undefined =>
-  rowsOfTheHomes.find(rowOfTheHome => keyOfHomeActivity(rowOfTheHome) === rentalRow.homeThisRentalIsPartOf);
+export const homeOfRental = (rowOfTheRental: RentalPropertyRow, rowsOfTheHomes: HomeUsedForBusinessRow[]): HomeUsedForBusinessRow | undefined =>
+  rowsOfTheHomes.find(rowOfTheHome => keyOfHomeActivity(rowOfTheHome) === rowOfTheRental.homeThisRentalIsPartOf);
 
 /** The part of the home's area that each of its rentals has, by the rental's key: the percentages entered first, then what is left. */
 export function areaSharesOfRentals(rentalsInHome: RentalPropertyRow[], shareOfAreaInBusiness: number): Record<string, number> {
-  const areaShares: Record<string, number> = {};
+  const areaSharesByRental: Record<string, number> = {};
   let shareOfAreaLeft = Math.max(0, 1 - shareOfAreaInBusiness);
   const isPercentEntered = ({ percentOfHomeRented }: RentalPropertyRow) => isAmountEntered(percentOfHomeRented);
-  [...rentalsInHome.filter(isPercentEntered), ...rentalsInHome.filter(rentalRow => !isPercentEntered(rentalRow))].forEach(rentalRow => {
-    const areaShareOfRental = isPercentEntered(rentalRow) ? Math.min(shareOfAreaLeft, amount(rentalRow.percentOfHomeRented) / 100) : shareOfAreaLeft;
-    areaShares[keyOfRentalProperty(rentalRow)] = areaShareOfRental;
+  [...rentalsInHome.filter(isPercentEntered), ...rentalsInHome.filter(rowOfTheRental => !isPercentEntered(rowOfTheRental))].forEach(rowOfTheRental => {
+    const areaShareOfRental = isPercentEntered(rowOfTheRental) ? Math.min(shareOfAreaLeft, amount(rowOfTheRental.percentOfHomeRented) / 100) : shareOfAreaLeft;
+    areaSharesByRental[keyOfRentalProperty(rowOfTheRental)] = areaShareOfRental;
     shareOfAreaLeft -= areaShareOfRental;
   });
-  return areaShares;
+  return areaSharesByRental;
 }
 
 export interface RentalWithExpensesOfHome {
@@ -51,9 +51,9 @@ export interface RentalWithExpensesOfHome {
 }
 
 /** Interest and taxes come only from the home; what the rental has of its own stays with it. */
-export function rentalWithExpensesOfHome(rentalRow: RentalPropertyRow, rowOfTheHome: HomeUsedForBusinessRow, areaShareOfRental: number, costsOfLoansOnHome: HomeCostsOfYear): RentalWithExpensesOfHome {
+export function rentalWithExpensesOfHome(rowOfTheRental: RentalPropertyRow, rowOfTheHome: HomeUsedForBusinessRow, areaShareOfRental: number, costsOfLoansOnHome: HomeCostsOfYear): RentalWithExpensesOfHome {
   const partForRental = (amountOfWholeHome: number) => r2(amountOfWholeHome * areaShareOfRental);
-  const rowWithExpensesOfHome: RentalPropertyRow = { ...rentalRow, mortgageInterest: 0, taxes: 0, placeOfInterestAndTaxes: rowOfTheHome.placeOfInterestAndTaxes || 'onlyHere' };
+  const rowWithExpensesOfHome: RentalPropertyRow = { ...rowOfTheRental, mortgageInterest: 0, taxes: 0, placeOfInterestAndTaxes: rowOfTheHome.placeOfInterestAndTaxes || 'onlyHere' };
   const expensesSharedWithHome: Record<string, number> = { percentOfHomeRented: Math.round(areaShareOfRental * 1e8) / 1e6 };
   EXPENSES_SHARED_WITH_RENTAL.forEach(({ fieldsOfTheHome, fieldOfTheRental, scheduleELine }) => {
     const typedWithHome = r2(fieldsOfTheHome.reduce((totalSoFar, fieldOfTheHome) => totalSoFar + amount(rowOfTheHome[fieldOfTheHome]), 0));
@@ -72,22 +72,22 @@ export function rentalWithExpensesOfHome(rentalRow: RentalPropertyRow, rowOfTheH
 
 /** Notes on rentals that are a part of a home, and on a rental and a home that look like the same one but aren't linked. */
 export function notesOnRentalsAndHomes(rentalPropertyRows: RentalPropertyRow[], rowsOfTheHomes: HomeUsedForBusinessRow[], shareOfAreaInBusiness: Record<string, number>): string[] {
-  const plainName = (nameTyped: string | undefined) => (nameTyped || '').trim().toLowerCase();
-  const looksLikeSameHome = (rentalRow: RentalPropertyRow, rowOfTheHome: HomeUsedForBusinessRow) => {
+  const nameWithoutCapitals = (nameFilerTyped: string | undefined) => (nameFilerTyped || '').trim().toLowerCase();
+  const looksLikeSameHome = (rowOfTheRental: RentalPropertyRow, rowOfTheHome: HomeUsedForBusinessRow) => {
     const isSamePayment = (paidForRental: unknown, paidForHome: unknown) => amount(paidForRental) > 0 && amount(paidForRental) === amount(paidForHome);
-    return isSamePayment(rentalRow.mortgageInterest, rowOfTheHome.mortgageInterestIndirect) || isSamePayment(rentalRow.taxes, rowOfTheHome.realEstateTaxesIndirect)
-      || (plainName(rentalRow.address) !== '' && plainName(rentalRow.address) === plainName(rowOfTheHome.description));
+    return isSamePayment(rowOfTheRental.mortgageInterest, rowOfTheHome.mortgageInterestIndirect) || isSamePayment(rowOfTheRental.taxes, rowOfTheHome.realEstateTaxesIndirect)
+      || (nameWithoutCapitals(rowOfTheRental.address) !== '' && nameWithoutCapitals(rowOfTheRental.address) === nameWithoutCapitals(rowOfTheHome.description));
   };
-  return rentalPropertyRows.flatMap(rentalRow => {
-    const nameOfRental = nameOfRentalProperty(rentalRow);
-    const rowOfTheHome = homeOfRental(rentalRow, rowsOfTheHomes);
+  return rentalPropertyRows.flatMap(rowOfTheRental => {
+    const nameOfRental = nameOfRentalProperty(rowOfTheRental);
+    const rowOfTheHome = homeOfRental(rowOfTheRental, rowsOfTheHomes);
     if (!rowOfTheHome) {
-      return rowsOfTheHomes.filter(homeToCompare => looksLikeSameHome(rentalRow, homeToCompare)).slice(0, 1)
+      return rowsOfTheHomes.filter(homeToCompare => looksLikeSameHome(rowOfTheRental, homeToCompare)).slice(0, 1)
         .map(homeToCompare => `${nameOfRental}: it has the same payment or name as ${nameOfHome(homeToCompare)}, a home used for business. If it is the same home, choose that home under "Is it a part of a home used for business?". Otherwise the same payments are deducted twice.`);
     }
     const isShareOfBusinessKnown = shareOfAreaInBusiness[keyOfHomeActivity(rowOfTheHome)] > 0;
-    const otherRentalsWithoutPercent = rentalPropertyRows.filter(otherRow => otherRow !== rentalRow && otherRow.homeThisRentalIsPartOf === rentalRow.homeThisRentalIsPartOf && !isAmountEntered(otherRow.percentOfHomeRented));
-    if (isAmountEntered(rentalRow.percentOfHomeRented)) return [];
+    const otherRentalsWithoutPercent = rentalPropertyRows.filter(otherRow => otherRow !== rowOfTheRental && otherRow.homeThisRentalIsPartOf === rowOfTheRental.homeThisRentalIsPartOf && !isAmountEntered(otherRow.percentOfHomeRented));
+    if (isAmountEntered(rowOfTheRental.percentOfHomeRented)) return [];
     if (otherRentalsWithoutPercent.length > 0) return [`${nameOfRental}: enter the percent of ${nameOfHome(rowOfTheHome)} that is rented. Without it, the first of its rentals has all of the home that is left.`];
     return isShareOfBusinessKnown ? [] : [`${nameOfRental}: enter the percent of ${nameOfHome(rowOfTheHome)} that is rented, without the rooms used for business. Until then the whole home counts as rented on the rental days.`];
   });

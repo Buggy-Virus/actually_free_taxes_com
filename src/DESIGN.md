@@ -38,8 +38,11 @@ Not responsible for what a particular state or place does: that is in the parts 
 - A home that also serves a business or is also rented is entered once, however many businesses share
   it (`homes-used-for-business.ts`). Its interest and taxes are divided in one place
   (`home-interest-and-taxes.ts`) among Form 8829 or Schedule E and Schedule A, and the state rules get
-  the interest without that part, so no payment is deducted twice. Enforced by:
-  `test-home-expenses-deducted-once`. (agent's reading, 2026-12-30)
+  the interest without that part, so no payment is deducted twice. A rental that is a part of such a home
+  names it, and takes its part of the home's expenses (`rental-part-of-home.ts`); the same rooms never
+  count for both. Enforced by: `test-home-expenses-deducted-once`. (agent's reading, 2026-12-30)
+- A note about a home or a rental has a topic, and each panel shows the notes of its topic; no screen
+  looks at the words of a note. (agent's reading, 2026-12-30)
 - The standard or itemized deduction decides the lines of Form 8829 and of the rented-home worksheet,
   and they change the income that limits the deduction. The engine settles it from the outside: it
   figures the whole return with the standard deduction, and itemizing in rounds until the limits used
