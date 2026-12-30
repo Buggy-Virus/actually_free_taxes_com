@@ -19,6 +19,7 @@ export function saltLimitWorksheet(rules, isMfs, magi, line5d) {
     L['10'] = r2(Math.min(limit, pos(line5d)));
     return { lines: L, limit, deduction: L['10'] };
 }
+const NO_HOMES_WITH_BOTH_USES = { keysOfPropertiesNotQualified: [], shareInBusinessOrRentalByKey: {} };
 export const MORTGAGE_INSURANCE_RULES = {
     2024: null,
     2025: null,
@@ -42,7 +43,50 @@ function categoryFromDate(date) {
  * on debt not used to buy, build or improve the home is left out. `typedInterest` (an amount typed before Forms 1098
  * had a list) is added to line 8b as entered.
  */
-export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedInterest) {
+export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedInterest, homesWithBothUses = NO_HOMES_WITH_BOTH_USES) {
+    const { loans, table1, proceedsNotAllUsedForHome, notes } = figureMortgageLoans(isMfs, forms, homesWithBothUses.keysOfPropertiesNotQualified);
+    const personalShareOf = (oneHomeLoan) => 1 - (homesWithBothUses.shareInBusinessOrRentalByKey[oneHomeLoan.propertySecuringLoan] || 0);
+    // Points on a rented home are spread over the loan (Pub. 936, Points), so none are deducted here.
+    const personalInterestOf = (oneHomeLoan) => r2((oneHomeLoan.propertySecuringLoan.startsWith('rental:') ? oneHomeLoan.deductibleInterest : oneHomeLoan.deductible) * personalShareOf(oneHomeLoan));
+    const line8a = r2(loans.filter(l => l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0));
+    const line8b = r2(loans.filter(l => !l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0) + pos(typedInterest));
+    // Line 8d (2026): premiums on home acquisition debt, reduced by the AGI phase-out.
+    const premiums = r2(loans.filter(l => isLoanForQualifiedHome(l, homesWithBothUses.keysOfPropertiesNotQualified)).reduce((t, l) => t + r2(l.mortgageInsurancePremiums * personalShareOf(l)), 0));
+    const { line8d, mortgageInsuranceWorksheet } = figureMortgageInsurancePremiums(year, isMfs, agi, premiums);
+    if (!MORTGAGE_INSURANCE_RULES[year] && premiums > 0)
+        notes.push(`Mortgage insurance premiums (box 5) are not deductible for ${year} (Schedule A line 8d is reserved).`);
+    return { line8a, line8b, line8d, line8e: r2(line8a + line8b + line8d), table1, loans, proceedsNotAllUsedForHome, mortgageInsuranceWorksheet, notes };
+}
+/** The Mortgage Insurance Premiums Deduction Worksheet (2026). */
+export function figureMortgageInsurancePremiums(year, isMfs, agi, premiumsPaid) {
+    const mip = MORTGAGE_INSURANCE_RULES[year];
+    if (!mip || premiumsPaid <= 0)
+        return { line8d: 0, mortgageInsuranceWorksheet: null };
+    const W = { '1': premiumsPaid, '2': r2(agi), '3': isMfs ? mip.thresholdMfs : mip.threshold };
+    if (W['2'] > W['3']) {
+        const step = isMfs ? mip.stepMfs : mip.step;
+        W['4'] = Math.ceil(r2(W['2'] - W['3']) / step) * step;
+        W['5'] = Math.min(1, W['4'] / (isMfs ? mip.spanMfs : mip.span));
+        W['6'] = r2(W['1'] * W['5']);
+        W['7'] = r2(W['1'] - W['6']);
+    }
+    else {
+        W['7'] = W['1'];
+    }
+    return { line8d: W['7'], mortgageInsuranceWorksheet: W };
+}
+export const arePremiumsTreatedAsInterest = (year) => !!MORTGAGE_INSURANCE_RULES[year];
+/** The part of a year's premiums that Schedule A allows at this income, from 0 to 1. */
+export const premiumShareAllowed = (year, isMfs, agi) => {
+    const { mortgageInsuranceWorksheet } = figureMortgageInsurancePremiums(year, isMfs, agi, 1);
+    return mortgageInsuranceWorksheet ? 1 - (mortgageInsuranceWorksheet['5'] || 0) : 0;
+};
+const isLoanForQualifiedHome = (oneHomeLoan, keysOfPropertiesNotQualified) => oneHomeLoan.category !== 'not_home_acquisition' && !keysOfPropertiesNotQualified.includes(oneHomeLoan.propertySecuringLoan);
+/**
+ * Each loan with the part of its interest within the debt limit (Pub. 936 Table 1), as if every home had only personal
+ * use. Form 8829 and Schedule E need it before adjusted gross income is known; nothing here depends on that.
+ */
+export function figureMortgageLoans(isMfs, forms, keysOfPropertiesNotQualified) {
     const notes = [];
     const loans = (forms || []).map(f => {
         const chosen = f.debtCategory && f.debtCategory !== 'auto' ? f.debtCategory : null;
@@ -60,10 +104,13 @@ export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedIntere
             points: pos(f.points),
             onForm1098: !f.notOnForm1098,
             deductible: 0,
+            deductibleInterest: 0,
             mortgageInsurancePremiums: pos(f.mortgageInsurancePremiums),
+            realEstateTaxes: pos(f.realEstateTaxes),
+            propertySecuringLoan: f.propertySecuringLoan || '',
         };
     });
-    const qualified = loans.filter(l => l.category !== 'not_home_acquisition');
+    const qualified = loans.filter(l => isLoanForQualifiedHome(l, keysOfPropertiesNotQualified));
     const proceedsNotAllUsedForHome = loans.some(l => l.category === 'not_home_acquisition');
     if (proceedsNotAllUsedForHome)
         notes.push('Interest on a loan not used to buy, build or substantially improve the home is not home mortgage interest (it may be deductible elsewhere if the money went to a business or investment; Pub. 936 line 16).');
@@ -109,36 +156,8 @@ export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedIntere
             notes.push(`Mortgage balances of ${T['12'].toLocaleString('en-US')} are above the qualified loan limit of ${T['11'].toLocaleString('en-US')}: ${Math.round(ratio * 1000) / 10}% of the interest and points is deductible (Pub. 936 Table 1).`);
         }
     }
-    qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); });
-    const line8a = r2(qualified.filter(l => l.onForm1098).reduce((t, l) => t + l.deductible, 0));
-    const line8b = r2(qualified.filter(l => !l.onForm1098).reduce((t, l) => t + l.deductible, 0) + pos(typedInterest));
-    // Line 8d (2026): premiums on home acquisition debt, reduced by the AGI phase-out.
-    let line8d = 0;
-    let mortgageInsuranceWorksheet = null;
-    const mip = MORTGAGE_INSURANCE_RULES[year];
-    const premiums = r2(qualified.reduce((t, l) => t + l.mortgageInsurancePremiums, 0));
-    if (mip && premiums > 0) {
-        const W = {};
-        W['1'] = premiums;
-        W['2'] = r2(agi);
-        W['3'] = isMfs ? mip.thresholdMfs : mip.threshold;
-        if (W['2'] > W['3']) {
-            const step = isMfs ? mip.stepMfs : mip.step;
-            W['4'] = Math.ceil(r2(W['2'] - W['3']) / step) * step;
-            W['5'] = Math.min(1, W['4'] / (isMfs ? mip.spanMfs : mip.span));
-            W['6'] = r2(W['1'] * W['5']);
-            W['7'] = r2(W['1'] - W['6']);
-        }
-        else {
-            W['7'] = W['1'];
-        }
-        line8d = W['7'];
-        mortgageInsuranceWorksheet = W;
-    }
-    else if (!mip && premiums > 0) {
-        notes.push(`Mortgage insurance premiums (box 5) are not deductible for ${year} (Schedule A line 8d is reserved).`);
-    }
-    return { line8a, line8b, line8d, line8e: r2(line8a + line8b + line8d), table1, loans, proceedsNotAllUsedForHome, mortgageInsuranceWorksheet, notes };
+    qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); l.deductibleInterest = r2(l.interest * ratio); });
+    return { loans, table1, proceedsNotAllUsedForHome, notes };
 }
 const CATEGORIES = ['cash60', 'noncash50', 'capitalGain30', 'other30', 'capitalGain20'];
 /** The contributions of the year by Worksheet 2 category; a return saved before WP-F6 has one amount, cash to 50% limit organizations. */

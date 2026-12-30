@@ -8,10 +8,15 @@
  *   (personal use more than the greater of 14 days or 10% of the days rented at a fair price), and Worksheet 5-1
  *   (the order of deduction when the rents are less than the expenses, and the carryover to next year).
  *
+ * Read again 2026-12-30: Worksheet 5-1 lines 2a, 2b, 4b and 4c with the Line 2b Worksheet (the limits of Schedule A on
+ * the interest and taxes of a rented home), and Instructions for Schedule E (2024, 2025, 2026 draft), line 2, Qualified
+ * joint venture (each spouse reports their share of lines 3 to 22; the box is only for a joint return).
+ *
  * The passive activity limit (Form 8582) is applied afterwards in src/form8582.ts; this module says which part of
  * Form 8582 each property belongs to.
  */
 import { dollarsAndCents } from './amount-text.js';
+import { divideBusinessTaxes, HomeCostsOfYear, PropertyWithBothUses, TaxLimitForHome } from './home-interest-and-taxes.js';
 import { RentalPropertyRow } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -57,6 +62,11 @@ export interface RentalPropertyResult {
   lines: Record<string, number>;
   /** Pub. 527 Worksheet 5-1 lines, when the worksheet applies. */
   worksheet51?: Record<string, number>;
+  /** Pub. 527 Line 2b Worksheet, when the state and local tax limit may matter. */
+  line2bWorksheet?: Record<string, number>;
+  stateAndLocalTaxLimitUsed: number;
+  /** A qualified joint venture: each spouse's part of the lines, reported as two properties. */
+  jointVentureShares?: { taxpayer: Record<string, number>; spouse: Record<string, number> };
   /** Worksheet 5-1 lines 7a and 7b: carried to next year. */
   operatingExpenseCarryover: number;
   depreciationCarryover: number;
@@ -66,41 +76,104 @@ export interface RentalPropertyResult {
   notes: string[];
 }
 
-/**
- * Figures one property's Schedule E lines 3-21. `itemizes` says whether the return itemizes, which decides whether the
- * rental part of mortgage interest and real estate taxes is on Worksheet 5-1 line 2 (deductible in full) or line 4.
- * `separateReturnLivingTogether`: married filing separately and living with the spouse at any time in the year, which
- * rules out active participation (Form 8582 instructions, Part IV).
- */
-export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean, separateReturnLivingTogether: boolean): RentalPropertyResult {
-  const notes: string[] = [];
-  const label = (row.address || '').trim() || `Property ${row.id}`;
+/** How a property was used: Schedule E line 2 and Pub. 527 chapter 5. */
+export interface UseOfRentalProperty {
+  fairRentalDays: number;
+  personalUseDays: number;
+  usedAsHome: boolean;
+  /** Used as a home and rented fewer than 15 days: neither the rent nor the expenses are reported. */
+  isNotReported: boolean;
+  /** Rental days over rental and personal days; 1 with no personal use. */
+  rentalUsePercentage: number;
+}
+
+export function useOfRentalProperty(row: RentalPropertyRow): UseOfRentalProperty {
   const fairRentalDays = Math.max(0, Math.round(Number(row.fairRentalDays) || 0));
   const personalUseDays = Math.max(0, Math.round(Number(row.personalUseDays) || 0));
   const usedWhileRented = Math.min(fairRentalDays, Math.max(0, Math.round(Number(row.personalUseDaysWhileRented) || 0)));
+  // Use as a home (Schedule E line 2; Pub. 527): personal days, counting days rented but used, against the greater of
+  // 14 days or 10% of the days rented at a fair price without those days.
+  const usedAsHome = personalUseDays + usedWhileRented > Math.max(14, 0.10 * (fairRentalDays - usedWhileRented));
+  return {
+    fairRentalDays, personalUseDays, usedAsHome, isNotReported: usedAsHome && fairRentalDays < 15,
+    rentalUsePercentage: personalUseDays > 0 && fairRentalDays + personalUseDays > 0 ? fairRentalDays / (fairRentalDays + personalUseDays) : 1,
+  };
+}
+
+const nameOfRentalProperty = (row: RentalPropertyRow) => (row.address || '').trim() || `Property ${row.id}`;
+export const keyOfRentalProperty = (row: { id: number }): string => `rental:${row.id}`;
+
+/**
+ * The rented home that counts as the second home (Pub. 936): one property only, the filer's choice. Without a question,
+ * it is the one with the most interest, which is never worse for the filer (agent's reading, 2026-12-30).
+ */
+export function rentalThatIsSecondHome(rentalPropertyRows: RentalPropertyRow[], interestOfLinkedLoans: (keyOfProperty: string) => number): RentalPropertyRow | undefined {
+  const interestOfRental = (row: RentalPropertyRow) => amount(row.mortgageInterest) + interestOfLinkedLoans(keyOfRentalProperty(row));
+  return rentalPropertyRows.filter(row => useOfRentalProperty(row).usedAsHome)
+    .reduce<RentalPropertyRow | undefined>((bestRowSoFar, row) => (!bestRowSoFar || interestOfRental(row) > interestOfRental(bestRowSoFar) ? row : bestRowSoFar), undefined);
+}
+
+export function rentalWithBothUses(row: RentalPropertyRow, isQualifiedHome: boolean): PropertyWithBothUses {
+  const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
+  return {
+    keyOfProperty: keyOfRentalProperty(row), nameOfProperty: nameOfRentalProperty(row), isQualifiedHome,
+    // Without personal use there is nothing to divide, and the question isn't asked.
+    placeOfInterestAndTaxes: rentalUsePercentage < 1 || isNotReported ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
+    shareInBusinessOrRental: isNotReported ? 0 : rentalUsePercentage, interestTyped: amount(row.mortgageInterest), directInterestTyped: 0, taxesTyped: amount(row.taxes), directTaxesTyped: 0,
+  };
+}
+
+/** Each spouse's part of a qualified joint venture; the spouse has the cents that rounding leaves. */
+export function jointVentureSharesOf(row: RentalPropertyRow, propertyLines: Record<string, number>): NonNullable<RentalPropertyResult['jointVentureShares']> {
+  const spousePercent = row.spousePercentOfJointVenture === undefined || String(row.spousePercentOfJointVenture) === '' ? 50 : Math.min(100, amount(row.spousePercentOfJointVenture));
+  const linesOfTaxpayer: Record<string, number> = {};
+  const linesOfSpouse: Record<string, number> = {};
+  Object.keys(propertyLines).forEach(lineNumber => {
+    linesOfTaxpayer[lineNumber] = r2(propertyLines[lineNumber] * (100 - spousePercent) / 100);
+    linesOfSpouse[lineNumber] = r2(propertyLines[lineNumber] - linesOfTaxpayer[lineNumber]);
+  });
+  return { taxpayer: linesOfTaxpayer, spouse: linesOfSpouse };
+}
+
+export interface RentalPropertyContext {
+  itemizesDeductions: boolean;
+  /** Married filing separately and living with the spouse at any time in the year, which rules out active participation
+   * (Form 8582 instructions, Part IV). */
+  separateReturnLivingTogether: boolean;
+  /** Loans linked to the property; they add to the interest and taxes typed. */
+  costsOfLinkedLoansOfRental: HomeCostsOfYear;
+  /** The home whose interest is home mortgage interest (rentalThatIsSecondHome). */
+  isQualifiedHome: boolean;
+  taxLimitForHome: TaxLimitForHome;
+}
+
+/**
+ * Figures one property's Schedule E lines 3-21. Itemizing decides whether the rental part of mortgage interest and real
+ * estate taxes is on Worksheet 5-1 line 2 (deductible in full, within the limits of Schedule A) or line 4.
+ */
+export function computeRentalProperty(row: RentalPropertyRow, contextOfProperty: RentalPropertyContext): RentalPropertyResult {
+  const { itemizesDeductions: itemizes, separateReturnLivingTogether, costsOfLinkedLoansOfRental, isQualifiedHome, taxLimitForHome } = contextOfProperty;
+  const notes: string[] = [];
+  const label = nameOfRentalProperty(row);
+  const { fairRentalDays, personalUseDays, usedAsHome, isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
   const rents = amount(row.rentsReceived);
   const whole: Record<string, number> = {};
   RENTAL_EXPENSE_LINES.forEach(e => { whole[e.line] = amount(row[e.key]); });
-
-  // Use as a home (Schedule E line 2; Pub. 527): personal days, counting days rented but used, against the greater of
-  // 14 days or 10% of the days rented at a fair price without those days.
-  const personalDaysForHomeTest = personalUseDays + usedWhileRented;
-  const rentedDaysForHomeTest = fairRentalDays - usedWhileRented;
-  const usedAsHome = personalDaysForHomeTest > Math.max(14, 0.10 * rentedDaysForHomeTest);
-  const rentalUsePercentage = personalUseDays > 0 && fairRentalDays + personalUseDays > 0
-    ? fairRentalDays / (fairRentalDays + personalUseDays) : 1;
+  const interestWithinLimits = isQualifiedHome || !usedAsHome ? whole['12'] + costsOfLinkedLoansOfRental.interestWithinLimits : 0;
+  whole['12'] = r2(whole['12'] + costsOfLinkedLoansOfRental.interestWithinLimits + costsOfLinkedLoansOfRental.interestOverLimits);
+  whole['16'] = r2(whole['16'] + costsOfLinkedLoansOfRental.realEstateTaxes);
   const operatingCarryIn = amount(row.priorYearOperatingExpenseCarryover);
   const depreciationCarryIn = amount(row.priorYearDepreciationCarryover);
 
   const base: RentalPropertyResult = {
     id: row.id, label, propertyState: (row.propertyState || '').toUpperCase().trim(), treatment: 'passive_other',
     realEstateProfessionalNonpassive: false, usedAsHome, rentalUsePercentage, lines: {}, operatingExpenseCarryover: 0,
-    depreciationCarryover: 0, priorYearUnallowedLoss: amount(row.priorYearUnallowedLoss),
+    depreciationCarryover: 0, stateAndLocalTaxLimitUsed: 0, priorYearUnallowedLoss: amount(row.priorYearUnallowedLoss),
     disposedOfEntireInterest: !!row.disposedOfEntireInterest, dispositionGain: r2(Number(row.dispositionGain) || 0), notes,
   };
 
-  if (usedAsHome && fairRentalDays < 15) {
-    notes.push(`${label}: used as a home and rented fewer than 15 days, so the rent is not income and the rental expenses are not deducted (Schedule E line 2). Mortgage interest and taxes go on Schedule A if you itemize.`);
+  if (isNotReported) {
+    notes.push(`${label}: used as a home and rented fewer than 15 days, so the rent is not income and the rental expenses are not deducted (Schedule E line 2). Mortgage interest and taxes go on Schedule A if you itemize${isQualifiedHome ? '' : ', but not this interest: only one second home counts (Pub. 936)'}.`);
     RENTAL_EXPENSE_LINES.forEach(e => { base.lines[e.line] = 0; });
     return { ...base, treatment: 'not_reported', lines: { ...base.lines, '3': 0, '20': 0, '21': 0 } };
   }
@@ -111,7 +184,7 @@ export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean,
     rentalPart[e.line] = DIRECT_RENTAL_EXPENSE_LINES.includes(e.line) ? whole[e.line] : r2(whole[e.line] * rentalUsePercentage);
   });
   if (rentalUsePercentage < 1) {
-    notes.push(`${label}: ${fairRentalDays} rental days and ${personalUseDays} personal days, so ${(rentalUsePercentage * 100).toFixed(2)}% of the expenses that serve both uses are rental expenses (Pub. 527 chapter 5). The personal part of mortgage interest and taxes is not moved to Schedule A: enter it there.`);
+    notes.push(`${label}: ${fairRentalDays} rental days and ${personalUseDays} personal days, so ${(rentalUsePercentage * 100).toFixed(2)}% of the expenses that serve both uses are rental expenses (Pub. 527 chapter 5).`);
   }
   const lines: Record<string, number> = { '3': rents };
   const totalRentalExpenses = r2(Object.values(rentalPart).reduce((t, v) => t + v, 0) + operatingCarryIn + depreciationCarryIn);
@@ -121,14 +194,23 @@ export function computeRentalProperty(row: RentalPropertyRow, itemizes: boolean,
   if ((usedAsHome || operatingCarryIn > 0 || depreciationCarryIn > 0) && totalRentalExpenses > rents) {
     const w: Record<string, number> = {};
     w['1'] = rents;
-    w['2a'] = itemizes ? rentalPart['12'] : 0;
-    w['2b'] = itemizes ? rentalPart['16'] : 0;
+    // The limits of Schedule A are for a home; a property not used as one has none on its rental part.
+    const rentalInterestWithinLimits = usedAsHome ? Math.min(rentalPart['12'], r2(interestWithinLimits * rentalUsePercentage)) : rentalPart['12'];
+    let taxesOverLimit = 0;
+    if (itemizes && usedAsHome && rentalPart['16'] > 0) {
+      const dividedTaxes = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
+      taxesOverLimit = dividedTaxes.taxesOverLimit;
+      base.line2bWorksheet = dividedTaxes.taxLimitWorksheet;
+      base.stateAndLocalTaxLimitUsed = dividedTaxes.taxesWithinLimit;
+    }
+    w['2a'] = itemizes ? rentalInterestWithinLimits : 0;
+    w['2b'] = itemizes ? r2(rentalPart['16'] - taxesOverLimit) : 0;
     w['2d'] = r2(DIRECT_RENTAL_EXPENSE_LINES.reduce((t, l) => t + rentalPart[l], 0));
     w['2e'] = r2(w['2a'] + w['2b'] + w['2d']);
     w['3'] = r2(Math.max(0, w['1'] - w['2e']));
     w['4a'] = r2(OPERATING_EXPENSE_LINES.reduce((t, l) => t + rentalPart[l], 0));
-    w['4b'] = itemizes ? 0 : rentalPart['12'];
-    w['4c'] = itemizes ? 0 : rentalPart['16'];
+    w['4b'] = r2(rentalPart['12'] - w['2a']);
+    w['4c'] = r2(rentalPart['16'] - w['2b']);
     w['4d'] = operatingCarryIn;
     w['4e'] = r2(w['4a'] + w['4b'] + w['4c'] + w['4d']);
     w['4f'] = Math.min(w['3'], w['4e']);

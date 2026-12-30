@@ -920,6 +920,11 @@ export interface RentalPropertyRow {
   notTradeOrBusiness?: boolean;
   /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
   priorYearUnallowedLoss?: number;
+  placeOfInterestAndTaxes?: PlaceOfInterestAndTaxes;
+  /** Schedule E line 2 box: a married couple who own and run the rental together, each reporting a share. */
+  isQualifiedJointVenture?: boolean;
+  /** The spouse's percent of the qualified joint venture; empty: 50. */
+  spousePercentOfJointVenture?: number;
   /** Pub. 527 Worksheet 5-1 line 4d: operating expenses carried from last year's worksheet. */
   priorYearOperatingExpenseCarryover?: number;
   /** Pub. 527 Worksheet 5-1 line 6c: casualty losses and depreciation carried from last year's worksheet. */
@@ -933,7 +938,8 @@ export interface RentalPropertyRow {
 export interface DepreciableAssetRow {
   id: number;
   description?: string;
-  /** 'business:<Schedule C id>', 'farm:<Schedule F id>', 'rental:<rental property id>' or 'employee:<Form 2106 id>'. */
+  /** 'business:<Schedule C id>', 'farm:<Schedule F id>', 'rental:<rental property id>', 'employee:<Form 2106 id>', or
+   * 'home:<id>' for an improvement to a home used for business (Form 8829 line 42). */
   usedIn?: string;
   /** What the asset is, when its class has rules of its own; empty: the recovery period says it all. */
   propertyKindForDepreciation?: '' | 'qualifiedImprovementProperty' | 'buildingSystemOrRoof' | 'fruitOrNutTreeOrVine' | 'passengerCar'
@@ -1506,6 +1512,8 @@ export interface Form1098 {
   debtCategory?: 'auto' | 'grandfathered' | 'before_dec_16_2017' | 'after_dec_15_2017' | 'not_home_acquisition';
   /** A home loan with no Form 1098 (Schedule A line 8b): enter the interest paid as box 1. WP-F6. */
   notOnForm1098?: boolean;
+  /** 'home:<id>' or 'rental:<id>' when the loan is on a home used for business or a rental property; empty: only personal use. */
+  propertySecuringLoan?: string;
 }
 
 /** Gifts to charity by Pub. 526 Worksheet 2 category (WP-F6). */
@@ -1636,6 +1644,56 @@ export interface Form8829Facts {
   dateFirstUsedForBusiness?: string; // YYYY-MM-DD, for line 41
 }
 
+/**
+ * Where the interest and taxes entered with a home or a rental property are, so that one payment is never deducted twice.
+ * onlyHere: the personal part goes to Schedule A. wholeAmountOnScheduleA: the business or rental part comes off Schedule A.
+ * personalPartOnScheduleA: Schedule A already has only the personal part.
+ */
+export type PlaceOfInterestAndTaxes = 'onlyHere' | 'wholeAmountOnScheduleA' | 'personalPartOnScheduleA';
+
+/**
+ * One home in which one or more Schedule C businesses are carried on (Form 8829, or the simplified method). Expenses paid
+ * for the whole home are entered once, however many businesses share it. Records are keyed by the business's id.
+ */
+export interface HomeUsedForBusinessRow extends Omit<Form8829Facts, 'areaUsedForBusiness'> {
+  id: number;
+  description?: string;
+  /** Empty: actual expenses. */
+  homeExpenseMethod?: 'actualExpenses' | 'simplifiedMethod';
+  /** Square feet used only for the business. */
+  areaUsedOnlyForBusiness?: Record<string, number>;
+  /** 'sharedWithFamily': a daycare some of whose rooms the family uses too (Form 8829 lines 4 to 6). */
+  daycareRoomsUse?: '' | 'sharedWithFamily';
+  areaSharedWithFamily?: Record<string, number>;
+  daycareHoursInYear?: number;
+  /** Rooms of both kinds: the direct expenses are all for the rooms used only for the business. */
+  areDirectExpensesForUnsharedRooms?: boolean;
+  /** 'partOfYear': the dates below say which part. Whole-year interest and taxes are then shared by days. */
+  partOfYearInBusinessUse?: '' | 'partOfYear';
+  firstDayOfBusinessUse?: string;
+  lastDayOfBusinessUse?: string;
+  firstDayHomeOwned?: string;
+  lastDayHomeOwned?: string;
+  /** Simplified method: another area from this day on. */
+  dateAreaChanged?: string;
+  areaAfterTheChange?: Record<string, number>;
+  /** Percent of the business's gross income earned in this home; empty: all of it, or its share of the days. */
+  percentOfIncomeFromHome?: Record<string, number>;
+  /** Percent of the business's other expenses that belong to the time in this home; empty as above. */
+  percentOfExpensesDuringUse?: Record<string, number>;
+  /** Form 8949 gains from the business use of the home, and losses of the business that aren't from the home. */
+  capitalGainsOfHomeBusiness?: number;
+  capitalLossesOfHomeBusiness?: number;
+  placeOfInterestAndTaxes?: PlaceOfInterestAndTaxes;
+  /** The spouse's own carryovers, when both spouses have a business in this home. */
+  operatingExpenseCarryoverOfSpouse?: number;
+  depreciationCarryoverOfSpouse?: number;
+  /** Bought or begun under a contract from before May 13, 1993, and first used in 1993 after May 12. */
+  hadContractBeforeMay13Of1993?: boolean;
+  /** Line 41 for a home first used before 1987 (Pub. 534). */
+  percentWhenFirstUsedBefore1987?: number;
+}
+
 export interface ScheduleCBusiness {
   id: number;
   name: string;
@@ -1664,11 +1722,11 @@ export interface ScheduleCBusiness {
   /** Line 9 by the standard mileage rate: business miles (for 2026, January to June). */
   businessMiles?: number;
   businessMilesJulDec?: number; // 2026 only: July to December, at the second-half rate
-  /** Line 30: simplified method square footage (up to 300), or the Form 8829 amount. */
+  /** The three fields below are from returns saved before homes had a list of their own (HomeUsedForBusinessRow);
+   * homesUsedForBusinessOf reads the first and the last as homes. */
   homeOfficeSquareFeet?: number;
+  /** Line 30 typed; used only while no home names this business. */
   homeOfficeForm8829?: number;
-  /** Form 8829 regular method facts (WP-F8): when the areas are entered, line 30 is figured from them, and the
-   * simplified square footage and the typed Form 8829 amount are ignored. */
   homeOfficeFacts?: Form8829Facts;
   /** Line 32b: some investment is not at risk (Form 6198). */
   notAtRisk?: boolean;
@@ -1795,6 +1853,8 @@ export interface OtherIncome {
   partnershipInterestUnrecaptured1250Gain?: number;
   /** Schedule C businesses (WP-F4). 1099-NEC and 1099-K forms link to one by businessId. */
   scheduleCBusinesses?: ScheduleCBusiness[];
+  /** Homes used for the Schedule C businesses. */
+  homesUsedForBusiness?: HomeUsedForBusinessRow[];
   /** Last year's Schedule A figures, for refunds and other recoveries this year (Pub. 525). */
   priorYearDeductions?: PriorYearDeductions;
   /** Other recoveries this year of last year's itemized deductions (medical reimbursements and the like), each no more than what was deducted. */
@@ -3788,6 +3848,13 @@ export interface TaxCalculationSummary {
   amtForm1116?: import('./form1116.js').AmtForm1116Result;
   /** Schedule E Part I by property and Form 8582, when rental property rows or passive K-1 losses are entered (WP-F8). */
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
+  /** Form 8829 or the Simplified Method Worksheet of each person in each home. */
+  homesUsedForBusiness?: import('./businesses-in-homes.js').FiguredHomeOfPerson[];
+  /** Interest and taxes of homes and rentals divided between Schedule A and the other forms. */
+  interestAndTaxesOfHomes?: import('./home-interest-and-taxes.js').DividedInterestAndTaxes[];
+  /** The limits of Schedule A that Form 8829 and Worksheet 5-1 used, and the ones this return gives. */
+  homeDeductionLimitsUsed?: import('./home-interest-and-taxes.js').HomeDeductionLimits;
+  homeDeductionLimitsFigured?: import('./home-interest-and-taxes.js').HomeDeductionLimits;
   form8582?: import('./form8582.js').Form8582Result;
   /** Form 4562, when depreciable assets are entered (WP-F8). */
   form4562?: import('./form4562.js').Form4562Result;
