@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
-| States + DC | 3792 | 22 | 185 | 405 | 3180 | 340 | 15 |
+| States + DC | 3793 | 22 | 185 | 405 | 3181 | 340 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 5110 | 22 | 468 | 452 | 4168 | 608 | 20 |
+| All | 5111 | 22 | 468 | 452 | 4169 | 608 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1337 | 6 | 141 | 196 | 994 |
-| 2025 | 2713 | 8 | 265 | 208 | 2232 |
+| 2025 | 2714 | 8 | 265 | 208 | 2233 |
 | 2026 | 1060 | 8 | 62 | 48 | 942 |
 
 ## By jurisdiction
@@ -33,7 +33,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Arizona (AZ) | 74 | 0 | 6 | 3 | 65 | 10 | 0 |
 | Arkansas (AR) | 120 | 0 | 6 | 18 | 96 | 2 | 0 |
 | California (CA) | 134 | 0 | 3 | 24 | 107 | 5 | 1 |
-| Colorado (CO) | 90 | 0 | 0 | 10 | 80 | 8 | 0 |
+| Colorado (CO) | 91 | 0 | 0 | 10 | 81 | 8 | 0 |
 | Connecticut (CT) | 110 | 0 | 19 | 20 | 71 | 11 | 0 |
 | Delaware (DE) | 79 | 0 | 7 | 4 | 68 | 11 | 0 |
 | District of Columbia (DC) | 66 | 0 | 2 | 10 | 54 | 7 | 0 |
@@ -347,7 +347,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `CO.additions_subtractions.overtime_qbi` | Addbacks of the federal overtime deduction (2026+) and of the QBI deduction for high AGI | `CO.2024.deduction_addback_agi_400000`, `CO.2025.deduction_addback_agi_400000`, `CO.2026.deduction_addback_agi_400000`, `CO.2026.overtime_deduction_addback` |
 | `CO.itemized_deductions` | Federal itemized deductions carried into CO via federal taxable income | `CO.2024.state_income_tax_addback_worksheet`, `CO.2025.state_income_tax_addback_worksheet`, `CO.2026.state_income_tax_addback_worksheet`, `CO.2026.gambling_losses_90_percent` |
 | `CO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CO.2024.excess_business_loss_follows_federal_limit`, `CO.2025.excess_business_loss_follows_federal_limit`, `CO.2026.excess_business_loss_follows_federal_limit` |
-| `CO.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction, less a loss that was not Colorado's in the year it arose | `CO.2025.part_year_net_operating_loss_and_excess_business_loss`, `CO.2025.part_year_net_operating_loss_not_assigned`, `CO.2025.net_operating_loss_stays_in_federal_income`, `CO.2024.net_operating_loss_of_earlier_year`, `CO.2025.net_operating_loss_of_earlier_year`, `CO.2026.net_operating_loss_of_earlier_year`, `CO.2024.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_not_from_colorado_added_back`, `CO.2026.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_add_back_is_at_most_the_deduction`, `CO.2025.credit_other_state_with_net_operating_loss`, `CO.2025.nonresident_net_operating_loss` |
+| `CO.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction, less a loss that was not Colorado's in the year it arose | `CO.2025.part_year_net_operating_loss_and_excess_business_loss`, `CO.2025.part_year_net_operating_loss_not_assigned`, `CO.2025.net_operating_loss_stays_in_federal_income`, `CO.2024.net_operating_loss_of_earlier_year`, `CO.2025.net_operating_loss_of_earlier_year`, `CO.2026.net_operating_loss_of_earlier_year`, `CO.2024.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_not_from_colorado_added_back`, `CO.2026.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_add_back_is_at_most_the_deduction`, `CO.2025.credit_other_state_with_net_operating_loss`, `CO.2025.nonresident_net_operating_loss`, `CO.2025.part_year_net_operating_loss_partly_not_from_colorado` |
 | `CO.payroll_contributions` | FAMLI employee premiums | `CO.2025.famli_two_employers_over_one_maximum`, `CO.2026.famli_single_employer_over_maximum`, `CO.2024.famli_under_maximum` |
 | `CT.capital_gains` | Capital gains taxed as ordinary income | `CT.2025.capital_gain_distribution_in_agi` |
 | `CT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CT.2024.excess_business_loss_follows_federal_limit`, `CT.2025.excess_business_loss_follows_federal_limit`, `CT.2026.excess_business_loss_follows_federal_limit` |

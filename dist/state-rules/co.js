@@ -682,7 +682,7 @@ const PANELS = [
             { key: 'ableNonqualified', label: 'Line 7: nonqualified Colorado ABLE distributions', kind: 'money' },
             { key: 'coloradoBondInterest', label: 'Part of tax-exempt interest from Colorado bonds issued on or after May 1, 1980', kind: 'money' },
             { key: 'netOperatingLossNotFromColorado', label: 'Part of your federal net operating loss deduction from a loss that was not Colorado\'s (from outside Colorado, in a year you lived elsewhere)', kind: 'money' },
-            { key: 'otherAdditions', label: 'Other additions (conservation easement, partnership/fiduciary, other; not the net operating loss above)', kind: 'money' },
+            { key: 'otherAdditions', label: 'Other additions (conservation easement, partnership/fiduciary, other; not the net operating loss)', kind: 'money' },
             { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations (DR 0104AD line 2)', kind: 'money' },
             { key: 'amt', label: 'Alternative minimum tax (DR 0104AMT line 8)', kind: 'money' },
             { key: 'recapture', label: 'Recapture of prior year credits', kind: 'money' },

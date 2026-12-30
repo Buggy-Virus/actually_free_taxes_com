@@ -13,16 +13,16 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 443 | 0 | 259 | 119 | 4 | 54 | 7 | 59 | 1123 |
-| States + DC | 1298 | 0 | 340 | 632 | 65 | 72 | 189 | 240 | 3792 |
+| States + DC | 1298 | 0 | 340 | 632 | 65 | 72 | 189 | 240 | 3793 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1810 | 0 | 608 | 803 | 73 | 130 | 196 | 304 | 5110 |
+| All | 1810 | 0 | 608 | 803 | 73 | 130 | 196 | 304 | 5111 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2024 | 40 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 1337 |
-| 2025 | 40 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 2713 |
+| 2025 | 40 | 133 | 0 of 43 | 0 of 43 | 6 of 27 | 2714 |
 | 2026 | 42 | 134 | 0 of 43 | 0 of 43 | 1 of 27 | 1060 |
 
 ## Federal forms
@@ -138,7 +138,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | AZ | 🟡 | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✅ | ❌ | 8 | 7 | 74 |
 | AR | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | ➖ | 🟡 | 🟡 | ➖ | ➖ | 🟡 | 🟡 | ❌ | 9 | 12 | 120 |
 | CA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 14 | 12 | 134 |
-| CO | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ❌ | ❌ | 9 | 11 | 90 |
+| CO | 🟡 | ✅ | 🟡 | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ✅ | ➖ | 🟡 | ❌ | ❌ | 9 | 11 | 91 |
 | CT | 🟡 | ✅ | 🟡 | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✍️ | ✅ | ✅ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ❌ | 7 | 7 | 110 |
 | DE | 🟡 | ✅ | 🟡 | 🟡 | ✅ | 🟡 | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ✅ | ➖ | ✅ | 🟡 | ✅ | ✍️ | 🟡 | 🟡 | ❌ | 8 | 7 | 79 |
 | DC | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✍️ | ➖ | ➖ | 🟡 | ✍️ | ❌ | 9 | 10 | 66 |
