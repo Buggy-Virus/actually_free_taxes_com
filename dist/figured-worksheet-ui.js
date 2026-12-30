@@ -34,7 +34,7 @@ export function renderFiguredWorksheet(titleOfWorksheet, linesOfWorksheet, figur
     });
     return renderedWorksheetLines.length === 0 ? '' : `<details class="sub-advanced-details figured-worksheet"><summary>${escapeTextForHtml(titleOfWorksheet)}</summary><ul class="figured-worksheet-lines">${renderedWorksheetLines.join('')}</ul></details>`;
 }
-const describeWorksheetLine = (keyOfLine, nameOfLine, formulaOfLine, unitOfLine) => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
+export const describeWorksheetLine = (keyOfLine, nameOfLine, formulaOfLine, unitOfLine) => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
 /** Pub. 525 Worksheet 2, and the refigured tax of that year. */
 export const RECOVERY_WORKSHEET_LINES = [
     describeWorksheetLine('refundOnForms1099G', 'State and local income tax refund on Forms 1099-G'),

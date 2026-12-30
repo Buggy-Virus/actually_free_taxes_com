@@ -17,10 +17,17 @@
  *
  * Not modeled: Section C (Ponzi-type schemes, safe harbor) and Section D (the election to deduct a disaster loss in the
  * year before: enter the loss on that year's return); the home office part (Form 8829 lines 9, 29 and 35); inventory;
- * the basis and later depreciation of a damaged Form 4562 asset; postponing a gain is an amount the user gives.
+ * postponing a gain is an amount the user gives.
+ *
+ * A damaged Form 4562 asset (Pub. 946 (2025) chapter 4, Basis adjustment due to casualty loss, and Pub. 551, Decreases to
+ * Basis; read 2026-12-29): its basis goes down by the reimbursement and the deductible loss, and up by a gain reported
+ * and by what is spent on repairs. One destroyed or stolen is disposed of on the day of the casualty.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { CasualtyPropertyRow, TaxYear } from './types.js';
+import { isAmountEntered } from './entered-amounts.js';
+import { AssetEventsOfYear, assetHistoryInYear, isDepreciableRealProperty } from './depreciable-asset-history.js';
+import type { ShortTaxYearDates } from './macrs-depreciation.js';
+import { BusinessPropertySale, CasualtyPropertyRow, DepreciableAssetRow, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const positive = (v: unknown) => Math.max(0, Number(v) || 0);
@@ -99,6 +106,67 @@ function propertyGainOrLoss(row: CasualtyPropertyRow, isBusiness: boolean): { ga
   const decrease = Math.max(0, positive(row.fairMarketValueBefore) - positive(row.fairMarketValueAfter));
   const loss = isBusiness && row.totallyDestroyedOrStolen ? basis : Math.min(basis, decrease);
   return { gain: 0, loss: r2(Math.max(0, loss - reimbursement)) };
+}
+
+const damagedAssetOf = (casualtyPropertyRow: CasualtyPropertyRow, depreciableAssetRows: DepreciableAssetRow[]) => (casualtyPropertyRow.propertyUse === 'business' && casualtyPropertyRow.damagedAssetId ? depreciableAssetRows.find(depreciableAssetRow => String(depreciableAssetRow.id) === String(casualtyPropertyRow.damagedAssetId)) : undefined);
+
+export interface AssetEventsAndCasualties {
+  assetEventsOfYear: AssetEventsOfYear;
+  /** Every casualty; one that names its Form 4562 asset has that asset's cost, depreciation and business where none is typed. */
+  casualtyPropertyRows: CasualtyPropertyRow[];
+  notesOnDamagedAssets: string[];
+}
+
+/**
+ * What the year's sales and casualties do to the Form 4562 assets they name, for Forms 4562, 4684 and 4797 alike. The
+ * casualties are taken by date: a second one, a total loss or a sale starts from the basis the one before left. Without a
+ * date, a sale or loss is on the last day of the tax year.
+ */
+export function figureAssetEventsOfYear(taxReturnYear: TaxYear, casualtyPropertyRows: CasualtyPropertyRow[], businessPropertySales: BusinessPropertySale[], depreciableAssetRows: DepreciableAssetRow[], shortTaxYear?: ShortTaxYearDates): AssetEventsAndCasualties {
+  const assetEventsOfYear: AssetEventsOfYear = { shortTaxYear, dateDisposedByAsset: {}, assetsDestroyed: [], basisChangeByAsset: {} };
+  const notesOnDamagedAssets: string[] = [];
+  const lastDayOfYear = shortTaxYear?.lastDayOfYear || `${taxReturnYear}-12-31`;
+  const isInTaxYear = (dateOfEvent: string) => dateOfEvent.slice(0, 4) === String(taxReturnYear);
+  businessPropertySales.filter(businessPropertySale => businessPropertySale.depreciableAssetId && (!businessPropertySale.dateSold || isInTaxYear(businessPropertySale.dateSold))).forEach(businessPropertySale => {
+    assetEventsOfYear.dateDisposedByAsset[String(businessPropertySale.depreciableAssetId)] ??= businessPropertySale.dateSold || lastDayOfYear;
+  });
+  const rowsAsFilled: Record<number, CasualtyPropertyRow> = {};
+  const isTotalLoss = (casualtyPropertyRow: CasualtyPropertyRow) => (casualtyPropertyRow.totallyDestroyedOrStolen ? 1 : 0);
+  const casualtiesByDate = casualtyPropertyRows.filter(casualtyPropertyRow => damagedAssetOf(casualtyPropertyRow, depreciableAssetRows))
+    .sort((firstCasualtyRow, secondCasualtyRow) => isTotalLoss(firstCasualtyRow) - isTotalLoss(secondCasualtyRow) || (firstCasualtyRow.dateOfCasualty || lastDayOfYear).localeCompare(secondCasualtyRow.dateOfCasualty || lastDayOfYear));
+  casualtiesByDate.forEach(casualtyPropertyRow => {
+    const damagedAssetRow = damagedAssetOf(casualtyPropertyRow, depreciableAssetRows)!;
+    const keyOfDamagedAsset = String(damagedAssetRow.id);
+    const nameOfProperty = casualtyPropertyRow.description || damagedAssetRow.description || `property ${casualtyPropertyRow.id}`;
+    if (assetEventsOfYear.assetsDestroyed.includes(keyOfDamagedAsset)) {
+      notesOnDamagedAssets.push(`Form 4684, ${nameOfProperty}: its Form 4562 asset is already entered as destroyed or stolen, so its cost is not used again. Enter it only once.`);
+      return;
+    }
+    if (casualtyPropertyRow.totallyDestroyedOrStolen) {
+      const dateOfLoss = casualtyPropertyRow.dateOfCasualty || '';
+      assetEventsOfYear.dateDisposedByAsset[keyOfDamagedAsset] = isInTaxYear(dateOfLoss) ? dateOfLoss : lastDayOfYear;
+      assetEventsOfYear.assetsDestroyed.push(keyOfDamagedAsset);
+    }
+    // Repairs entered with the asset come after a casualty that leaves it in use.
+    const historyOfDamagedAsset = assetHistoryInYear(casualtyPropertyRow.totallyDestroyedOrStolen ? damagedAssetRow : { ...damagedAssetRow, basisChangeThisYear: undefined }, taxReturnYear, assetEventsOfYear);
+    if (historyOfDamagedAsset.isPastNotKnown) {
+      if (!isAmountEntered(casualtyPropertyRow.costOrOtherBasis)) notesOnDamagedAssets.push(`Form 4684, ${nameOfProperty}: only this year's depreciation is entered for its Form 4562 asset. Enter its cost and all depreciation before the casualty here; no loss is figured without them.`);
+      return;
+    }
+    if (historyOfDamagedAsset.isPlantAllowanceNeeded) notesOnDamagedAssets.push(`Form 4684, ${nameOfProperty}: enter the special allowance taken in the year planted or grafted with the asset; the basis here is without it.`);
+    const depreciationTakenOnAsset = casualtyPropertyRow.totallyDestroyedOrStolen ? historyOfDamagedAsset.allDepreciationTaken : historyOfDamagedAsset.section179TakenBefore + historyOfDamagedAsset.specialAllowanceTakenBefore + historyOfDamagedAsset.otherDepreciationTakenBefore;
+    const casualtyAsFilled: CasualtyPropertyRow = {
+      ...casualtyPropertyRow, usedIn: casualtyPropertyRow.usedIn || damagedAssetRow.usedIn, dateAcquired: casualtyPropertyRow.dateAcquired || damagedAssetRow.dateAcquired || damagedAssetRow.datePlacedInService,
+      costOrOtherBasis: isAmountEntered(casualtyPropertyRow.costOrOtherBasis) ? casualtyPropertyRow.costOrOtherBasis : historyOfDamagedAsset.basisWithoutDepreciation, depreciation: isAmountEntered(casualtyPropertyRow.depreciation) ? casualtyPropertyRow.depreciation : r2(depreciationTakenOnAsset),
+      isDepreciableRealProperty: casualtyPropertyRow.isDepreciableRealProperty || isDepreciableRealProperty(damagedAssetRow),
+      additionalDepreciation: isAmountEntered(casualtyPropertyRow.additionalDepreciation) ? casualtyPropertyRow.additionalDepreciation : historyOfDamagedAsset.additionalDepreciationTaken,
+    };
+    rowsAsFilled[casualtyPropertyRow.id] = casualtyAsFilled;
+    if (casualtyPropertyRow.totallyDestroyedOrStolen) return;
+    const { gain, loss } = propertyGainOrLoss(casualtyAsFilled, true);
+    assetEventsOfYear.basisChangeByAsset[keyOfDamagedAsset] = r2((assetEventsOfYear.basisChangeByAsset[keyOfDamagedAsset] || 0) - positive(casualtyPropertyRow.reimbursement) - loss + gain);
+  });
+  return { assetEventsOfYear, casualtyPropertyRows: casualtyPropertyRows.map(casualtyPropertyRow => rowsAsFilled[casualtyPropertyRow.id] || casualtyPropertyRow), notesOnDamagedAssets };
 }
 
 export function computeForm4684(year: TaxYear, rows: CasualtyPropertyRow[]): Form4684Result {

@@ -29,7 +29,8 @@ import { hasSavingsBondFacts } from './form8815.js';
 import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
 import { irsMailingAddressesFor } from './irs-mailing-addresses.js';
 import { AMENDED_RETURN_FILING_NOTICE, form1040WorksheetPageHtml, form1040WorksheetRows, form1040WorksheetTableRowsHtml } from './form1040-worksheet.js';
-import { PAYMENT_PLAN_FIELDS, REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, EARLIER_YEAR_RECOVERY_FIELDS, LAST_YEAR_STATE_TAX_PAYMENT_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, SE_PLAN_TYPE_NAMES, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CARRYFORWARD_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, DEPRECIABLE_ASSET_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_4562_FACT_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { AMORTIZED_COST_FIELDS, AMORTIZED_COST_LINES, amortizationTotalLines, DEPRECIABLE_ASSET_FIELDS, DEPRECIABLE_ASSET_LINES, FORM_4562_FACT_FIELDS, form4562WorksheetLines, titleOfAssetWorksheet } from './form-4562-ui.js';
+import { PAYMENT_PLAN_FIELDS, REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, EARLIER_YEAR_RECOVERY_FIELDS, LAST_YEAR_STATE_TAX_PAYMENT_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, SE_PLAN_TYPE_NAMES, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CARRYFORWARD_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4331,7 +4332,7 @@ class TaxApp {
         ensure('form-8815-savings-bonds', hasSavingsBondFacts(this.state.otherIncome?.savingsBondFacts));
         ensure('form-4797-business-property-sales', (this.state.otherIncome?.form4797Sales || []).length > 0 || hasForm4797Facts(this.state.otherIncome?.form4797Facts));
         ensure('itemized-casualty', (this.state.otherIncome?.casualtyProperties || []).length > 0);
-        ensure('form-4562-depreciation', (this.state.otherIncome?.depreciableAssets || []).length > 0 || (Number(this.state.otherIncome?.form4562Facts?.section179Carryover) || 0) > 0);
+        ensure('form-4562-depreciation', (this.state.otherIncome?.depreciableAssets || []).length > 0 || (this.state.otherIncome?.amortizedCosts || []).length > 0 || (Number(this.state.otherIncome?.form4562Facts?.section179Carryover) || 0) > 0);
         ensure('schedule-e-rental', Boolean((this.state.otherIncome?.rentalProperties || []).length > 0 ||
             (Number(this.state.otherIncome?.scheduleERental?.grossRents) || 0) !== 0 ||
             (Number(this.state.otherIncome?.scheduleERental?.expenses) || 0) !== 0 ||
@@ -5022,7 +5023,7 @@ class TaxApp {
             const farms = this.state.otherIncome?.scheduleFFarms || [];
             const figured = this.figureReturn().scheduleF || [];
             inputsHtml = `${renderDocList('schedulef', 'Farms (Schedule F, cash method)', farms, SCHEDULE_F_FARM_FIELDS, '+ Add farm')}
-        <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation panel and choose this farm.</div>
+        <div class="w2-extra-hint">Farm machinery, buildings and breeding stock: enter each asset in the Depreciation and Amortization panel and choose this farm.</div>
         ${figured.map(f => `<div class="w2-extra-hint">${escapeHtml(f.name)}: gross income (line 9) ${formatCurrencyExact(f.lines['9'])}, expenses (line 33) ${formatCurrencyExact(f.lines['33'])}, line 34 ${formatCurrencyExact(f.netProfit)} to Schedule 1 line 6 and Schedule SE line 1a.${f.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>`).join('')}`;
         }
         else if (entry.key === 'form-461-business-loss-limit') {
@@ -5084,10 +5085,10 @@ class TaxApp {
         else if (entry.key === 'form-4797-business-property-sales') {
             // Form 4797 (WP-F8): one row for each sale; a sold Form 4562 asset gives its cost, dates and depreciation.
             const sales = this.state.otherIncome?.form4797Sales || [];
-            const assetOptions = [['', 'Not in the Depreciation panel'],
+            const assetOptions = [['', 'Not in the Depreciation and Amortization panel'],
                 ...(this.state.otherIncome?.depreciableAssets || []).map(a => [String(a.id), a.description || `asset ${a.id}`])];
             const saleFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: businessFarmAndRentalOptions('The asset\'s business, or none of these') },
-                { key: 'depreciableAssetId', label: 'Asset in the Depreciation panel', kind: 'select', options: assetOptions }, ...BUSINESS_PROPERTY_SALE_FIELDS];
+                { key: 'depreciableAssetId', label: 'Asset in the Depreciation and Amortization panel', kind: 'select', options: assetOptions }, ...BUSINESS_PROPERTY_SALE_FIELDS];
             const f4797 = this.figureReturn().form4797;
             inputsHtml = `${renderDocList('form4797sale', 'Sales of business property (Form 4797)', sales, saleFields, '+ Add sale')}
         ${renderDocList('form4797facts', 'Form 4797 amounts from earlier years and other forms', [((_m = this.state.otherIncome).form4797Facts ?? (_m.form4797Facts = {}))], FORM_4797_FACT_FIELDS, '', undefined, true)}
@@ -5095,15 +5096,26 @@ class TaxApp {
         ${f4797 ? `<div class="w2-extra-hint">Form 4797: ${formatCurrencyExact(f4797.longTermCapitalGain)} to Schedule D line 11, ${formatCurrencyExact(f4797.scheduleOneLine4)} to Schedule 1 line 4, unrecaptured section 1250 gain ${formatCurrencyExact(f4797.unrecaptured1250Worksheet['9'] || 0)}.${f4797.sales.map(s => ` ${escapeHtml(s.description)}: gain or loss ${formatCurrencyExact(s.gain)}, ${formatCurrencyExact(s.ordinaryRecapture + s.ordinaryGainOrLoss)} of it ordinary (${s.firstEntry}).`).join('')}${f4797.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
         }
         else if (entry.key === 'form-4562-depreciation') {
-            // Form 4562 (WP-F8): each asset names the Schedule C business or rental property it serves.
-            const assets = this.state.otherIncome?.depreciableAssets || [];
+            // Form 4562: each asset and amortized cost names the business, farm, rental property or job it serves.
             const usedInOptions = businessFarmAndRentalOptions('Choose the business, farm or rental property');
-            const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: usedInOptions }, ...DEPRECIABLE_ASSET_FIELDS];
-            const f4562 = this.figureReturn().form4562;
-            inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', assets, assetFields, '+ Add asset')}
+            const employeeJobOptions = (this.state.adjustments?.employeeBusinessExpenseForms || []).map((employeeExpenseForm, i) => [`employee:${employeeExpenseForm.id}`, `Form 2106: job ${i + 1}`]);
+            const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: [...usedInOptions, ...employeeJobOptions] }, ...DEPRECIABLE_ASSET_FIELDS];
+            const amortizedCostFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: [...usedInOptions, ['timber', 'Timber held outside a business (Schedule 1 line 24d)']] }, ...AMORTIZED_COST_FIELDS];
+            const { form4562, amortizationOfYear: figuredAmortizationOfYear } = this.figureReturn();
+            const figuredCostNote = (indexOfAmortizedCost) => {
+                const figuredAmortizedCost = figuredAmortizationOfYear?.figuredAmortizedCosts.find(amortizedCostToMatch => amortizedCostToMatch.id === this.state.otherIncome.amortizedCosts?.[indexOfAmortizedCost]?.id);
+                return figuredAmortizedCost ? `Code section ${figuredAmortizedCost.codeSectionOfCost}, from ${figuredAmortizedCost.firstMonthAmortized}: ${formatCurrencyExact(figuredAmortizedCost.deductionThisYear)} this year.` : '';
+            };
+            inputsHtml = `${renderDocList('depreciableasset', 'Depreciable assets (Form 4562)', (this.state.otherIncome?.depreciableAssets || []), assetFields, '+ Add asset')}
+        ${renderDocList('amortizedcost', `Costs to amortize (${this.state.year >= 2026 ? 'Form 4562-B' : 'Form 4562 Part VI'})`, (this.state.otherIncome?.amortizedCosts || []), amortizedCostFields, '+ Add cost', figuredCostNote)}
         ${renderDocList('form4562facts', 'Form 4562 amounts from last year', [((_o = this.state.otherIncome).form4562Facts ?? (_o.form4562Facts = {}))], FORM_4562_FACT_FIELDS, '', undefined, true)}
-        <div class="w2-extra-hint">Add the business (Business Expenses), the farm (Farm by Line) or the rental property (Rental Real Estate) first. Its depreciation then comes from here and the amount typed there is ignored.</div>
-        ${f4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(f4562.lines['12'])} (carried to next year ${formatCurrencyExact(f4562.lines['13'])}), special allowance ${formatCurrencyExact(f4562.lines['14'])}, MACRS ${formatCurrencyExact(f4562.lines['17'] + f4562.lines['19'])}${f4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(f4562.lines['22'])}.${f4562.notes.map(n => ' ' + escapeHtml(n)).join('')}</div>` : ''}`;
+        <div class="w2-extra-hint">Add the business (Business Expenses), the farm (Farm by Line), the rental property (Rental Real Estate) or the job (Employee Business Expenses) first. Its depreciation then comes from here and the amount typed there is ignored. A vehicle used in a job goes in the Employee Business Expenses panel.</div>
+        ${form4562 ? `<div class="w2-extra-hint">Form 4562: section 179 ${formatCurrencyExact(form4562.lines['12'])} (carried to next year ${formatCurrencyExact(form4562.lines['13'])}), special allowance ${formatCurrencyExact(form4562.lines['14'] + form4562.lines['25'])}, other depreciation ${formatCurrencyExact(form4562.lines['22'] - form4562.lines['12'] - form4562.lines['14'] - form4562.lines['25'])}${form4562.midQuarterConvention ? ' (mid-quarter convention)' : ''}; line 22 ${formatCurrencyExact(form4562.lines['22'])}.</div>` : ''}
+        ${[...(form4562?.notes || []), ...(figuredAmortizationOfYear?.notesOnAmortization || [])].map(textOfNote => `<div class="w2-extra-hint">${escapeHtml(textOfNote)}</div>`).join('')}
+        ${renderFiguredWorksheet('Form 4562, line by line', form4562WorksheetLines(this.state.year, this.state.filingStatus === 'married_separate', form4562?.lines), form4562?.lines)}
+        ${(form4562?.assets || []).map(figuredDepreciableAsset => renderFiguredWorksheet(titleOfAssetWorksheet(figuredDepreciableAsset), DEPRECIABLE_ASSET_LINES, figuredDepreciableAsset.workingOfAsset)).join('')}
+        ${renderFiguredWorksheet(this.state.year >= 2026 ? 'Form 4562-B, line by line' : 'Form 4562 Part VI, line by line', amortizationTotalLines(this.state.year), figuredAmortizationOfYear?.amortizationFormLines)}
+        ${(figuredAmortizationOfYear?.figuredAmortizedCosts || []).map(figuredAmortizedCost => renderFiguredWorksheet(`${figuredAmortizedCost.description}: amortization`, AMORTIZED_COST_LINES, figuredAmortizedCost.workingOfCost)).join('')}`;
         }
         else if (entry.key === 's1a-tips') {
             const tips = this.figureReturn().additionalDeductionsCalc.tips;
@@ -5331,7 +5343,9 @@ class TaxApp {
             const casualtyRows = this.state.otherIncome?.casualtyProperties || [];
             const r = this.figureReturn();
             const f = r.form4684;
-            const casualtyFields = [...CASUALTY_PROPERTY_FIELDS, { key: 'usedIn', label: 'Business property: used in', kind: 'select', options: businessFarmAndRentalOptions('None of these') }];
+            const casualtyFields = [...CASUALTY_PROPERTY_FIELDS,
+                { key: 'damagedAssetId', label: 'Business property: asset in the Depreciation and Amortization panel', kind: 'select', options: [['', 'Not in that panel'], ...(this.state.otherIncome?.depreciableAssets || []).map(depreciableAssetRow => [String(depreciableAssetRow.id), depreciableAssetRow.description || `asset ${depreciableAssetRow.id}`])] },
+                { key: 'usedIn', label: 'Business property: used in', kind: 'select', options: businessFarmAndRentalOptions('None of these') }];
             inputsHtml = `${!f?.hasPersonalProperty ? `<div class="panel-multi-inputs">${numBox(entry.inputIds[0], 'Casualty loss as one amount (Form 4684 line 18 figured elsewhere; used until a personal property is entered)')}${numBox(entry.inputIds[1], 'Net qualified disaster loss as one amount (Form 4684 line 15)')}</div>` : ''}
         ${renderDocList('casualtyproperty', 'Property lost, damaged or stolen (Form 4684)', casualtyRows, casualtyFields, '+ Add property')}
         ${f?.hasPersonalProperty ? `<div class="w2-extra-hint">Personal property: gains (line 13) ${formatCurrencyExact(f.lines['13'])}, losses (line 14) ${formatCurrencyExact(f.lines['14'])}; net qualified disaster loss ${formatCurrencyExact(f.netQualifiedDisasterLoss)}, loss after 10% of AGI (line 18) ${formatCurrencyExact(f.lines['18'] || 0)}, net gain to Schedule D ${formatCurrencyExact(f.shortTermGain + f.longTermGain)}.</div>` : ''}
@@ -5568,6 +5582,7 @@ class TaxApp {
         bindDocList('form4797sale', () => { var _a; return ((_a = this.state.otherIncome).form4797Sales ?? (_a.form4797Sales = [])); }, id => ({ id, dateSold: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form4797facts', () => { var _a; return [((_a = this.state.otherIncome).form4797Facts ?? (_a.form4797Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('depreciableasset', () => { var _a; return ((_a = this.state.otherIncome).depreciableAssets ?? (_a.depreciableAssets = [])); }, id => ({ id, recoveryPeriod: '7', datePlacedInService: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('amortizedcost', () => { var _a; return ((_a = this.state.otherIncome).amortizedCosts ?? (_a.amortizedCosts = [])); }, id => ({ id, dateAmortizationBegins: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form4562facts', () => { var _a; return [((_a = this.state.otherIncome).form4562Facts ?? (_a.form4562Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('rentalproperty', () => { var _a; return ((_a = this.state.otherIncome).rentalProperties ?? (_a.rentalProperties = [])); }, id => ({ id, propertyType: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form1116income', () => { var _a; return ((_a = this.state.dependents).form1116IncomeRows ?? (_a.form1116IncomeRows = [])); }, id => ({ id, category: 'general' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5879,6 +5894,7 @@ class TaxApp {
                 break;
             case 'form-4562-depreciation':
                 this.state.otherIncome.depreciableAssets = undefined;
+                this.state.otherIncome.amortizedCosts = undefined;
                 this.state.otherIncome.form4562Facts = undefined;
                 break;
             case 'schedule-e-rental':

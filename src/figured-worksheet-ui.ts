@@ -47,7 +47,7 @@ export function renderFiguredWorksheet(titleOfWorksheet: string, linesOfWorkshee
   return renderedWorksheetLines.length === 0 ? '' : `<details class="sub-advanced-details figured-worksheet"><summary>${escapeTextForHtml(titleOfWorksheet)}</summary><ul class="figured-worksheet-lines">${renderedWorksheetLines.join('')}</ul></details>`;
 }
 
-const describeWorksheetLine = (keyOfLine: string, nameOfLine: string, formulaOfLine?: string | string[], unitOfLine?: 'number' | 'percent'): WorksheetLineShown => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
+export const describeWorksheetLine = (keyOfLine: string, nameOfLine: string, formulaOfLine?: string | string[], unitOfLine?: 'number' | 'percent'): WorksheetLineShown => ({ keyOfLine, nameOfLine, formulaOfLine, unitOfLine });
 
 /** Pub. 525 Worksheet 2, and the refigured tax of that year. */
 export const RECOVERY_WORKSHEET_LINES: WorksheetLineShown[] = [

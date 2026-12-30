@@ -291,6 +291,17 @@ const PAIRS: InputPair[] = [
     olderForm: figured => ({ otherIncome: { rentalProperties: [{ id: 1, address: '1 Main St', propertyState: 'HOME', propertyType: '1', fairRentalDays: 365, rentsReceived: 14000, repairs: 3000, depreciation: figured.scheduleECalc.depreciation }] } }),
   },
   {
+    name: 'reforestation costs: line 24d amount / amortized costs',
+    newerForm: () => ({ otherIncome: { amortizedCosts: [{ id: 1, description: 'Seedlings', usedIn: 'timber', kindOfAmortizedCost: 'reforestationCosts', costToAmortize: 18400, dateAmortizationBegins: '2023-04-10' }] } }),
+    olderForm: figured => ({ adjustments: { otherAdjustmentItems: [{ id: 1, line: '24d', amount: adjustmentLine(figured, '24d') }] } }),
+  },
+  {
+    name: 'rental amortization: other expenses / amortized costs',
+    newerForm: () => ({ otherIncome: { rentalProperties: [{ id: 1, address: '1 Main St', propertyState: 'HOME', propertyType: '1', fairRentalDays: 365, rentsReceived: 14000, repairs: 3000 }],
+      amortizedCosts: [{ id: 1, description: 'Lease', usedIn: 'rental:1', kindOfAmortizedCost: 'leaseAcquisitionCosts', costToAmortize: 6000, monthsOfAmortization: 60, dateAmortizationBegins: '2023-01-01' }] } }),
+    olderForm: figured => ({ otherIncome: { rentalProperties: [{ id: 1, address: '1 Main St', propertyState: 'HOME', propertyType: '1', fairRentalDays: 365, rentsReceived: 14000, repairs: 3000, otherExpenses: figured.amortizationOfYear?.amortizationFormLines[figured.amortizationOfYear.amortizationFormLines['44'] === undefined ? '3' : '44'] }] } }),
+  },
+  {
     name: 'pension: taxable amount only / gross distribution on Form 1099-R',
     newerForm: () => ({ extraSources: [{ id: 75, type: '1099-R', payer: 'Plan', amount: 7000, grossDistribution: 7000, distributionCode: '7' }] }),
     olderForm: () => ({ extraSources: [{ id: 75, type: '1099-R', payer: 'Plan', amount: 7000, distributionCode: '7' }] }),

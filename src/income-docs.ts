@@ -875,7 +875,7 @@ export const MILEAGE_RATE: Record<TaxYear, { first: number; second: number }> = 
  * and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with some investment not at risk needs
  * Form 6198).
  */
-export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, itemizes = false): ScheduleCResult {
+export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, itemizes = false, amortizationOfBusiness = 0): ScheduleCResult {
   const L: Record<string, number> = {};
   const notes: string[] = [];
   L['1'] = r2(pos(b.otherReceipts) + linkedReceipts + (b.statutoryEmployee ? statutoryWages : 0));
@@ -911,7 +911,9 @@ export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: Per
     'vehicleLoanInterest', 'otherInterest', 'legal', 'office', 'pensionPlans', 'rentVehicles', 'rentOther', 'repairs', 'supplies', 'taxesLicenses',
     'travel', 'meals', 'utilities', 'wages', 'energyEfficientBuildings', 'otherExpenses'] as const)
     .reduce((t, k) => t + pos(e[k]), 0);
-  L['28'] = r2(L['9'] + other);
+  // Line 27b (Part V): amortization, with the other expenses.
+  if (amortizationOfBusiness > 0) notes.push(`Line 27b (Part V): ${dollarsAndCents(amortizationOfBusiness)} of amortization is added to the other expenses.`);
+  L['28'] = r2(L['9'] + other + amortizationOfBusiness);
   L['29'] = r2(L['7'] - L['28']);
   const sqft = Math.min(300, pos(b.homeOfficeSquareFeet));
   let form8829: Form8829Result | undefined;
