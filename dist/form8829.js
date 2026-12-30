@@ -130,7 +130,7 @@ export function computeForm8829(factsOfForm8829) {
     linesOfForm8829['21b'] = amountInCents(rowOfTheHome.utilitiesIndirect);
     linesOfForm8829['22a'] = directAmountThatCounts(rowOfTheHome.otherExpensesDirect);
     linesOfForm8829['22b'] = amountInCents(rowOfTheHome.otherExpensesIndirect);
-    const totalOfColumn = (letterOfTheColumn) => r2(['16', '17', '18', '19', '20', '21', '22'].reduce((totalSoFar, lineNumber) => totalSoFar + linesOfForm8829[lineNumber + letterOfTheColumn], 0));
+    const totalOfColumn = (letterOfTheColumn) => r2(['16', '17', '18', '19', '20', '21', '22'].reduce((totalSoFar, numberOfTheLine) => totalSoFar + linesOfForm8829[numberOfTheLine + letterOfTheColumn], 0));
     linesOfForm8829['23a'] = totalOfColumn('a');
     linesOfForm8829['23b'] = totalOfColumn('b');
     if (shareOfDirectCounted !== 1)

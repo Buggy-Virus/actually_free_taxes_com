@@ -102,8 +102,8 @@ class ReturnTyper:
             self.browser.click(selector)
             for _ in range(3):
                 self.browser.press('ArrowLeft')
-            for digit in month + day + year:
-                self.browser.type_text(digit)
+            for typed_digit_of_date in month + day + year:
+                self.browser.type_text(typed_digit_of_date)
                 time.sleep(0.03)  # as slowly as a person, so that a page drawn again between two digits is noticed
             self.browser.press('Tab')
             if self.browser.run('(s) => document.querySelector(s).value', selector) != value:

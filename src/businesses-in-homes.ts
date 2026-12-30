@@ -48,7 +48,7 @@ export interface BusinessesInHomesInput {
 }
 
 export interface FiguredBusinessesInHomes {
-  scheduleCs: ScheduleCResult[];
+  figuredScheduleCs: ScheduleCResult[];
   figuredHomesOfPersons: FiguredHomeOfPerson[];
   stateAndLocalTaxLimitUsed: number;
   propertiesWithBothUses: PropertyWithBothUses[];
@@ -171,7 +171,7 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
     });
   });
 
-  const scheduleCs = scheduleCsToLine29.map(figuredScheduleC => {
+  const figuredScheduleCs = scheduleCsToLine29.map(figuredScheduleC => {
     const rowOfTheBusiness = rowsOfTheBusinesses.find(rowToMatch => rowToMatch.id === figuredScheduleC.id)!;
     const homesOfBusiness = figuredHomesOfPersons.filter(figuredHomeOfPerson => figuredHomeOfPerson.businessesInHome.some(businessInHome => businessInHome.idOfTheBusiness === figuredScheduleC.id));
     const deductionTypedByFiler = r2(amount(rowOfTheBusiness.homeOfficeForm8829));
@@ -186,5 +186,5 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
     const firstForm8829OfBusiness = homesOfBusiness.find(figuredHomeOfPerson => figuredHomeOfPerson.form8829)?.form8829;
     return { ...figuredScheduleC, lines: { ...figuredScheduleC.lines, '30': deductionForHomes, '31': lineThirtyOne }, netProfit: lineThirtyOne, notes, ...(firstForm8829OfBusiness ? { form8829: firstForm8829OfBusiness } : {}) };
   });
-  return { scheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses };
+  return { figuredScheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses };
 }

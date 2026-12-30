@@ -129,7 +129,7 @@ export function figureBusinessesInHomes(input) {
             taxesTyped: amount(rowOfTheHome.realEstateTaxesIndirect), directTaxesTyped: r2(amount(rowOfTheHome.realEstateTaxesDirect) * shareOfDirectInBusiness),
         });
     });
-    const scheduleCs = scheduleCsToLine29.map(figuredScheduleC => {
+    const figuredScheduleCs = scheduleCsToLine29.map(figuredScheduleC => {
         const rowOfTheBusiness = rowsOfTheBusinesses.find(rowToMatch => rowToMatch.id === figuredScheduleC.id);
         const homesOfBusiness = figuredHomesOfPersons.filter(figuredHomeOfPerson => figuredHomeOfPerson.businessesInHome.some(businessInHome => businessInHome.idOfTheBusiness === figuredScheduleC.id));
         const deductionTypedByFiler = r2(amount(rowOfTheBusiness.homeOfficeForm8829));
@@ -148,5 +148,5 @@ export function figureBusinessesInHomes(input) {
         const firstForm8829OfBusiness = homesOfBusiness.find(figuredHomeOfPerson => figuredHomeOfPerson.form8829)?.form8829;
         return { ...figuredScheduleC, lines: { ...figuredScheduleC.lines, '30': deductionForHomes, '31': lineThirtyOne }, netProfit: lineThirtyOne, notes, ...(firstForm8829OfBusiness ? { form8829: firstForm8829OfBusiness } : {}) };
     });
-    return { scheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses };
+    return { figuredScheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses };
 }

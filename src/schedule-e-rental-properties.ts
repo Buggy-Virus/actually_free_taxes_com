@@ -65,7 +65,7 @@ export interface RentalPropertyResult {
   /** Pub. 527 Worksheet 5-1 lines, when the worksheet applies. */
   worksheet51?: Record<string, number>;
   /** The rental part of each expense, when the property also had personal use. */
-  dividedExpenses?: Record<string, number>;
+  expensesDividedByUse?: Record<string, number>;
   /** Pub. 527 Line 2b Worksheet, when the state and local tax limit may matter. */
   line2bWorksheet?: Record<string, number>;
   stateAndLocalTaxLimitUsed: number;
@@ -198,9 +198,9 @@ export function computeRentalProperty(row: RentalPropertyRow, contextOfProperty:
   const rentalUsePercent = Math.round(rentalUsePercentage * 1e8) / 1e6;
   const totalOfLines = (scheduleELines: string[]) => r2(scheduleELines.reduce((t, l) => t + rentalPart[l], 0));
   if (rentalUsePercentage < 1 || usedAsHome) {
-    base.dividedExpenses = { fairRentalDays, personalUseDays, rentalUsePercent };
-    DIVIDED_EXPENSE_LINES.forEach(l => { Object.assign(base.dividedExpenses!, { [`wholeExpense${l}`]: whole[l], [`rentalPart${l}`]: rentalPart[l] }); });
-    Object.assign(base.dividedExpenses, { operatingExpenses: totalOfLines(OPERATING_EXPENSE_LINES), directRentalExpenses: totalOfLines(DIRECT_RENTAL_EXPENSE_LINES) });
+    base.expensesDividedByUse = { fairRentalDays, personalUseDays, rentalUsePercent };
+    DIVIDED_EXPENSE_LINES.forEach(l => { Object.assign(base.expensesDividedByUse!, { [`wholeExpense${l}`]: whole[l], [`rentalPart${l}`]: rentalPart[l] }); });
+    Object.assign(base.expensesDividedByUse, { operatingExpenses: totalOfLines(OPERATING_EXPENSE_LINES), directRentalExpenses: totalOfLines(DIRECT_RENTAL_EXPENSE_LINES) });
   }
   if (rentalUsePercentage < 1 && !row.placeOfInterestAndTaxes && whole['12'] + whole['16'] > 0) {
     notes.push(`${label}: the personal part of its mortgage interest and taxes is not moved to Schedule A until you answer "Where these interest and tax amounts are entered".`);

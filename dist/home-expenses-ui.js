@@ -194,15 +194,15 @@ export const SIMPLIFIED_METHOD_WORKSHEET_LINES = [
     describeWorksheetLine('6b', 'Depreciation of an earlier Form 8829, kept for a later year'),
 ];
 /** Rental and personal parts of the expenses that serve both uses (Pub. 527 chapter 5, Dividing Expenses): those with an amount. */
-const dividedExpenseWorksheetLines = (dividedExpenses) => [
+const dividedExpenseWorksheetLines = (expensesDividedByUse) => [
     describeWorksheetLine('fairRentalDays', 'Days rented at a fair price', undefined, SHOWN_AS_NUMBER),
     describeWorksheetLine('personalUseDays', 'Days of personal use', undefined, SHOWN_AS_NUMBER),
     describeWorksheetLine('rentalUsePercent', 'Rental part of the use', '{fairRentalDays} ÷ ({fairRentalDays} + {personalUseDays})', SHOWN_AS_PERCENT),
-    ...DIVIDED_EXPENSE_LINES.filter(scheduleELine => dividedExpenses[`wholeExpense${scheduleELine}`] > 0).flatMap(scheduleELine => [
+    ...DIVIDED_EXPENSE_LINES.filter(scheduleELine => expensesDividedByUse[`wholeExpense${scheduleELine}`] > 0).flatMap(scheduleELine => [
         describeWorksheetLine(`wholeExpense${scheduleELine}`, `Expense of the year on Schedule E line ${scheduleELine}`),
         describeWorksheetLine(`rentalPart${scheduleELine}`, `Rental part of line ${scheduleELine}`, `{wholeExpense${scheduleELine}} × {rentalUsePercent}`),
     ]),
-    describeWorksheetLine('operatingExpenses', 'Operating expenses, rental part', ['7', '9', '14', '15', '17', '19'].filter(scheduleELine => dividedExpenses[`wholeExpense${scheduleELine}`] > 0).map(scheduleELine => `{rentalPart${scheduleELine}}`).join(' + ') || undefined),
+    describeWorksheetLine('operatingExpenses', 'Operating expenses, rental part', ['7', '9', '14', '15', '17', '19'].filter(scheduleELine => expensesDividedByUse[`wholeExpense${scheduleELine}`] > 0).map(scheduleELine => `{rentalPart${scheduleELine}}`).join(' + ') || undefined),
     describeWorksheetLine('directRentalExpenses', 'Expenses only for renting, in full: lines 5, 6, 8, 10, 11 and 13'),
 ];
 /** Pub. 527 Worksheet 5-1. */
@@ -271,7 +271,7 @@ export function worksheetsOfHome(figuredHomeOfPerson, taxReturnYear) {
 export function worksheetsOfRental(figuredRentalProperty) {
     const jointVentureToShow = jointVentureLines(figuredRentalProperty);
     return [
-        { titleOfWorksheet: `${figuredRentalProperty.label}: rental part of the expenses`, linesOfWorksheet: dividedExpenseWorksheetLines(figuredRentalProperty.dividedExpenses || {}), figuredLineAmounts: figuredRentalProperty.dividedExpenses },
+        { titleOfWorksheet: `${figuredRentalProperty.label}: rental part of the expenses`, linesOfWorksheet: dividedExpenseWorksheetLines(figuredRentalProperty.expensesDividedByUse || {}), figuredLineAmounts: figuredRentalProperty.expensesDividedByUse },
         { titleOfWorksheet: `${figuredRentalProperty.label}: Pub. 527 Worksheet 5-1`, linesOfWorksheet: WORKSHEET_5_1_LINES, figuredLineAmounts: figuredRentalProperty.worksheet51 },
         { titleOfWorksheet: `${figuredRentalProperty.label}: Pub. 527 Line 2b Worksheet`, linesOfWorksheet: LINE_2B_WORKSHEET_LINES, figuredLineAmounts: figuredRentalProperty.line2bWorksheet },
         { titleOfWorksheet: `${figuredRentalProperty.label}: qualified joint venture, each spouse's lines`, linesOfWorksheet: jointVentureToShow?.linesOfJointVenture || [], figuredLineAmounts: jointVentureToShow?.amountsOfJointVenture },

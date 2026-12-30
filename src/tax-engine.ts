@@ -2142,7 +2142,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       return (salesGainOfActivity ? salesGainOfActivity.partIBeforeLimit + salesGainOfActivity.partIIBeforeLimit : 0) + (casualtyGainOfActivity ? casualtyGainOfActivity.ordinary + casualtyGainOfActivity.capital : 0);
     };
     const activelyManagedFarms = farmRows.filter(farmOfTheReturn => !farmOfTheReturn.didNotMateriallyParticipate);
-    const businessIncomeAfterDepreciation = (depreciationBesidesSection179: Record<string, number>) => r2(totalW2Wages + figureScheduleCs(() => 0, keyOfActivity => depreciationBesidesSection179[keyOfActivity]).scheduleCs
+    const businessIncomeAfterDepreciation = (depreciationBesidesSection179: Record<string, number>) => r2(totalW2Wages + figureScheduleCs(() => 0, keyOfActivity => depreciationBesidesSection179[keyOfActivity]).figuredScheduleCs
       .reduce((totalSoFarAdded, figuredScheduleC) => totalSoFarAdded + figuredScheduleC.netProfit + businessPropertyGain(`business:${figuredScheduleC.id}`), 0) + computeScheduleFs(activelyManagedFarms, { year, ownerOf: farmOwner, depreciationFromForm4562: idOfTheFarm => depreciationBesidesSection179[`farm:${idOfTheFarm}`], amortizationOfFarm: idOfTheFarm => amortizationOfActivity(`farm:${idOfTheFarm}`) })
       .reduce((totalSoFarAdded, farmOfTheReturn) => totalSoFarAdded + farmOfTheReturn.netProfit, 0) + activelyManagedFarms.reduce((totalSoFarAdded, farmOfTheReturn) => totalSoFarAdded + businessPropertyGain(`farm:${farmOfTheReturn.id}`), 0)
       + extraSources.filter(sourceOrSaleRow => sourceOrSaleRow.type === 'Schedule K-1' && !sourceOrSaleRow.k1Passive && !sourceOrSaleRow.k1NotTradeOrBusiness).reduce((totalSoFarAdded, sourceOrSaleRow) => totalSoFarAdded + (Number(sourceOrSaleRow.amount) || 0), 0));
@@ -2191,7 +2191,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     statutoryWagesOfBusiness[rowOfTheBusiness.id] = rowOfTheBusiness.statutoryEmployee && !statutoryInBusiness[ownerOfBusiness] ? w2Summary.statutoryWages[ownerOfBusiness] : 0;
     if (rowOfTheBusiness.statutoryEmployee) statutoryInBusiness[ownerOfBusiness] = true;
   });
-  const { scheduleCs: scheduleC, figuredHomesOfPersons, stateAndLocalTaxLimitUsed: taxLimitUsedByHomes, propertiesWithBothUses } = figureScheduleCs(rowOfTheBusiness => statutoryWagesOfBusiness[rowOfTheBusiness.id], depreciationOfActivity);
+  const { figuredScheduleCs: scheduleC, figuredHomesOfPersons, stateAndLocalTaxLimitUsed: taxLimitUsedByHomes, propertiesWithBothUses } = figureScheduleCs(rowOfTheBusiness => statutoryWagesOfBusiness[rowOfTheBusiness.id], depreciationOfActivity);
   scheduleC.forEach((c, indexOfBusiness) => {
     const b = businesses[indexOfBusiness];
     const { owner } = c;
