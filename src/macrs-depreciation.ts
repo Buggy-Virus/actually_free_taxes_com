@@ -14,7 +14,8 @@
  * - Pub. 225 (2026) chapter 7: farm recovery periods and the 200% method for 3- to 10-year farm property placed in
  *   service after 2017.
  */
-import { amountNotBelowZero, isAmountEntered, roundToWholeCents } from './entered-amounts.js';
+import { amountNotBelowZero, roundToWholeCents } from './entered-amounts.js';
+import { rulesOfPropertyKind } from './depreciable-property-kinds.js';
 import type { MacrsPercentageTables, MacrsPercentagesByPeriod } from './macrs-percentage-tables.js';
 import { getRateTable, registerRateTable } from './rate-tables.js';
 import type { DepreciableAssetRow } from './types.js';
@@ -120,34 +121,16 @@ export const mayNeedOtherPercentageTables = (depreciableAssetRow: DepreciableAss
 registerRateTable(PERCENTAGE_TABLES_ID, () => import('./macrs-percentage-tables.js').then(percentageTablesModule => percentageTablesModule.TABLE),
   inputsOfTheReturn => (inputsOfTheReturn.otherIncome?.depreciableAssets || []).some(mayNeedOtherPercentageTables));
 
-type PropertyKindForDepreciation = NonNullable<DepreciableAssetRow['propertyKindForDepreciation']>;
-
-/** Listed property (IRC 280F(d)(4)): vehicles, and property used for entertainment, recreation or amusement. */
-export const isPassengerAutomobile = (depreciableAssetRow: DepreciableAssetRow): boolean => depreciableAssetRow.propertyKindForDepreciation === 'passengerCar' || depreciableAssetRow.propertyKindForDepreciation === 'lightTruckOrVan';
-export const isListedProperty = (depreciableAssetRow: DepreciableAssetRow): boolean => isPassengerAutomobile(depreciableAssetRow)
-  || depreciableAssetRow.propertyKindForDepreciation === 'heavySportUtilityVehicle' || depreciableAssetRow.propertyKindForDepreciation === 'otherListedProperty';
-/** Its depreciation isn't MACRS: the filer types it, for line 15 or 16. */
-export const isDepreciationTypedForAsset = (depreciableAssetRow: DepreciableAssetRow): boolean => depreciableAssetRow.propertyKindForDepreciation === 'methodNotBasedOnYears' || depreciableAssetRow.propertyKindForDepreciation === 'otherDepreciation';
-
-/** The kinds that have one recovery period, whatever period was chosen beside them. */
-const RECOVERY_PERIOD_OF_KIND: Partial<Record<PropertyKindForDepreciation, NonNullable<DepreciableAssetRow['recoveryPeriod']>>> = {
-  qualifiedImprovementProperty: '15', buildingSystemOrRoof: '39', fruitOrNutTreeOrVine: '10', passengerCar: '5', lightTruckOrVan: '5',
-  heavySportUtilityVehicle: '5', qualifiedProductionProperty: '39', computerSoftware: '3',
-};
-export const hasOwnRecoveryPeriod = (propertyKindToCheck: string | undefined): boolean => !!RECOVERY_PERIOD_OF_KIND[(propertyKindToCheck || '') as PropertyKindForDepreciation];
-
 /** The property class under GDS, before the shorter periods of Indian reservation property. */
 export function propertyClassOfAsset(depreciableAssetRow: DepreciableAssetRow): string {
-  // Improvements to the inside of a nonresidential building placed in service before 2018 are 39-year property here.
-  if (depreciableAssetRow.propertyKindForDepreciation === 'qualifiedImprovementProperty' && yearOfDate(depreciableAssetRow.datePlacedInService) < 2018) return '39';
-  return RECOVERY_PERIOD_OF_KIND[(depreciableAssetRow.propertyKindForDepreciation || '') as PropertyKindForDepreciation] || depreciableAssetRow.recoveryPeriod || '7';
+  const { onlyRecoveryPeriod, recoveryPeriodBefore2018 } = rulesOfPropertyKind(depreciableAssetRow);
+  if (recoveryPeriodBefore2018 && yearOfDate(depreciableAssetRow.datePlacedInService) < 2018) return recoveryPeriodBefore2018;
+  return onlyRecoveryPeriod || depreciableAssetRow.recoveryPeriod || '7';
 }
 
 const MID_MONTH_CLASSES = ['27.5', '31.5', '39', '50'];
 /** Buildings, and railroad gradings and tunnel bores: the mid-month convention, and out of the mid-quarter test. */
 export const usesMidMonthConvention = (depreciableAssetRow: DepreciableAssetRow): boolean => MID_MONTH_CLASSES.includes(propertyClassOfAsset(depreciableAssetRow));
-/** Straight line over months, not MACRS. */
-export const isComputerSoftware = (depreciableAssetRow: DepreciableAssetRow): boolean => depreciableAssetRow.propertyKindForDepreciation === 'computerSoftware';
 export const SOFTWARE_AMORTIZATION_MONTHS = 36;
 
 /** Pub. 946, Indian reservation property placed in service before 2022. */
@@ -166,9 +149,8 @@ export interface AssetDepreciationMethod {
 /** Recovery period under the alternative system; 0 when it depends on the class life and isn't entered. */
 export function alternativeRecoveryYearsOfAsset(depreciableAssetRow: DepreciableAssetRow): number {
   if (amountNotBelowZero(depreciableAssetRow.alternativeRecoveryYears) > 0) return amountNotBelowZero(depreciableAssetRow.alternativeRecoveryYears);
-  if (isListedProperty(depreciableAssetRow) && depreciableAssetRow.propertyKindForDepreciation !== 'otherListedProperty') return 5;
-  if (depreciableAssetRow.propertyKindForDepreciation === 'fruitOrNutTreeOrVine') return 20;
-  if (depreciableAssetRow.propertyKindForDepreciation === 'qualifiedImprovementProperty' && propertyClassOfAsset(depreciableAssetRow) === '15') return 20;
+  const { alternativeSystemYears, onlyRecoveryPeriod } = rulesOfPropertyKind(depreciableAssetRow);
+  if (alternativeSystemYears && propertyClassOfAsset(depreciableAssetRow) === onlyRecoveryPeriod) return alternativeSystemYears;
   switch (propertyClassOfAsset(depreciableAssetRow)) {
     case '27.5': return yearOfDate(depreciableAssetRow.datePlacedInService) >= 2018 ? 30 : 40;
     case '31.5': case '39': return 40;
@@ -185,8 +167,7 @@ export function depreciationMethodOfAsset(depreciableAssetRow: DepreciableAssetR
   }
   const propertyClassUnderGds = propertyClassOfAsset(depreciableAssetRow);
   const yearsOfRecoveryPeriod = Number(hasIndianReservationPeriod(depreciableAssetRow) ? INDIAN_RESERVATION_PERIODS[propertyClassUnderGds] : propertyClassUnderGds);
-  const isStraightLineClass = !PERSONAL_PROPERTY_PERIODS.includes(propertyClassUnderGds) || depreciableAssetRow.propertyKindForDepreciation === 'fruitOrNutTreeOrVine'
-    || depreciableAssetRow.propertyKindForDepreciation === 'qualifiedImprovementProperty' || isComputerSoftware(depreciableAssetRow);
+  const isStraightLineClass = !PERSONAL_PROPERTY_PERIODS.includes(propertyClassUnderGds) || !!rulesOfPropertyKind(depreciableAssetRow).usesStraightLineOnly;
   if (isStraightLineClass || methodFilerChose === 'straightLine') return { yearsOfRecoveryPeriod, decliningBalanceRate: 0, isAlternativeSystem: false };
   const isFarmPropertyBefore2018 = (depreciableAssetRow.usedIn || '').startsWith('farm:') && yearOfDate(depreciableAssetRow.datePlacedInService) >= 1989 && yearOfDate(depreciableAssetRow.datePlacedInService) < 2018;
   const usesLowerRate = propertyClassUnderGds === '15' || propertyClassUnderGds === '20' || methodFilerChose === 'decliningBalance150' || isFarmPropertyBefore2018;
@@ -290,8 +271,10 @@ export interface YearOfDepreciationFacts {
   dateAssetPlaced: string;
   dateSoldInYear?: string;
   shortTaxYear?: ShortTaxYearDates;
+  /** The basis left on January 1; empty: figured with the tables from the years before. */
+  adjustedBasisBeforeYear?: number;
   /** The three below are for an asset whose tables can't be used: see DepreciableAssetRow. */
-  adjustedBasisEntered?: number;
+  areTablesNoLongerUsed?: boolean;
   recoveryYearsLeftEntered?: number;
   basisChangeInYear?: number;
 }
@@ -312,11 +295,10 @@ export function figureYearOfDepreciation(factsOfTheYear: YearOfDepreciationFacts
   const numberOfRecoveryYear = yearToBeFigured - yearAssetPlaced + 1;
   if (yearsOfRecoveryPeriod <= 0 || numberOfRecoveryYear < 1) return { depreciationForYear: 0 };
   const basisChangeInYear = Number(factsOfTheYear.basisChangeInYear) || 0;
-  const isAdjustedBasisEntered = isAmountEntered(factsOfTheYear.adjustedBasisEntered) && numberOfRecoveryYear > 1;
   const percentThisYear = percentageFromTables(methodOfDepreciation, numberOfRecoveryYear, monthOfDate(dateAssetPlaced), conventionForAsset);
   if (percentThisYear === 'tableNotLoaded') return { depreciationForYear: 0, isTableMissing: true };
 
-  if (percentThisYear !== 'notInTables' && basisChangeInYear === 0 && !isAdjustedBasisEntered && !shortTaxYear) {
+  if (percentThisYear !== 'notInTables' && basisChangeInYear === 0 && !factsOfTheYear.areTablesNoLongerUsed && !shortTaxYear) {
     const { percentOfBasis } = percentThisYear;
     const depreciationOfFullYear = roundToWholeCents(basisForDepreciation * percentOfBasis / 100);
     if (!dateSoldInYear) return { depreciationForYear: depreciationOfFullYear, percentFromTable: percentOfBasis };
@@ -326,7 +308,7 @@ export function figureYearOfDepreciation(factsOfTheYear: YearOfDepreciationFacts
 
   // Without the tables: the adjusted basis times the rate, times the part of the year in service.
   let adjustedBasisBeforeYear = basisForDepreciation;
-  if (isAdjustedBasisEntered) adjustedBasisBeforeYear = amountNotBelowZero(factsOfTheYear.adjustedBasisEntered);
+  if (factsOfTheYear.adjustedBasisBeforeYear !== undefined) adjustedBasisBeforeYear = factsOfTheYear.adjustedBasisBeforeYear;
   else {
     for (let yearBeforeThis = yearAssetPlaced; yearBeforeThis < yearToBeFigured; yearBeforeThis++) {
       const figuredEarlierYear = figureYearOfDepreciation({ methodOfDepreciation, conventionForAsset, basisForDepreciation, dateAssetPlaced }, yearBeforeThis);
@@ -356,10 +338,12 @@ export function figureYearOfDepreciation(factsOfTheYear: YearOfDepreciationFacts
   };
 }
 
+const softwareMonthsBeforeYear = (dateAssetPlaced: string, yearToBeFigured: number) => Math.max(0, (yearToBeFigured - yearOfDate(dateAssetPlaced)) * 12 - (monthOfDate(dateAssetPlaced) - 1));
+/** Months of the 36 left on January 1. */
+export const monthsLeftForSoftware = (dateAssetPlaced: string, yearToBeFigured: number): number => Math.max(0, SOFTWARE_AMORTIZATION_MONTHS - softwareMonthsBeforeYear(dateAssetPlaced, yearToBeFigured));
 /** Computer software: the basis over 36 months, from the month placed in service to the month before a sale. */
 export function monthsOfSoftwareDepreciation(dateAssetPlaced: string, yearToBeFigured: number, dateSoldInYear?: string, shortTaxYear?: ShortTaxYearDates): number {
-  const monthsBeforeThisYear = Math.max(0, (yearToBeFigured - yearOfDate(dateAssetPlaced)) * 12 - (monthOfDate(dateAssetPlaced) - 1));
   const firstMonthThisYear = yearOfDate(dateAssetPlaced) === yearToBeFigured ? monthOfDate(dateAssetPlaced) : shortTaxYear ? monthOfDate(shortTaxYear.firstDayOfYear) : 1;
   const lastMonthThisYear = dateSoldInYear ? monthOfDate(dateSoldInYear) - 1 : shortTaxYear ? monthOfDate(shortTaxYear.lastDayOfYear) : 12;
-  return Math.max(0, Math.min(lastMonthThisYear - firstMonthThisYear + 1, SOFTWARE_AMORTIZATION_MONTHS - monthsBeforeThisYear));
+  return Math.max(0, Math.min(lastMonthThisYear - firstMonthThisYear + 1, monthsLeftForSoftware(dateAssetPlaced, yearToBeFigured)));
 }

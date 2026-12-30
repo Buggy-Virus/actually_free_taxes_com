@@ -969,6 +969,8 @@ export interface DepreciableAssetRow {
   /** Listed property: use to produce income that isn't a trade or business. It counts for the depreciation, but not for the
    * more-than-50% test. */
   investmentUsePercent?: number;
+  /** Kind left empty and used 50% or less for business: the filer has said that it isn't listed property. */
+  isNotListedProperty?: boolean;
   /** Long production period property and certain aircraft: a higher special allowance rate while the rates went down. */
   isLongProductionProperty?: boolean;
   /** Fruit or nut trees and vines: the special allowance was elected for the year planted or grafted (dateAcquired). */
@@ -981,6 +983,9 @@ export interface DepreciableAssetRow {
    * the business part's adjusted basis on January 1, and the recovery period left then. */
   adjustedBasisAtStart?: number;
   recoveryYearsLeftAtStart?: number;
+  /** With adjustedBasisAtStart: the changes in the basis in earlier years that weren't depreciation (casualties, insurance,
+   * repairs), minus for a decrease. A sale needs them, to tell depreciation from the rest. 0: there were none. */
+  basisChangesBeforeThisYear?: number;
   /** A change in the basis this year other than depreciation, minus for a decrease: repairs after a casualty, for one. A
    * casualty on Form 4684 that names this asset is added by itself. */
   basisChangeThisYear?: number;

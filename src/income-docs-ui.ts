@@ -186,7 +186,7 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
     { field: 'foreignIncomeCategory', label: 'Form 1116 category of that income', kind: 'select', options: [['passive', 'Passive (interest, dividends, rents, royalties)'], ['general', 'General (business income)']] },
     { field: 'foreignCountry', label: 'Foreign country', kind: 'text' },
     { field: 'k1RentalRealEstateActiveParticipation', label: 'Passive: rental real estate in which you actively participated (Form 8582 Part IV)', kind: 'check' },
-    { field: 'k1NotTradeOrBusiness', label: 'Not from a trade or business (Form 461)', kind: 'check' },
+    { field: 'k1NotTradeOrBusiness', label: 'Not from a trade or business (left out of Form 461 and of the section 179 income limit)', kind: 'check' },
     { field: 'k1PriorYearUnallowedLoss', label: 'Passive: unallowed loss from earlier years (last year\'s Form 8582)', kind: 'money' },
   ],
   'SSA-1099': [

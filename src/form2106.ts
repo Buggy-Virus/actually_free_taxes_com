@@ -17,7 +17,7 @@
  */
 import { dollarsAndCents } from './amount-text.js';
 import { MILEAGE_RATE } from './income-docs.js';
-import { specialAllowanceRate } from './form4562.js';
+import { specialAllowanceRate } from './depreciable-asset-history.js';
 import { macrsTablePercent } from './macrs-depreciation.js';
 import { automobileLimitForYearOfUse, passengerAutomobileLimits, SPORT_UTILITY_VEHICLE_SECTION_179_LIMIT } from './passenger-automobile-limits.js';
 import { EmployeeBusinessExpenseForm, EmployeeVehicle, PersonRole, TaxYear } from './types.js';
@@ -217,8 +217,8 @@ export function computeForm2106(input: {
   agiBeforePerformingArtistExpenses?: number;
   /** Form W-2 box 12 code L by person. */
   reimbursementsInBox12CodeL: Record<PersonRole, number>;
-  /** Form 4562 depreciation of assets other than vehicles used in the job, by Form 2106: part of line 4. */
-  depreciationOfOtherAssets?: (idOfForm2106: number) => number;
+  /** Form 4562 depreciation of the assets used in the job, by Form 2106: part of line 4. */
+  depreciationFromForm4562?: (idOfForm2106: number) => { ofVehicles: number; ofOtherAssets: number };
 }): Form2106Result {
   const notes: string[] = [];
   let excessReimbursement = 0;
@@ -227,11 +227,16 @@ export function computeForm2106(input: {
     vehicles.forEach(v => notes.push(...v.notes));
     const split = allocateReimbursement(positive(form.reimbursementForMealsAndOthers), positive(form.expensesCoveredByThatReimbursement), positive(form.mealsCoveredByThatReimbursement));
     const mealsRate = form.isUnderHoursOfServiceLimits ? 0.8 : 0.5;
+    // The cost of a vehicle is deducted in one place: here with the job's vehicles, or from Form 4562.
+    const { ofVehicles = 0, ofOtherAssets = 0 } = input.depreciationFromForm4562?.(form.id) || {};
+    const hasVehicleExpense = vehicles.some(v => v.expense > 0);
+    if (ofVehicles > 0 && hasVehicleExpense) notes.push(`Form 2106: a vehicle is entered for this job here and also in the Depreciation and Amortization panel. Its ${dollarsAndCents(ofVehicles)} of depreciation from that panel is left out, so that one car isn't deducted twice. If it is a second car, enter it here as well.`);
+    else if (ofVehicles > 0) notes.push(`Form 2106 line 4: ${dollarsAndCents(ofVehicles)} is the depreciation of a vehicle from the Depreciation and Amortization panel. The form has vehicles in Part II and on line 1: to have it there, with its gas, repairs and mileage, enter the vehicle with this job instead.`);
     const L: Record<string, number> = {};
     L['1'] = r2(vehicles.reduce((t, v) => t + v.expense, 0));
     L['2'] = positive(form.parkingTollsAndLocalTransportation);
     L['3'] = r2(positive(form.lodging) + positive(form.otherTravel));
-    L['4'] = r2(positive(form.otherExpenses) + (input.depreciationOfOtherAssets?.(form.id) || 0));
+    L['4'] = r2(positive(form.otherExpenses) + ofOtherAssets + (hasVehicleExpense ? 0 : ofVehicles));
     L['5'] = positive(form.meals);
     L['6A'] = r2(L['1'] + L['2'] + L['3'] + L['4']);
     L['6B'] = L['5'];

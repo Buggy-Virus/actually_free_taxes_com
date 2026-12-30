@@ -19,8 +19,7 @@
  * property of a partnership or S corporation; the 2026 change in use of qualified production property.
  */
 import { dollarsAndCents } from './amount-text.js';
-import { depreciationThroughSale } from './form4562.js';
-import { propertyClassOfAsset } from './macrs-depreciation.js';
+import { assetHistoryInYear, isDepreciableRealProperty, NO_ASSET_EVENTS } from './depreciable-asset-history.js';
 const r2 = (n) => Math.round(n * 100) / 100;
 const positive = (v) => Math.max(0, Number(v) || 0);
 const signed = (v) => Number(v) || 0;
@@ -87,9 +86,10 @@ function costSharingPercentage(received, sold) {
     return 0;
 }
 export function computeForm4797(input) {
-    const { year } = input;
+    const { year, assetEventsOfYear = NO_ASSET_EVENTS } = input;
     const notes = [];
     const facts = input.facts;
+    const assetsAlreadySold = [];
     const kept = input.sales.filter(s => {
         if (!s.dateSold || Number(s.dateSold.slice(0, 4)) === year)
             return true;
@@ -99,13 +99,22 @@ export function computeForm4797(input) {
     const sales = kept.map((s) => {
         const description = (s.description || '').trim() || `Sale ${s.id}`;
         const asset = s.depreciableAssetId ? input.assets.find(a => String(a.id) === String(s.depreciableAssetId)) : undefined;
-        const figured = asset ? depreciationThroughSale(asset, year, s.dateSold || `${year}-12-31`, input.shortTaxYear) : undefined;
+        // The basis of an asset is used once: by its first sale, and not at all after a total loss on Form 4684.
+        const isBasisUsedElsewhere = !!asset && (assetsAlreadySold.includes(String(asset.id)) || assetEventsOfYear.assetsDestroyed.includes(String(asset.id)));
+        if (isBasisUsedElsewhere)
+            notes.push(`Form 4797, ${description}: its Form 4562 asset is also ${assetsAlreadySold.includes(String(asset.id)) ? 'in another sale' : 'entered as destroyed or stolen on Form 4684'}, which has the cost and depreciation. Enter it only once.`);
+        else if (asset)
+            assetsAlreadySold.push(String(asset.id));
+        const historyOfAsset = asset && !isBasisUsedElsewhere ? assetHistoryInYear(asset, year, assetEventsOfYear) : undefined;
+        const figured = historyOfAsset && !historyOfAsset.isPastNotKnown ? historyOfAsset : undefined;
+        if (historyOfAsset?.isPastNotKnown && !(positive(s.costOrOtherBasis) > 0 && positive(s.depreciation) > 0))
+            notes.push(`Form 4797, ${description}: only this year's depreciation is entered for the Form 4562 asset, so its cost and all depreciation through the sale are not figured. Enter both in the sale.`);
         const usedIn = s.usedIn || asset?.usedIn || '';
         const acquired = s.dateAcquired || asset?.dateAcquired || asset?.datePlacedInService || '';
-        const sold = s.dateSold || `${year}-12-31`;
+        const sold = s.dateSold || (asset && assetEventsOfYear.dateDisposedByAsset[String(asset.id)]) || `${year}-12-31`;
         let propertyType = s.propertyType || '';
         if (!propertyType) {
-            const building = !!asset && ['15', '20', '27.5', '31.5', '39', '50'].includes(propertyClassOfAsset(asset)) && !(figured && figured.section179 > 0);
+            const building = !!asset && isDepreciableRealProperty(asset);
             propertyType = building ? 'section1250' : asset || positive(s.depreciation) > 0 ? 'section1245' : 'land';
         }
         const isLivestock = propertyType in LIVESTOCK_MONTHS;
@@ -116,11 +125,22 @@ export function computeForm4797(input) {
         if (!acquired && !s.inherited)
             notes.push(`Form 4797: ${description} has no date acquired, so it is taken as held long enough for Part I or III.`);
         const typedDepreciation = positive(s.depreciation);
-        const depreciation = r2(typedDepreciation > 0 || !figured ? typedDepreciation : figured.total);
+        const depreciation = r2(typedDepreciation > 0 || !figured ? typedDepreciation : figured.allDepreciationTaken);
         if (figured && typedDepreciation <= 0)
             notes.push(`Form 4797, ${description}: depreciation of ${dollarsAndCents(depreciation)} (line ${form4797LineNumber('22', year)}) is figured from the Form 4562 asset, the year of sale included.`);
-        const cost = positive(s.costOrOtherBasis) > 0 || !figured ? positive(s.costOrOtherBasis) : figured.businessBasis;
-        if (figured && figured.businessBasis < positive(asset.cost))
+        const cost = positive(s.costOrOtherBasis) > 0 || !figured ? positive(s.costOrOtherBasis) : figured.basisWithoutDepreciation;
+        if (figured && typedDepreciation <= 0) {
+            const allBasisChanges = r2(figured.basisChangesBefore + figured.basisChangeThisYear);
+            if (allBasisChanges !== 0)
+                notes.push(`Form 4797, ${description}: the cost or other basis on line ${form4797LineNumber('21', year)} has the changes in the basis that weren't depreciation (${dollarsAndCents(allBasisChanges)}).${figured.additionalDepreciation > 0 && propertyType === 'section1250' ? ' Its additional depreciation is figured as if they had been there from the start.' : ''}`);
+            if (figured.isEarlierBasisChangeUnknown)
+                notes.push(`Form 4797, ${description}: the difference between the basis and the adjusted basis you entered for January 1 is taken as depreciation. If a casualty, an insurance payment or repairs changed the basis in earlier years, enter those changes with the asset, or the gain is taxed at the wrong rates.`);
+            if (figured.isPlantAllowanceNeeded)
+                notes.push(`Form 4797, ${description}: enter the special allowance taken in the year planted or grafted with the asset; the depreciation here is without it.`);
+            if (figured.depreciationOfYear.isUnrecoveredBasisNeeded)
+                notes.push(`Form 4797, ${description}: the depreciation after the recovery period is not known, so it isn't in line ${form4797LineNumber('22', year)}. Enter the unrecovered basis with the asset.`);
+        }
+        if (figured && figured.unadjustedBusinessBasis < positive(asset.cost))
             notes.push(`Form 4797, ${description}: enter only the business part of the sales price; the personal part of the property is a personal sale.`);
         const costPlusExpenseOfSale = r2(cost + positive(s.expenseOfSale));
         const grossSalesPrice = r2(positive(s.grossSalesPrice));

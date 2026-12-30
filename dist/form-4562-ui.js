@@ -4,12 +4,9 @@
  */
 import { amortizationRuleOfKind } from './amortization.js';
 import { describeWorksheetLine } from './figured-worksheet-ui.js';
-import { hasOwnRecoveryPeriod, isDepreciationTypedForAsset, isListedProperty, isPassengerAutomobile } from './macrs-depreciation.js';
-const shownForAssets = (isShownForAsset) => (rowOfList) => isShownForAsset(rowOfList);
-const isFiguredHere = shownForAssets(depreciableAssetRow => !isDepreciationTypedForAsset(depreciableAssetRow));
-const usesAlternativeSystem = (depreciableAssetRow) => ['alternativeElected', 'alternativeRequired'].includes(depreciableAssetRow.depreciationMethodChosen || '');
+import { isFactAskedForAsset } from './depreciable-property-kinds.js';
 /** Form 4562, one row per asset; the 'usedIn' select is added by the panel with the current businesses and properties. */
-export const DEPRECIABLE_ASSET_FIELDS = [
+const FIELDS_OF_AN_ASSET = [
     { key: 'description', label: 'What the asset is', kind: 'text' },
     { key: 'propertyKindForDepreciation', label: 'Kind of property', kind: 'select', changesFieldsShown: true, options: [
             ['', 'Equipment, furniture, buildings and everything not below'],
@@ -21,30 +18,36 @@ export const DEPRECIABLE_ASSET_FIELDS = [
             ['methodNotBasedOnYears', 'Depreciated by units of production or another method not based on years (line 15)'], ['otherDepreciation', 'Other depreciation, such as property placed in service before 1987 (line 16)']
         ],
         title: 'Cars, trucks, vans and entertainment property are listed property: they need more than 50% business use for the faster methods. The weight is the gross vehicle weight rating.' },
-    { key: 'depreciationFiguredElsewhere', label: 'This year\'s depreciation, figured by you', kind: 'money', isShownFor: shownForAssets(isDepreciationTypedForAsset) },
-    { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', isShownFor: shownForAssets(depreciableAssetRow => !isDepreciationTypedForAsset(depreciableAssetRow) && !hasOwnRecoveryPeriod(depreciableAssetRow.propertyKindForDepreciation)), options: [['3', '3 years (breeding hogs, over-the-road tractors)'], ['5', '5 years (computers, office machinery, heavy trucks, breeding cattle, new farm machinery)'], ['7', '7 years (furniture, equipment, used farm machinery, grain bins, farm fences)'], ['10', '10 years (single purpose farm structures, boats and barges)'], ['15', '15 years (land improvements, drainage tile, paved lots)'], ['20', '20 years (farm buildings such as barns)'], ['25', '25 years (water utility property)'], ['27.5', '27.5 years (residential rental building)'], ['31.5', '31.5 years (nonresidential building placed in service before May 13, 1993)'], ['39', '39 years (nonresidential building)'], ['50', '50 years (railroad grading or tunnel bore)']] },
-    { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date', isShownFor: isFiguredHere, title: 'Trees and vines: the year they first bear fruit or nuts in a quantity worth selling. Leave it empty until then.' },
-    { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance; trees and vines: date planted or grafted)', kind: 'date', isShownFor: isFiguredHere, title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025 and 20% in 2026. Property acquired before September 28, 2017 gets none.' },
-    { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money', isShownFor: isFiguredHere },
-    { key: 'businessUsePercent', label: 'Business use % (empty: 100)', kind: 'number', isShownFor: isFiguredHere },
-    { key: 'investmentUsePercent', label: 'Investment use % (to earn income outside a business)', kind: 'number', isShownFor: shownForAssets(isListedProperty) },
-    { key: 'depreciationMethodChosen', label: 'Method', kind: 'select', changesFieldsShown: true, isShownFor: shownForAssets(depreciableAssetRow => !isDepreciationTypedForAsset(depreciableAssetRow) && depreciableAssetRow.propertyKindForDepreciation !== 'computerSoftware'), options: [['', 'The usual one for the property'], ['decliningBalance150', '150% declining balance, elected (3- to 10-year property)'], ['straightLine', 'Straight line over the same period, elected'], ['alternativeElected', 'Alternative system (ADS), elected'], ['alternativeRequired', 'Alternative system (ADS), required']], title: 'ADS is required for property used mostly outside the United States, for property of a farm that elected out of the uniform capitalization rules, and for buildings of a real property business that elected out of the business interest limit. An election covers every asset of the same class placed in service in the same year.' },
-    { key: 'alternativeRecoveryYears', label: 'Years under ADS (empty: the usual years for buildings, vehicles and trees)', kind: 'number', stepOfNumberBox: 'any', isShownFor: shownForAssets(depreciableAssetRow => usesAlternativeSystem(depreciableAssetRow) || depreciableAssetRow.propertyKindForDepreciation === 'otherListedProperty'), title: 'The class life in Pub. 946 Appendix B: for example 10 years for office furniture, 5 for computers, 6 for copiers and heavy trucks, 20 for land improvements, and 12 for equipment with no class life.' },
-    { key: 'section179Elected', label: 'This year\'s assets: cost elected under section 179 (line 6)', kind: 'money', isShownFor: isFiguredHere },
-    { key: 'electOutOfSpecialAllowance', label: 'Elect not to claim the special depreciation allowance', kind: 'check', isShownFor: isFiguredHere },
-    { key: 'electFortyPercentSpecialAllowance', label: '2025: elect 40% instead of 100% (60% for property with a long production period)', kind: 'check', isShownFor: isFiguredHere },
-    { key: 'isLongProductionProperty', label: 'Property with a long production period, or a qualifying aircraft (higher special allowance rate)', kind: 'check', isShownFor: shownForAssets(depreciableAssetRow => ['', 'otherListedProperty'].includes(depreciableAssetRow.propertyKindForDepreciation || '')) },
-    { key: 'electSpecialAllowanceWhenPlanted', label: 'Elect the special allowance for the year planted or grafted', kind: 'check', isShownFor: shownForAssets(depreciableAssetRow => depreciableAssetRow.propertyKindForDepreciation === 'fruitOrNutTreeOrVine') },
-    { key: 'designatedProductionBasis', label: 'Part of the basis designated for the 100% allowance (building placed in service after July 4, 2025)', kind: 'money', isShownFor: shownForAssets(depreciableAssetRow => depreciableAssetRow.propertyKindForDepreciation === 'qualifiedProductionProperty'), title: 'Construction must have begun after January 19, 2025. Offices, lodging, parking, sales and research space don\'t count.' },
-    { key: 'isIndianReservationProperty', label: 'On an Indian reservation and placed in service before 2022 (shorter recovery period)', kind: 'check', isShownFor: shownForAssets(depreciableAssetRow => !depreciableAssetRow.propertyKindForDepreciation || depreciableAssetRow.propertyKindForDepreciation === 'buildingSystemOrRoof') },
-    { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money', isShownFor: isFiguredHere },
-    { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money', isShownFor: isFiguredHere },
-    { key: 'unrecoveredBasisAtStart', label: 'After the 6th year: unrecovered basis on January 1 (empty: figured from the yearly limits)', kind: 'money', isShownFor: shownForAssets(isPassengerAutomobile), title: 'The cost less the depreciation, section 179 deduction and special allowance that would have been allowed with 100% business and investment use (Pub. 463).' },
-    { key: 'convention', label: 'Earlier years\' assets other than buildings: convention that year', kind: 'select', isShownFor: isFiguredHere, options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
-    { key: 'adjustedBasisAtStart', label: 'Only after a casualty or a short tax year in an earlier year: adjusted basis of the business part on January 1 (else empty)', kind: 'money', isShownFor: isFiguredHere, title: 'From then on the percentage tables can\'t be used (Pub. 946). Enter what is left of the basis after all depreciation and basis changes.' },
-    { key: 'recoveryYearsLeftAtStart', label: 'and the years left in the recovery period on January 1 (empty: as without the short year)', kind: 'number', stepOfNumberBox: 'any', isShownFor: isFiguredHere },
-    { key: 'basisChangeThisYear', label: 'Change in the basis this year, such as repairs after a casualty (minus for a decrease)', kind: 'signed', isShownFor: isFiguredHere, title: 'A casualty in the Casualty panel that names this asset is counted by itself. Enter a new part or an improvement as an asset of its own.' },
+    { key: 'depreciationFiguredElsewhere', label: 'This year\'s depreciation, figured by you', kind: 'money' },
+    { key: 'recoveryPeriod', label: 'Recovery period (GDS)', kind: 'select', options: [['3', '3 years (breeding hogs, over-the-road tractors)'], ['5', '5 years (computers, office machinery, heavy trucks, breeding cattle, new farm machinery)'], ['7', '7 years (furniture, equipment, used farm machinery, grain bins, farm fences)'], ['10', '10 years (single purpose farm structures, boats and barges)'], ['15', '15 years (land improvements, drainage tile, paved lots)'], ['20', '20 years (farm buildings such as barns)'], ['25', '25 years (water utility property)'], ['27.5', '27.5 years (residential rental building)'], ['31.5', '31.5 years (nonresidential building placed in service before May 13, 1993)'], ['39', '39 years (nonresidential building)'], ['50', '50 years (railroad grading or tunnel bore)']] },
+    { key: 'datePlacedInService', label: 'Date placed in service', kind: 'date', title: 'Trees and vines: the year they first bear fruit or nuts in a quantity worth selling. Leave it empty until then.' },
+    { key: 'dateAcquired', label: 'Date acquired, if earlier (special allowance; trees and vines: date planted or grafted)', kind: 'date', title: 'Property acquired after January 19, 2025 gets the 100% special allowance; earlier acquisitions 40% in 2025 and 20% in 2026. Property acquired before September 28, 2017 gets none.' },
+    { key: 'cost', label: 'Cost or other basis (buildings: without the land)', kind: 'money' },
+    { key: 'businessUsePercent', label: 'Business use % (empty: 100)', kind: 'number' },
+    { key: 'investmentUsePercent', label: 'Investment use % (to earn income outside a business)', kind: 'number' },
+    { key: 'isNotListedProperty', label: 'Business use of 50% or less: this is not a vehicle, a boat, an aircraft or property used for entertainment', kind: 'check', title: 'Those are listed property: used 50% or less for business they get no special allowance and a slower method. Other equipment keeps both. If it is one of these, choose it as the kind of property instead.' },
+    { key: 'depreciationMethodChosen', label: 'Method', kind: 'select', changesFieldsShown: true, options: [['', 'The usual one for the property'], ['decliningBalance150', '150% declining balance, elected (3- to 10-year property)'], ['straightLine', 'Straight line over the same period, elected'], ['alternativeElected', 'Alternative system (ADS), elected'], ['alternativeRequired', 'Alternative system (ADS), required']], title: 'ADS is required for property used mostly outside the United States, for property of a farm that elected out of the uniform capitalization rules, and for buildings of a real property business that elected out of the business interest limit. An election covers every asset of the same class placed in service in the same year.' },
+    { key: 'alternativeRecoveryYears', label: 'Years under ADS (empty: the usual years for buildings)', kind: 'number', stepOfNumberBox: 'any', title: 'The class life in Pub. 946 Appendix B: for example 10 years for office furniture, 5 for computers, 6 for copiers and heavy trucks, 20 for land improvements, and 12 for equipment with no class life.' },
+    { key: 'section179Elected', label: 'This year\'s assets: cost elected under section 179 (line 6)', kind: 'money' },
+    { key: 'electOutOfSpecialAllowance', label: 'Elect not to claim the special depreciation allowance', kind: 'check' },
+    { key: 'electFortyPercentSpecialAllowance', label: '2025: elect 40% instead of 100% (60% for property with a long production period)', kind: 'check' },
+    { key: 'isLongProductionProperty', label: 'Property with a long production period, or a qualifying aircraft (higher special allowance rate)', kind: 'check' },
+    { key: 'electSpecialAllowanceWhenPlanted', label: 'Elect the special allowance for the year planted or grafted', kind: 'check' },
+    { key: 'designatedProductionBasis', label: 'Part of the basis designated for the 100% allowance (building placed in service after July 4, 2025)', kind: 'money', title: 'Construction must have begun after January 19, 2025. Offices, lodging, parking, sales and research space don\'t count.' },
+    { key: 'isIndianReservationProperty', label: 'On an Indian reservation and placed in service before 2022 (shorter recovery period)', kind: 'check' },
+    { key: 'priorSection179', label: 'Earlier years\' assets: section 179 taken', kind: 'money' },
+    { key: 'priorSpecialAllowance', label: 'Earlier years\' assets: special allowance taken', kind: 'money' },
+    { key: 'unrecoveredBasisAtStart', label: 'After the 6th year: unrecovered basis on January 1 (empty: figured from the yearly limits)', kind: 'money', title: 'The cost less the depreciation, section 179 deduction and special allowance that would have been allowed with 100% business and investment use (Pub. 463).' },
+    { key: 'convention', label: 'Earlier years\' assets other than buildings: convention that year', kind: 'select', options: [['half_year', 'Half-year'], ['mid_quarter', 'Mid-quarter']] },
+    { key: 'adjustedBasisAtStart', label: 'Only after a casualty or a short tax year in an earlier year: adjusted basis of the business part on January 1 (else empty)', kind: 'money', title: 'From then on the percentage tables can\'t be used (Pub. 946). Enter what is left of the basis after all depreciation and basis changes.' },
+    { key: 'basisChangesBeforeThisYear', label: 'and the changes in the basis in earlier years that weren\'t depreciation: casualties and insurance payments (minus), repairs added to it (0 if there were none)', kind: 'signed', title: 'Needed when the asset is sold or lost: it tells the depreciation taken from the other changes.' },
+    { key: 'recoveryYearsLeftAtStart', label: 'and the years left in the recovery period on January 1 (empty: as without the short year)', kind: 'number', stepOfNumberBox: 'any' },
+    { key: 'basisChangeThisYear', label: 'Change in the basis this year, such as repairs after a casualty (minus for a decrease)', kind: 'signed', title: 'A casualty in the Casualty panel that names this asset is counted by itself. Enter a new part or an improvement as an asset of its own.' },
 ];
+/** Each field is shown for the kinds of property it counts for: src/depreciable-property-kinds.ts. */
+export const DEPRECIABLE_ASSET_FIELDS = FIELDS_OF_AN_ASSET.map(fieldOfAnAsset => ({
+    ...fieldOfAnAsset, isShownFor: (rowOfList) => isFactAskedForAsset(rowOfList, fieldOfAnAsset.key),
+}));
 const isAmortizationPeriodOpen = (rowOfList) => {
     const ruleOfKind = amortizationRuleOfKind(String(rowOfList.kindOfAmortizedCost || ''));
     return !!ruleOfKind && !ruleOfKind.monthsOfPeriod;
@@ -133,7 +136,9 @@ export const DEPRECIABLE_ASSET_LINES = [
     describeWorksheetLine('section179InBasis', 'Section 179 cost taken off the basis'),
     describeWorksheetLine('section179Deducted', 'Section 179 deduction this year'),
     describeWorksheetLine('designatedBasis', 'Basis designated as qualified production property'),
-    describeWorksheetLine('basisForAllowance', 'Basis for the special allowance', ['the smaller of {basisInBusiness} and {designatedBasis}', '{basisInBusiness} − {section179InBasis}']),
+    describeWorksheetLine('basisLostThisYear', 'Lost or paid for by insurance in a casualty this year'),
+    describeWorksheetLine('basisLeftForAllowance', 'Basis left for the special allowance', ['{basisInBusiness} − {basisLostThisYear} − {section179InBasis}, not below zero', '{basisInBusiness} − {section179InBasis}']),
+    describeWorksheetLine('basisForAllowance', 'Basis for the special allowance', ['the smaller of {basisLeftForAllowance} and {designatedBasis}', '{basisInBusiness} − {basisLostThisYear} − {section179InBasis}, not below zero', '{basisInBusiness} − {section179InBasis}']),
     describeWorksheetLine('percentOfAllowance', 'Special allowance rate', undefined, 'percent'),
     describeWorksheetLine('yearlyLimitForAutomobile', 'Yearly limit for this automobile'),
     describeWorksheetLine('monthsInTaxYear', 'Months in the tax year', undefined, 'number'),
@@ -149,14 +154,15 @@ export const DEPRECIABLE_ASSET_LINES = [
     describeWorksheetLine('recoveryYearsLeft', 'Years left in the recovery period', undefined, 'number'),
     describeWorksheetLine('yearlyDepreciationRate', 'Rate: declining balance, or straight line over the years left if higher', undefined, 'percent'),
     describeWorksheetLine('monthsOfPeriod', 'Months in the whole period', undefined, 'number'),
+    describeWorksheetLine('monthsLeftInPeriod', 'Months left in the period on January 1', undefined, 'number'),
     describeWorksheetLine('monthsThisYear', 'Months this year', undefined, 'number'),
     describeWorksheetLine('monthsInService', 'Months counted this year', undefined, 'number'),
-    describeWorksheetLine('depreciationBeforeLimit', 'Depreciation before the limit', [...FORMULAS_OF_ONE_YEAR, '{unrecoveredBasis} × {percentOfUse}']),
+    describeWorksheetLine('depreciationBeforeLimit', 'Depreciation before the limit', [...FORMULAS_OF_ONE_YEAR, '{unrecoveredBasis} × {percentOfUse} + {basisChangeInYear}, not below zero', '{unrecoveredBasis} × {percentOfUse}']),
     describeWorksheetLine('depreciationThisYear', 'Depreciation this year', [
         'the smaller of {depreciationBeforeLimit} and {limitForBusinessUse} − {section179Deducted} − {allowanceThisYear}, not below zero',
-        'the smaller of {depreciationBeforeLimit} and {limitForBusinessUse}', '{basisForDepreciation} ÷ {monthsOfPeriod} × {monthsThisYear}', ...FORMULAS_OF_ONE_YEAR
+        'the smaller of {depreciationBeforeLimit} and {limitForBusinessUse}', '{basisForDepreciation} ÷ {monthsOfPeriod} × {monthsThisYear}', '({adjustedBasisBeforeYear} + {basisChangeInYear}) ÷ {monthsLeftInPeriod} × {monthsThisYear}', '{adjustedBasisBeforeYear} ÷ {monthsLeftInPeriod} × {monthsThisYear}', ...FORMULAS_OF_ONE_YEAR
     ]),
-    describeWorksheetLine('adjustedBasisAfterYear', 'Adjusted basis after this year', ['{adjustedBasisBeforeYear} + {basisChangeInYear} − {depreciationThisYear}', '{adjustedBasisBeforeYear} − {depreciationThisYear}']),
+    describeWorksheetLine('adjustedBasisAfterYear', 'Adjusted basis after this year', ['{adjustedBasisBeforeYear} + {basisChangeInYear} − {depreciationThisYear}, not below zero', '{adjustedBasisBeforeYear} − {depreciationThisYear}']),
     describeWorksheetLine('totalForAsset', 'Deducted for this asset', ['{section179Deducted} + {allowanceThisYear} + {depreciationThisYear}', '{section179Deducted} + {allowanceThisYear}']),
 ];
 const NAMES_OF_CONVENTIONS = { half_year: 'half-year convention', mid_quarter: 'mid-quarter convention', mid_month: 'mid-month convention' };

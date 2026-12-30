@@ -105,7 +105,9 @@ import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { computeRentalProperty, RentalPropertyResult } from './schedule-e-rental-properties.js';
 import { computeForm8582, form8582PartIXUnallowedLosses, Form8582Result, PassiveActivity } from './form8582.js';
 import { computeAmortizationOfYear, enteredAmortizedCosts } from './amortization.js';
-import { computeForm4562, Form4562Result, shortTaxYearEntered } from './form4562.js';
+import { computeForm4562, Form4562Result } from './form4562.js';
+import { shortTaxYearEntered } from './depreciable-asset-history.js';
+import { depreciableAssetWithItsOwnFacts, rulesOfPropertyKind } from './depreciable-property-kinds.js';
 import { Form8815Result, computeForm8815, hasSavingsBondFacts } from './form8815.js';
 import { Form461Result, computeForm461, hasForm461Facts } from './form461.js';
 import { Form7206Result, SelfEmploymentSource, computeForm7206, enteredSelfEmployedHealthPlans, marketplaceDeductionLimits, marketplacePremiums, premiumTaxCreditOverMonths } from './form7206.js';
@@ -113,7 +115,7 @@ import { NetOperatingLossDeduction, adjustedGrossIncomeWithoutFloor, computeNetO
 import { Form982Result, TaxAttributes, canceledDebtIncomeLine, computeForm982, enteredCanceledDebts } from './form982.js';
 import { Form4972Result, enteredLumpSums, figureLumpSumDistributions } from './form4972.js';
 import { computeForm2106, enteredEmployeeBusinessExpenses } from './form2106.js';
-import { applyForm4684AgiFloor, casualtyEffectsOnAssets, computeForm4684, fillCasualtiesFromAssets } from './form4684.js';
+import { applyForm4684AgiFloor, computeForm4684, figureAssetEventsOfYear } from './form4684.js';
 import { computeForm4797, hasForm4797Facts, Form4797Result } from './form4797.js';
 import { computeScheduleFs, hasScheduleFFacts, ScheduleFResult } from './schedule-f.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
@@ -1570,13 +1572,15 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
   // Form 4797 (src/form4797.ts, WP-F8): the net section 1231 gain on Schedule D line 11, the rest on Schedule 1 line 4.
   // Form 4684 (src/form4684.ts): Section A gains to Schedule D lines 4 and 11, Section B to Form 4797.
-  const depreciableAssets = state.otherIncome?.depreciableAssets || [];
-  const casualtyProperties = fillCasualtiesFromAssets(year as TaxYear, state.otherIncome?.casualtyProperties || [], depreciableAssets);
+  const depreciableAssets = (state.otherIncome?.depreciableAssets || []).map(depreciableAssetWithItsOwnFacts);
+  const shortTaxYear = shortTaxYearEntered(state.otherIncome?.form4562Facts, year as TaxYear);
+  // One history of every asset for Forms 4562, 4684 and 4797 (src/depreciable-asset-history.ts).
+  const { assetEventsOfYear, casualtyPropertyRows: casualtyProperties, notesOnDamagedAssets } = figureAssetEventsOfYear(year as TaxYear, state.otherIncome?.casualtyProperties || [], state.otherIncome?.form4797Sales || [], depreciableAssets, shortTaxYear);
   const form4684 = casualtyProperties.length ? computeForm4684(year as TaxYear, casualtyProperties) : undefined;
   const form4797Sales = state.otherIncome?.form4797Sales || [];
   const form4797: Form4797Result | undefined = form4797Sales.length || form4684?.toForm4797 || hasForm4797Facts(state.otherIncome?.form4797Facts) ? computeForm4797({
     casualties: form4684?.toForm4797,
-    year: year as TaxYear, sales: form4797Sales, facts: state.otherIncome?.form4797Facts, assets: depreciableAssets, shortTaxYear: shortTaxYearEntered(state.otherIncome?.form4562Facts, year as TaxYear),
+    year: year as TaxYear, sales: form4797Sales, facts: state.otherIncome?.form4797Facts, assets: depreciableAssets, assetEventsOfYear,
     passiveLossNotAllowed: opts.passiveForm4797LossNotAllowed,
   }) : undefined;
   const scheduleD = computeScheduleD({
@@ -2045,7 +2049,6 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // plus the net income of every business actively conducted, figured with its other depreciation: Schedules C and F with
   // their Form 4797 gains and losses (ordinary and section 1231), and Schedules K-1 that aren't passive (Pub. 946).
   // Amortization (src/amortization.ts) goes to their other expenses.
-  const shortTaxYear = shortTaxYearEntered(state.otherIncome?.form4562Facts, year as TaxYear);
   const amortizedCostRows = enteredAmortizedCosts(state.otherIncome?.amortizedCosts);
   const amortizationOfYear = amortizedCostRows.length === 0 ? undefined : computeAmortizationOfYear({ taxReturnYear: year, amortizedCostRows, isMarriedFilingSeparately: effectiveStatus === 'married_separate', shortTaxYear });
   if (amortizationOfYear) scheduleOneNotes.push(...amortizationOfYear.notesOnAmortization);
@@ -2054,42 +2057,47 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const activityHasAssets = (keyOfActivity: string) => depreciableAssets.some(figuredAssetRow => figuredAssetRow.usedIn === keyOfActivity);
   const farmOwner = (farmOfTheReturn: { owner?: PersonRole }): PersonRole => ownerOf(farmOfTheReturn);
   if (depreciableAssets.length) {
-    const casualtyEffectsOnBasis = casualtyEffectsOnAssets(casualtyProperties, form4684, depreciableAssets);
-    const inputOfForm4562 = {
-      year, assets: depreciableAssets, section179Carryover: Number(state.otherIncome?.form4562Facts?.section179Carryover) || 0,
-      marriedFilingSeparately: effectiveStatus === 'married_separate', shortTaxYear, casualtyBasisChanges: casualtyEffectsOnBasis.basisChangeByAsset,
-      datesSold: { ...Object.fromEntries(form4797Sales.filter(sourceOrSaleRow => sourceOrSaleRow.depreciableAssetId && sourceOrSaleRow.dateSold).map(sourceOrSaleRow => [String(sourceOrSaleRow.depreciableAssetId), sourceOrSaleRow.dateSold as string])), ...casualtyEffectsOnBasis.dateDestroyedByAsset },
-    };
-    const form4562WithoutIncomeLimit = computeForm4562(inputOfForm4562);
-    const depreciationBesidesSection179 = (keyOfActivity: string) => (activityHasAssets(keyOfActivity) ? r2(form4562WithoutIncomeLimit.assets.filter(figuredAssetRow => figuredAssetRow.usedIn === keyOfActivity).reduce((totalSoFarAdded, figuredAssetRow) => totalSoFarAdded + figuredAssetRow.specialAllowance + figuredAssetRow.macrsDepreciation, 0)) : undefined);
     const businessPropertyGain = (keyOfActivity: string) => {
       const salesGainOfActivity = form4797?.activities[keyOfActivity];
       const casualtyGainOfActivity = form4797?.casualtyActivities[keyOfActivity];
       return (salesGainOfActivity ? salesGainOfActivity.partIBeforeLimit + salesGainOfActivity.partIIBeforeLimit : 0) + (casualtyGainOfActivity ? casualtyGainOfActivity.ordinary + casualtyGainOfActivity.capital : 0);
     };
     const activelyManagedFarms = farmRows.filter(farmOfTheReturn => !farmOfTheReturn.didNotMateriallyParticipate);
-    const businessIncome = r2(totalW2Wages + businesses.reduce((totalSoFarAdded, businessOfTheReturn) => {
+    const businessIncomeAfterDepreciation = (depreciationBesidesSection179: Record<string, number>) => r2(totalW2Wages + businesses.reduce((totalSoFarAdded, businessOfTheReturn) => {
       const owner: PersonRole = isJointReturn && businessOfTheReturn.owner === 'spouse' ? 'spouse' : 'taxpayer';
       const keyOfActivity = `business:${businessOfTheReturn.id}`;
-      return totalSoFarAdded + computeScheduleC(businessOfTheReturn, year, owner, linkedReceipts.get(Number(businessOfTheReturn.id)) || 0, 0, depreciationBesidesSection179(keyOfActivity), false, amortizationOfActivity(keyOfActivity)).netProfit + businessPropertyGain(keyOfActivity);
-    }, 0) + computeScheduleFs(activelyManagedFarms, { year, ownerOf: farmOwner, depreciationFromForm4562: idOfTheFarm => depreciationBesidesSection179(`farm:${idOfTheFarm}`), amortizationOfFarm: idOfTheFarm => amortizationOfActivity(`farm:${idOfTheFarm}`) })
+      return totalSoFarAdded + computeScheduleC(businessOfTheReturn, year, owner, linkedReceipts.get(Number(businessOfTheReturn.id)) || 0, 0, depreciationBesidesSection179[keyOfActivity], false, amortizationOfActivity(keyOfActivity)).netProfit + businessPropertyGain(keyOfActivity);
+    }, 0) + computeScheduleFs(activelyManagedFarms, { year, ownerOf: farmOwner, depreciationFromForm4562: idOfTheFarm => depreciationBesidesSection179[`farm:${idOfTheFarm}`], amortizationOfFarm: idOfTheFarm => amortizationOfActivity(`farm:${idOfTheFarm}`) })
       .reduce((totalSoFarAdded, farmOfTheReturn) => totalSoFarAdded + farmOfTheReturn.netProfit, 0) + activelyManagedFarms.reduce((totalSoFarAdded, farmOfTheReturn) => totalSoFarAdded + businessPropertyGain(`farm:${farmOfTheReturn.id}`), 0)
       + extraSources.filter(sourceOrSaleRow => sourceOrSaleRow.type === 'Schedule K-1' && !sourceOrSaleRow.k1Passive && !sourceOrSaleRow.k1NotTradeOrBusiness).reduce((totalSoFarAdded, sourceOrSaleRow) => totalSoFarAdded + (Number(sourceOrSaleRow.amount) || 0), 0));
-    form4562 = computeForm4562({ ...inputOfForm4562, businessIncome });
+    form4562 = computeForm4562({
+      year, assets: depreciableAssets, section179Carryover: Number(state.otherIncome?.form4562Facts?.section179Carryover) || 0, marriedFilingSeparately: effectiveStatus === 'married_separate', assetEventsOfYear, businessIncomeAfterDepreciation,
+    });
     scheduleOneNotes.push(...form4562.notes);
+  } else if (Number(state.otherIncome?.form4562Facts?.section179Carryover) > 0) {
+    scheduleOneNotes.push('Form 4562 line 10: enter an asset of the business the section 179 carryover belongs to; without one it is not deducted.');
   }
   /** Line 22 for an activity with assets, undefined for one without. */
   const depreciationOfActivity = (keyOfActivity: string) => (form4562 && activityHasAssets(keyOfActivity) ? (form4562.byActivity[keyOfActivity] || 0) : undefined);
   // Form 2106 (src/form2106.ts): Schedule 1 line 12 and Schedule A line 16; reimbursements over the expenses are income on
   // Form 1040 line 1a.
   const employeeBusinessExpenseForms = enteredEmployeeBusinessExpenses(state.adjustments?.employeeBusinessExpenseForms);
+  // Without a category, Form 2106 deducts nothing, and neither do the assets used in that job.
+  (form4562?.assets || []).filter(figuredAsset => figuredAsset.usedIn.startsWith('employee:') && figuredAsset.total > 0 && !employeeBusinessExpenseForms.some(form => figuredAsset.usedIn === `employee:${form.id}`)).forEach(figuredAsset => {
+    scheduleOneNotes.push(`Form 2106: ${dollarsAndCents(figuredAsset.total)} of depreciation of ${figuredAsset.description} is not deducted, because the job it is used in has no category yet. Only some employees can deduct expenses: choose the category in the Employee Business Expenses panel.`);
+  });
   const box12CodeLOf = (who: PersonRole) => r2(w2List.filter(w => ownerOf(w) === who).reduce((t, w) => t + w2Box12Entries(w).filter(box => box.code === 'L').reduce((sum, box) => sum + box.amount, 0), 0));
   const form2106 = employeeBusinessExpenseForms.length === 0 ? undefined : computeForm2106({
     year, forms: employeeBusinessExpenseForms, vehicles: state.adjustments?.employeeVehicles || [], isJointReturn,
     isMarriedFilingSeparately: filingStatus === 'married_separate', livedApartFromSpouseAllYear: !!state.household?.livedApartFromSpouseAllYear,
     agiBeforePerformingArtistExpenses: opts.agiBeforePerformingArtistExpenses,
     reimbursementsInBox12CodeL: { taxpayer: box12CodeLOf('taxpayer'), spouse: box12CodeLOf('spouse') },
-    depreciationOfOtherAssets: idOfForm2106 => depreciationOfActivity(`employee:${idOfForm2106}`) || 0,
+    depreciationFromForm4562: idOfForm2106 => {
+      const assetsOfTheJob = (form4562?.assets || []).filter(figuredAsset => figuredAsset.usedIn === `employee:${idOfForm2106}`);
+      const isVehicle = (idOfAsset: number) => depreciableAssets.some(depreciableAssetRow => depreciableAssetRow.id === idOfAsset && !!rulesOfPropertyKind(depreciableAssetRow).isVehicle);
+      const totalOfAssets = (countsVehicles: boolean) => r2(assetsOfTheJob.filter(figuredAsset => isVehicle(figuredAsset.id) === countsVehicles).reduce((totalSoFarAdded, figuredAsset) => totalSoFarAdded + figuredAsset.total, 0));
+      return { ofVehicles: totalOfAssets(true), ofOtherAssets: totalOfAssets(false) };
+    },
   });
   if (form2106) scheduleOneNotes.push(...form2106.notes);
   const employeeExpensesLine12 = form2106?.scheduleOneLine12 || 0;
@@ -3117,7 +3125,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const netQualifiedDisasterLoss = personalCasualtiesEntered ? form4684!.netQualifiedDisasterLoss : typedDisasterLoss;
   const casualtyLoss = personalCasualtiesEntered ? applyForm4684AgiFloor(form4684!, agi) : typedCasualtyLoss;
   const incomeProducingPropertyLoss = r2((form4684?.incomeProducingPropertyLoss || 0) + (form4797?.incomeProducingPropertyLoss || 0));
-  const casualtyNotes: string[] = [...(form4684?.notes || [])];
+  const casualtyNotes: string[] = [...notesOnDamagedAssets, ...(form4684?.notes || [])];
   if (incomeProducingPropertyLoss > 0) casualtyNotes.push('Form 4684: the loss on property held for investment is in the federal itemized deductions. The states that allow it on their own itemized deduction schedule read it from here; for New York, include it on Form IT-196.');
   if (typedCasualtyLoss > 0 || typedDisasterLoss > 0) {
     casualtyNotes.push(personalCasualtiesEntered
