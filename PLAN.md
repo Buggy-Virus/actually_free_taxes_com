@@ -3,7 +3,7 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.16.2 (federal lane) after 1.16.1, and 1.3.2 (state lane) after 1.3.1; 1.16.1 and 1.3.1 are being built
+**Next:** 1.7 (federal lane) after 1.16.2, and 1.3.2 (state lane) after 1.3.1; both are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -40,8 +40,8 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  The cloud coordinator built and merged 1.2 that day, and started 1.16.1 and 1.3.1 in helpers. A
-  helper's branch exists only on its machine until it is merged: if that machine is gone and the
+  The cloud coordinator built and merged 1.2 and 1.16.1, and has 1.16.2 and 1.3.1 in helpers
+  (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is gone and the
   item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
   a worktree of its own, committing on its own branch. The coordinator checks the report against the
@@ -113,11 +113,13 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   part-year and second home; the personal part of a rental's interest and taxes. Done when: an asset
   of any class in Pub. 946 can be entered. Split into two sub-items by the cloud coordinator
   (2026-12-29), one helper each, in this order:
-  - [~] **1.16.1. Depreciation and amortization.** (2026-12-29; started 2026-12-29 in a helper)
-    Everything about Form 4562, and what other forms read from it: `FED.f4562.depreciation`,
-    `FED.sch1.24d`, and the parts of `FED.f4684.casualty` and `FED.sch1.4` that wait for it. Done
-    when: an asset of any class in Pub. 946 can be entered.
-  - [ ] **1.16.2. Home office and rental property.** (2026-12-29) Form 8829, the personal part of a
+  - [x] **1.16.1. Depreciation and amortization.** (2026-12-29; done 2026-12-30) Every class of
+    property in Pub. 946, cars with their yearly limits, short years, amortization. One history of
+    each asset (`src/depreciable-asset-history.ts`) is read by Forms 4562, 4684 and 4797, and one
+    table of property kinds by the screen and the rules. Readings: `docs/owner_actions.md` B88. What
+    its entry leaves open is in 1.7 and 1.12.
+  - [~] **1.16.2. Home office and rental property.** (2026-12-29; started 2026-12-30 in a
+    helper) Form 8829, the personal part of a
     rental's interest and taxes, and Pub. 527 Worksheet 5-1: `FED.f8829.form`, `FED.schE.rental` and
     `FED.sch1.5`. After 1.16.1, whose assets it uses for improvements to a home. Done when: a
     daycare, a home used part of the year, a second home and a vacation home each give the right
@@ -128,6 +130,8 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   inclusion amount and cars from before 2018. Form 6198 here is for Schedules C, E and F (K-1s are
   in 1.12). Also (from 1.1): Form 4797 for partial dispositions, opportunity funds and property not
   used in business; and casualty losses on Form 8829.
+  Also (from 1.16.1): the income when business use of listed property falls to 50% or less (Form
+  4797 Part IV), and the sale of an intangible, which ends its amortization.
 - [ ] **1.8. Loss and debt leftovers.** (2026-12-25; 8 entries) Form 1045; basis lowered on Form 982
   reaching Form 4562; partnership debt and foreclosure sales; gambling winnings on Schedule C or E
   raising the limit on losses; tax paid shown on Form 2439. Also (from 1.1): splitting a joint loss
@@ -142,7 +146,8 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   before 1.11, 1.13, 1.17 and 1.18, which read its boxes; large; 12 entries) Boxes of Forms 1065,
   1120-S and 1041 with their character; partner and shareholder basis (Form 7203); at-risk limits
   for K-1s; what Form 8582 leaves open; publicly traded partnerships, cooperatives and aggregation
-  in the business income deduction. Changes `residency.ts`, and twelve state modules read K-1
+  in the business income deduction; section 179 deductions from K-1s, typed on Form 4562 line 10
+  today (from 1.16.1). Changes `residency.ts`, and twelve state modules read K-1
   income. Done when: each box reaches its own line and losses stop at basis, at-risk and passive
   limits.
 - [ ] **1.13. Income documents read as one amount or not at all.** (2026-12-29, from 1.1; needed:
@@ -229,6 +234,9 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   Colorado, Hawaii, Idaho and Wisconsin, which now read the lower expenses; Illinois, Ohio, North
   Carolina and Kentucky, which read refund lines that now include property tax refunds and separate
   years; state adoption credits; Maryland and Missouri, which now see whose Form 1099-G it is.
+  From 1.16.1 (2026-12-30; needed: a deduction is lost without a word): reforestation costs entered
+  as costs to amortize go to neither spouse in the states that split a couple's income. It needs
+  whose cost it is, and one line in `adjustments-of-each-spouse.ts`.
 - [ ] **1.5. State income averaging for farmers.** (2026-12-25) Oregon Schedule OR-FIA-40, North Dakota
   Schedule ND-1FA, Kentucky Form 740 line 12; Vermont's credit is typed.
 
@@ -271,7 +279,8 @@ done. Highest number used: 3.4.
   printing.
 - [ ] **3.3. Attach the schedules and forms the return needs.** (2026-11-24) Only those, in attachment
   order, with signature lines, direct deposit, the payment voucher and the mailing address by state.
-  Also (from 1.1, 2026-12-29): Forms 1310, 2120, 8332 and 8862, and Schedule LEP.
+  Also (from 1.1, 2026-12-29): Forms 1310, 2120, 8332 and 8862, and Schedule LEP;
+  and (from 1.16.1) the vehicle questions of Form 4562 Part V, which change no tax.
 - [ ] **3.4. Refuse to print an unfinished return as complete.** (2026-11-24) When a return touches a
   rule that isn't finished in the registry, say which, before printing.
 
@@ -380,7 +389,7 @@ prepare theirs. Nothing rests on it. Highest number used: 8.1.
 ## Follow-ups
 
 Agreed work that no group needs in order to be finished, whichever group turned it up. Done in order
-after the numbered groups. Highest number used: Followup.3.
+after the numbered groups. Highest number used: Followup.4.
 
 - [ ] **Followup.1. Turn on strict case checking.** (2026-11-24) Add `--strict-cases` to `npm test` once
   2.3, 4.6 and 6.7 are done.
@@ -389,6 +398,8 @@ after the numbered groups. Highest number used: Followup.3.
 
 - [ ] **Followup.3. Make a clean browser check exit 0.** (2026-12-29, from 1.2) The page has no
   favicon, and the check counts the browser's failed request for it as a fault.
+- [ ] **Followup.4. Research costs of 2022 to 2024 not yet deducted.** (2026-12-30, from 1.16.1) The
+  2025 law lets them be deducted early. Rare on personal returns.
 
 ## Undecided
 
