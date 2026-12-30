@@ -100,7 +100,7 @@ function assignedAmountFields(incomeItemAssigned: IncomeItem, periodOfResidence:
   const amountShownInBox = amountOfRow === undefined ? '' : String(Math.abs(amountOfRow));
   const wordsForAmount = !canItemMixIncomeAndLoss(incomeItemAssigned) && incomeItemAssigned.amount < 0 ? `${labelOfPeriod}: part of the loss ($)` : `${labelOfPeriod} ($)`;
   const incomeOrLossChoice = !canItemMixIncomeAndLoss(incomeItemAssigned) ? '' : `
-            <label>Income or loss <select class="w2-input" data-asg-field="incomeOrLoss" data-asg-period="${periodOfResidence.id}" aria-label="${esc(labelOfPeriod)}: income or loss"><option value="income" ${isPartOfLoss ? '' : 'selected'}>Income</option><option value="loss" ${isPartOfLoss ? 'selected' : ''}>Loss</option></select></label>`;
+            <label>${esc(labelOfPeriod)}: income or loss <select class="w2-input" data-asg-field="incomeOrLoss" data-asg-period="${periodOfResidence.id}"><option value="income" ${isPartOfLoss ? '' : 'selected'}>Income</option><option value="loss" ${isPartOfLoss ? 'selected' : ''}>Loss</option></select></label>`;
   return `<label title="Type a positive number, for a loss too.">${esc(wordsForAmount)} <input type="number" step="any" min="0" class="w2-input" data-asg-field="amount" data-asg-period="${periodOfResidence.id}" value="${esc(amountShownInBox)}" placeholder="${textInEmptyBox}"></label>${incomeOrLossChoice}`;
 }
 
@@ -139,7 +139,7 @@ export function renderIncomeAssignments(state: TaxAppState, summary: TaxCalculat
       return `
       <div class="dependent-row" data-asg-item="${esc(it.ref)}">
         <div class="dependent-row-fields">
-          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">(${amountOfItemShown})</span>
+          <label style="grid-column: 1 / -1;">${esc(it.label)} <span class="muted">(${amountOfItemShown})</span>
             ${!periods.length ? '' : `<select class="w2-input" data-asg-field="mode">
               <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
               ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}
