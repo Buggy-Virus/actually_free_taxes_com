@@ -208,9 +208,44 @@ export type StateTreatmentOfNetOperatingLoss = (
    * the state's column of a part-year or nonresident return, and the income that the credit for another state's tax counts.
    */
   comparedIncomeWithoutDeduction?: { residencyOfReturns: StateContext['residency'][]; sentenceOnReturn: string };
-  /** The state's own loss from an earlier year, which the filer enters. The return asks for it only until it is entered. */
-  ownLossOfState?: { isEnteredByFiler: (stateReturnContext: StateContext) => boolean; sentenceAskingForLoss: string };
+  /**
+   * The state's own loss from an earlier year. The return asks for it only until it is entered. With `rulesOfLosses` the app
+   * figures it from the losses by year (own-net-operating-losses.ts); without them the filer types the amount.
+   */
+  ownLossOfState?: { isEnteredByFiler: (stateReturnContext: StateContext) => boolean; sentenceAskingForLoss: string; rulesOfLosses?: RulesOfStateNetOperatingLosses };
 };
+
+/** A state's rules on its own net operating losses, for the shared panel and calculation in own-net-operating-losses.ts. */
+export interface RulesOfStateNetOperatingLosses {
+  /** 'Nebraska net operating loss': used in labels and notes. */
+  nameOfLoss: string;
+  nameOfLossForm: string;
+  /** What the panel says above its rows. */
+  explanationOnPanel: string;
+  /**
+   * The lines of the loss year that the loss is worked out from, in the words of the state's form. A state asks only for
+   * what its form uses: the amount its form starts from, the changes the state makes to it (non-business items included),
+   * and the loss from sources in the state for a filer who wasn't a resident all that year (the smaller loss counts then).
+   */
+  questionsOnLossYear: { lossBeforeStateChanges: { label: string; title: string } } & Partial<Record<'changesMakingLossLarger' | 'changesMakingLossSmaller' | 'lossFromStateSources', { label: string; title: string }>>;
+  /** Questions on a loss that only some states need. */
+  furtherQuestionsAsked: ('lossYearReturnFiling' | 'lossBeforeMarriage')[];
+  /** The panel and its line on which the filer can type the loss as one amount instead, as drafts from before do. */
+  lineForTypedAmount: { keyOfPanel: string; keyOfLine: string };
+  /**
+   * The last tax year a loss of the given year can be used in, undefined where there is no end. `firstYearOfUse` is the
+   * year after the loss, or later when its return was filed late.
+   */
+  lastYearLossCounts: (yearOfLoss: number, firstYearOfUse: number) => number | undefined;
+  /** The first tax year for a loss whose return was filed late, where that delays it. */
+  firstYearAfterLateFiling?: (yearReturnWasFiled: number) => number;
+  /** Whether the losses of the given year may take only `partOfIncomeDeductible` of the income. The others count in full. */
+  isLossLimitedByIncome: (yearOfLoss: number) => boolean;
+  /** 0.8 where the limited losses may take 80% of the income, 1 where they may take all of it. */
+  partOfIncomeDeductible: number;
+  /** What to attach or keep, for a return that uses a loss. */
+  sentenceOnFiling: string;
+}
 
 /** The federal loss amounts a state can treat in its own way. */
 export interface StateTreatmentOfFederalLossAmounts {
@@ -278,6 +313,8 @@ export interface StateComputation {
   lines: Record<string, number>;
   /** The lines in form order, for display. */
   steps: StateLine[];
+  /** Those of `steps` that work out the state's own losses, for a part-year return that lists its own steps. */
+  stepsOfOwnLosses?: StateLine[];
   notes: string[];
   /**
    * WP-M2: the income this state's tax is imposed on and the tax net of credits other than credits for tax paid to
@@ -329,6 +366,10 @@ export interface StatePanelField {
   kind: 'money' | 'signed' | 'check' | 'text' | 'select' | 'number' | 'date';
   options?: [string, string][];
   title?: string;
+  /** Whether the field is asked for this row; without it, always. A field that isn't shown must not count. */
+  isShownFor?: (rowOfPanel: Record<string, unknown>) => boolean;
+  /** Set on a select that decides which other fields are shown. */
+  changesFieldsShown?: boolean;
 }
 
 /** A state module. `R` is the module's own year-rules type. */

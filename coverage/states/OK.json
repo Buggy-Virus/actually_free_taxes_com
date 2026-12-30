@@ -255,6 +255,9 @@
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
       "status": "partial",
       "gap": "Schedule 511-A line 9: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/ok.ts",
       "engineAnchor": "'Schedule 511-B line 4'",
       "testFile": "coverage/cases/states/OK.json",

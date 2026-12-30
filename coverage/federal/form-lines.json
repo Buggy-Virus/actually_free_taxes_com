@@ -1653,7 +1653,7 @@
         "finding": "Form 172 and instructions (Rev. December 2024, used for 2024 and 2025) and the draft instructions Rev. December 2026 (September 29, 2026; no 2026 form yet): losses from before 2018 in full plus the lesser of later losses or 80% of taxable income without the NOL and QBI deductions over the earlier ones; earliest loss first; Part II line 9 with the 20% change; Schedule 1 line 8a as a negative number. 20-year limit and AMT lines 2e and 2f: Instructions for Form 6251."
       },
       "engineFile": "src/form172.ts",
-      "engineAnchor": "const eightyPercentLimit = r2(excess * 0.8);",
+      "engineAnchor": "const { limitOnLosses: eightyPercentLimit, useOfEachLoss } = useLossesFromEarliestYear({",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.form_172_losses_before_and_after_2018"
     },

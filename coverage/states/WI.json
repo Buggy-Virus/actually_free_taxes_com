@@ -257,6 +257,9 @@
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
       "gap": "Schedules NOL1 to NOL3, Schedule SB line 23: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/wi.ts",
       "engineAnchor": "'Schedule AD line 5'",
       "testFile": "coverage/cases/states/WI.json",
