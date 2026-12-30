@@ -7,6 +7,7 @@ import json
 import os
 import re
 import sys
+import time
 
 from check_screens import ScreenChecker
 from headless_browser import HeadlessBrowser, REPOSITORY_ROOT, start_file_server
@@ -32,6 +33,14 @@ CASES = [
     'FED.2025.computer_software_36_months',
     'FED.2024.lease_cost_last_months_and_research',         # amortization
     'FED.2025.reforestation_first_year_line_24d',
+    'FED.2025.p587_daycare_example_1',                      # a home used for business: daycare
+    'FED.2024.daycare_interest_and_taxes_with_schedule_a',
+    'FED.2025.home_office_and_rented_out_home_divide_one_payment',  # one home: business, rental and Schedule A
+    'FED.2025.home_used_for_business_from_july',            # part of the year
+    'FED.2025.p587_two_homes_in_one_year',
+    'FED.2025.second_home_rented_ten_days',                 # rented homes with personal use
+    'FED.2025.vacation_home_worksheet_5_1_itemizing',
+    'FED.2025.vacation_home_with_its_form_1098',
     'WI.2025.part_year_pa_wages_os',                        # a move, with the income list
     'MO.2025.combined_split_two_taxes',                     # a couple with "Whose W-2" answers
     'MD.2025.county_part_year_move_in',                     # a move and a county tax
@@ -45,6 +54,7 @@ ROW_LISTS = {
     'otherIncome.amortizedCosts': ('other-income', 'Depreciation and Amortization', 'amortizedcost'),
     'otherIncome.form4562Facts': ('other-income', 'Depreciation and Amortization', 'form4562facts'),
     'otherIncome.scheduleCBusinesses': ('other-income', 'Business Expenses', 'business'),
+    'otherIncome.homesUsedForBusiness': ('other-income', 'Business Expenses', 'homeforbusiness'),
     'otherIncome.form4797Sales': ('other-income', 'Sales of Business Property', 'form4797sale'),
     'otherIncome.netOperatingLosses': ('other-income', 'Net Operating Losses', 'netoperatinglosses'),
     'otherIncome.canceledDebts': ('other-income', 'Canceled Debt', 'canceleddebts'),
@@ -52,6 +62,7 @@ ROW_LISTS = {
     'otherIncome.lumpSumDistributions': ('other-income', 'Lump-Sum Pension Payment', 'lumpsumdistributions'),
     'adjustments.employeeBusinessExpenseForms': ('adjustments', 'Employee Business Expenses', 'employeeexpenses'),
     'adjustments.employeeVehicles': ('adjustments', 'Employee Business Expenses', 'employeevehicles'),
+    'itemizedDeductions.form1098s': ('itemized', 'Mortgage Interest', 'form1098'),
     'dependents.marketplaceStatements': ('credits', 'Premium Tax Credit (ACA)', 'marketplacestatement'),
 }
 SOURCE_PANELS = {'1099-R': 'Retirement Distributions', '1099-INT': 'Interest (Form 1099-INT)'}
@@ -67,6 +78,10 @@ def find_cases():
             for case in cases if isinstance(cases, list) else cases['cases']:
                 found[case['id']] = case
     return found
+
+
+# Entered first, in this order: a home names its businesses, a rental names its home, and assets name any of them.
+SECTIONS_OTHERS_NAME = ['scheduleFFarms', 'scheduleCBusinesses', 'homesUsedForBusiness', 'rentalProperties', 'sources']
 
 
 class ReturnTyper:
@@ -92,8 +107,12 @@ class ReturnTyper:
             self.browser.click(selector)
             for _ in range(3):
                 self.browser.press('ArrowLeft')
-            self.browser.type_text(month + day + year)
+            for typed_digit_of_date in month + day + year:
+                self.browser.type_text(typed_digit_of_date)
+                time.sleep(0.03)  # as slowly as a person, so that a page drawn again between two digits is noticed
             self.browser.press('Tab')
+            if self.browser.run('(s) => document.querySelector(s).value', selector) != value:
+                raise RuntimeError('%s does not hold %s' % (selector, value))
         else:
             self.browser.click(selector)
             self.browser.press('a', ctrl=True)
@@ -159,8 +178,10 @@ class ReturnTyper:
             for field in ('state', 'from', 'to', 'locality'):
                 if field in period:
                     self.set_field(row + '[data-res-field="%s"]' % field, period[field])
-        for section in ('otherIncome', 'adjustments', 'dependents'):
-            for name, value in sorted(given.pop(section, {}).items(), key=lambda item: ['rentalProperties', 'scheduleFFarms', 'scheduleCBusinesses', 'sources'].count(item[0]) == 0):
+        if 'deductionMethod' in given:
+            self.set_field('#select-deduction-method', given.pop('deductionMethod'))
+        for section in ('otherIncome', 'adjustments', 'dependents', 'itemizedDeductions'):
+            for name, value in sorted(given.pop(section, {}).items(), key=lambda item: SECTIONS_OTHERS_NAME.index(item[0]) if item[0] in SECTIONS_OTHERS_NAME else len(SECTIONS_OTHERS_NAME)):
                 path = section + '.' + name
                 if path == 'otherIncome.sources':
                     for position, source in enumerate(value):

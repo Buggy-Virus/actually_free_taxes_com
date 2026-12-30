@@ -3,7 +3,9 @@
  * box-level fields of each 1099, Form 8949 sales, Schedule C businesses and Form 1098 statements. The rules are in
  * src/income-docs.ts.
  */
-import { IncomeSource, IncomeSourceType, W2Box14Item, W2Box14Kind, W2Data } from './types.js';
+import { PLACE_OF_INTEREST_AND_TAXES_LABEL, PLACE_OF_INTEREST_AND_TAXES_OPTIONS } from './home-expenses-ui.js';
+import { isPlaceOfInterestAsked } from './schedule-e-rental-properties.js';
+import { IncomeSource, IncomeSourceType, RentalPropertyRow, W2Box14Item, W2Box14Kind, W2Data } from './types.js';
 import { W2_BOX12_CODES, w2Box12Entries } from './income-docs.js';
 import { payrollContributionChoices, recognizePayrollContributionLabel, w2StatesOf } from './state-rules/payroll-contributions.js';
 
@@ -336,7 +338,8 @@ export interface DocListField {
   isBankNumber?: boolean;
   /** Shown only for the rows it applies to. What was entered stays saved while it is hidden. */
   isShownFor?: (rowOfList: Record<string, unknown>) => boolean;
-  /** The answer decides which other fields are shown, so the list is drawn again after a change. */
+  /** The answer decides which other fields are shown, so the list is drawn again: at once after a choice, and when a typed
+   * value is finished (the filer leaves the field). */
   changesFieldsShown?: boolean;
   /** A number that isn't always whole. */
   stepOfNumberBox?: 'any';
@@ -374,12 +377,12 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
   const body = rows.map((row, i) => {
     const cells = fields.filter(f => !f.isShownFor || f.isShownFor(row)).map(f => {
       const v = f.key.includes('.') ? (row[f.key.split('.')[0]] as Record<string, unknown> | undefined)?.[f.key.split('.')[1]] : row[f.key];
-      const a = `data-doclist="${list}" data-doc-index="${i}" data-doc-field="${f.key}" data-doc-kind="${f.kind}"`;
+      const a = `data-doclist="${list}" data-doc-index="${i}" data-doc-field="${f.key}" data-doc-kind="${f.kind}"${f.changesFieldsShown ? ' data-doc-changes-fields="1"' : ''}`;
       const t = f.title ? ` title="${esc(f.title)}"` : '';
       if (f.kind === 'check') return `<label class="doc-check"${t}><input type="checkbox" ${a} ${v ? 'checked' : ''}> ${esc(f.label)}</label>`;
       if (f.kind === 'select') {
         const o = (f.options || []).map(([val, lab]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(lab)}</option>`).join('');
-        return `<label${t}>${esc(f.label)}<select class="w2-input" ${a}${f.changesFieldsShown ? ' data-doc-changes-fields="1"' : ''}>${o}</select></label>`;
+        return `<label${t}>${esc(f.label)}<select class="w2-input" ${a}>${o}</select></label>`;
       }
       if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem"${f.isBankNumber ? ' autocomplete="off" spellcheck="false" inputmode="text"' : ''} ${a} value="${esc(v)}"></label>`;
       const stepOfNumberBox = f.kind === 'number' && !f.stepOfNumberBox ? '1' : 'any';
@@ -400,6 +403,31 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
   </div>`;
 }
 
+const selectorOfDocField = ({ doclist, docIndex, docField }: DOMStringMap) => `[data-doclist="${doclist}"][data-doc-index="${docIndex}"][data-doc-field="${docField}"]`;
+let isPointerPressed = false;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', () => { isPointerPressed = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(endOfPress => document.addEventListener(endOfPress, () => { isPointerPressed = false; }, true));
+}
+/**
+ * Draws the list again after a typed value that decides which fields are shown. It does so in the event that ends the
+ * move to the next field (its focus, or the click that is under way), so that the next field keeps the focus, no key typed
+ * in it is lost, and a click on a button still counts. Not on "change": a date box sends that for every digit of the year.
+ */
+function redrawWhenTypingIsFinished(typedField: HTMLInputElement, rerender: () => void): void {
+  const valueWhenDrawn = typedField.value;
+  typedField.addEventListener('blur', () => {
+    if (typedField.value === valueWhenDrawn) return;
+    document.addEventListener(isPointerPressed ? 'click' : 'focusin', () => {
+      if (!typedField.isConnected) return; // drawn again already
+      const elementWithTheFocus = document.activeElement as HTMLElement | null;
+      const selectorOfFocused = elementWithTheFocus?.dataset?.doclist ? selectorOfDocField(elementWithTheFocus.dataset) : '';
+      rerender();
+      if (selectorOfFocused) document.querySelector<HTMLElement>(selectorOfFocused)?.focus();
+    }, { once: true });
+  });
+}
+
 /** Bind a list rendered by renderDocList. getRows returns the live array (created when missing). */
 export function bindDocList(list: string, getRows: () => Record<string, unknown>[], makeRow: (id: number) => Record<string, unknown>, onChange: () => void, rerender: () => void, onRemove?: (i: number) => void): void {
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-doclist="${list}"]`).forEach(el => {
@@ -408,7 +436,9 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
     const i = parseInt(el.dataset.docIndex || '', 10);
     const key = el.dataset.docField || '';
     const kind = el.dataset.docKind;
-    el.addEventListener(el.tagName === 'SELECT' || kind === 'check' ? 'change' : 'input', () => {
+    const isChosenNotTyped = el.tagName === 'SELECT' || kind === 'check';
+    if (!isChosenNotTyped && el.dataset.docChangesFields) redrawWhenTypingIsFinished(el as HTMLInputElement, rerender);
+    el.addEventListener(isChosenNotTyped ? 'change' : 'input', () => {
       const row = getRows()[i];
       if (!row) return;
       let target: Record<string, unknown> = row;
@@ -422,7 +452,7 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
       else if (kind === 'money' || kind === 'signed' || kind === 'number') saveAmount(target, k, el.value);
       else target[k] = el.value;
       onChange();
-      if (el.dataset.docChangesFields) {
+      if (isChosenNotTyped && el.dataset.docChangesFields) {
         rerender();
         // The list was drawn again: someone stepping through the choices with the keyboard stays in the same field.
         document.querySelector<HTMLSelectElement>(`[data-doclist="${list}"][data-doc-index="${i}"][data-doc-field="${key}"]`)?.focus();
@@ -520,8 +550,7 @@ export const BUSINESS_FIELDS: DocListField[] = [
   { key: 'otherIncome', label: '6 Other income', kind: 'signed' },
   { key: 'businessMiles', label: '9 Business miles (2026: Jan-Jun)', kind: 'number' },
   { key: 'businessMilesJulDec', label: '9 Business miles Jul-Dec (2026)', kind: 'number' },
-  { key: 'homeOfficeSquareFeet', label: '30 Home office sq. ft. (simplified, max 300)', kind: 'number' },
-  { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829 (typed; the 8829 fields below figure it)', kind: 'money' },
+  { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829, as one amount (older entry; enter the home below instead)', kind: 'money', isShownFor: rowOfList => Number(rowOfList.homeOfficeForm8829) > 0 },
   { key: 'notAtRisk', label: '32b Some investment not at risk', kind: 'check' },
 ];
 
@@ -536,26 +565,6 @@ export const BUSINESS_EXPENSE_FIELDS: DocListField[] = [
   ['travel', '24a Travel'], ['meals', '24b Deductible meals (usually 50%)'], ['utilities', '25 Utilities'], ['wages', '26 Wages'],
   ['energyEfficientBuildings', '27a Energy efficient buildings'], ['otherExpenses', '27b Other expenses'],
 ].map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' as const }));
-
-/** Form 8829 regular method facts (WP-F8), stored under business.homeOfficeFacts. Direct expenses are for the business
- * part only; indirect expenses are for the whole home. */
-export const FORM_8829_FIELDS: DocListField[] = [
-  { key: 'homeOfficeFacts.areaUsedForBusiness', label: '8829 line 1: area used for business (sq. ft.)', kind: 'number' },
-  { key: 'homeOfficeFacts.totalAreaOfHome', label: '8829 line 2: total area of home (sq. ft.)', kind: 'number' },
-  ...([
-    ['mortgageInterest', 'mortgage interest (home loans)'], ['realEstateTaxes', 'real estate taxes'], ['insurance', 'insurance'],
-    ['rent', 'rent'], ['repairs', 'repairs and maintenance'], ['utilities', 'utilities'], ['otherExpenses', 'other expenses'],
-  ] as const).flatMap(([key, label]) => [
-    { key: `homeOfficeFacts.${key}Direct`, label: `8829 direct (business part only): ${label}`, kind: 'money' as const },
-    { key: `homeOfficeFacts.${key}Indirect`, label: `8829 indirect (whole home): ${label}`, kind: 'money' as const },
-  ]),
-  { key: 'homeOfficeFacts.excessMortgageInterestIndirect', label: '8829 line 16 (itemizing): mortgage interest over the Schedule A limits', kind: 'money' },
-  { key: 'homeOfficeFacts.operatingExpenseCarryover', label: '8829 line 25: last year\'s line 43 carryover', kind: 'money' },
-  { key: 'homeOfficeFacts.depreciationCarryover', label: '8829 line 31: last year\'s line 44 carryover', kind: 'money' },
-  { key: 'homeOfficeFacts.homeBasis', label: '8829 line 37: smaller of home\'s basis or value when first used (with land)', kind: 'money' },
-  { key: 'homeOfficeFacts.landValue', label: '8829 line 38: land included on line 37', kind: 'money' },
-  { key: 'homeOfficeFacts.dateFirstUsedForBusiness', label: '8829 line 41: date home first used for business', kind: 'date' },
-];
 
 /** Last year's Schedule A figures (one record, edited as a one-row list). */
 export const PRIOR_YEAR_FIELDS: DocListField[] = [
@@ -728,29 +737,41 @@ export const FORM_5329_FACT_FIELDS: DocListField[] = [
 ];
 
 /** Schedule E Part I, one row per rental property (WP-F8); expenses are the whole property's for the year. */
+/** Expenses that a rental has of its own, besides its part of the home's. */
+const OWN_EXPENSE_OF_RENTAL = 'When this is a part of a home used for business: only what is not entered with the home. Divided by days like the rest.';
+const isOwnRental = (rowOfList: Record<string, unknown>) => !rowOfList.homeThisRentalIsPartOf;
+/** The first two fields ask about a home used for business, and are shown only when one is entered. */
+export const rentalPropertyFields = (homesToChooseFrom: [string, string][]): DocListField[] => (homesToChooseFrom.length === 0 ? RENTAL_PROPERTY_FIELDS : RENTAL_PROPERTY_FIELDS.flatMap(fieldOfRental => (fieldOfRental.key !== 'propertyType' ? [fieldOfRental] : [fieldOfRental,
+  { key: 'homeThisRentalIsPartOf', label: 'Is it a part of a home used for business?', kind: 'select' as const, changesFieldsShown: true, options: [['', 'No, it is another property'] as [string, string], ...homesToChooseFrom], title: 'Choose that home when you rent a room of it, or rent it out for some days. Its interest, taxes, insurance, repairs, utilities, rent and other expenses are then entered once, with the home, and divided for you.' },
+  { key: 'percentOfHomeRented', label: 'Percent of that home that is rented (empty: all of it but the business part)', kind: 'number' as const, stepOfNumberBox: 'any' as const, isShownFor: (rowOfList: Record<string, unknown>) => !isOwnRental(rowOfList), title: 'By square feet or by rooms. The days below are for the rented part only.' },
+])));
+
 export const RENTAL_PROPERTY_FIELDS: DocListField[] = [
   { key: 'address', label: 'Line 1a: address', kind: 'text' },
   { key: 'propertyState', label: 'State of the property (2 letters; empty: home state)', kind: 'text' },
   { key: 'propertyType', label: 'Line 1b: type', kind: 'select', options: [['1', '1 Single family residence'], ['2', '2 Multi-family residence'], ['3', '3 Vacation or short-term rental'], ['4', '4 Commercial'], ['5', '5 Land'], ['7', '7 Self-rental'], ['8', '8 Other']] },
-  { key: 'fairRentalDays', label: 'Line 2: days rented at a fair rental price', kind: 'number' },
-  { key: 'personalUseDays', label: 'Line 2: days of personal use', kind: 'number' },
-  { key: 'personalUseDaysWhileRented', label: 'Of the rented days, days you also used it', kind: 'number', title: 'Rental days for dividing expenses, but personal days for the test of use as a home (Pub. 527 chapter 5).' },
+  { key: 'isQualifiedJointVenture', label: 'Line 2: qualified joint venture (you and your spouse own and run it together and file jointly)', kind: 'check', changesFieldsShown: true, title: 'Only you two own it, both of you materially participate, and it is not held in the name of an LLC or a partnership. Each spouse then reports a share of every line.' },
+  { key: 'spousePercentOfJointVenture', label: 'Your spouse\'s percent of the joint venture (empty: 50)', kind: 'number', stepOfNumberBox: 'any', isShownFor: rowOfList => !!rowOfList.isQualifiedJointVenture },
+  { key: 'fairRentalDays', label: 'Line 2: days rented at a fair rental price', kind: 'number', changesFieldsShown: true },
+  { key: 'personalUseDays', label: 'Line 2: days of personal use', kind: 'number', changesFieldsShown: true },
+  { key: 'personalUseDaysWhileRented', label: 'Of the rented days, days you also used it', kind: 'number', changesFieldsShown: true, title: 'Rental days for dividing expenses, but personal days for the test of use as a home (Pub. 527 chapter 5).' },
   { key: 'rentsReceived', label: 'Line 3: rents received', kind: 'money' },
   { key: 'advertising', label: 'Line 5: advertising', kind: 'money' },
   { key: 'autoAndTravel', label: 'Line 6: auto and travel', kind: 'money' },
   { key: 'cleaningAndMaintenance', label: 'Line 7: cleaning and maintenance', kind: 'money' },
   { key: 'commissions', label: 'Line 8: commissions', kind: 'money' },
-  { key: 'insurance', label: 'Line 9: insurance', kind: 'money' },
+  { key: 'insurance', label: 'Line 9: insurance', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
   { key: 'legalAndProfessionalFees', label: 'Line 10: legal and other professional fees', kind: 'money' },
   { key: 'managementFees', label: 'Line 11: management fees', kind: 'money' },
-  { key: 'mortgageInterest', label: 'Line 12: mortgage interest paid to banks and others', kind: 'money' },
+  { key: 'mortgageInterest', label: 'Line 12: mortgage interest paid to banks and others', kind: 'money', title: 'Leave it empty when the Form 1098 in the Mortgage Interest panel names this property: its amounts come from there.', isShownFor: isOwnRental },
   { key: 'otherInterest', label: 'Line 13: other interest', kind: 'money' },
-  { key: 'repairs', label: 'Line 14: repairs', kind: 'money' },
+  { key: 'repairs', label: 'Line 14: repairs', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
   { key: 'supplies', label: 'Line 15: supplies', kind: 'money' },
-  { key: 'taxes', label: 'Line 16: taxes', kind: 'money' },
-  { key: 'utilities', label: 'Line 17: utilities', kind: 'money' },
-  { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money' },
-  { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money' },
+  { key: 'taxes', label: 'Line 16: real estate taxes (other taxes: line 19)', kind: 'money', isShownFor: isOwnRental },
+  { key: 'placeOfInterestAndTaxes', label: PLACE_OF_INTEREST_AND_TAXES_LABEL, kind: 'select', options: [['', 'Not answered: nothing is moved to Schedule A'], ...PLACE_OF_INTEREST_AND_TAXES_OPTIONS], isShownFor: rowOfList => isOwnRental(rowOfList) && isPlaceOfInterestAsked(rowOfList as unknown as RentalPropertyRow) },
+  { key: 'utilities', label: 'Line 17: utilities', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
+  { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money', title: 'When this is a part of a home used for business: only for the rented part of the building.' },
+  { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
   { key: 'notTradeOrBusiness', label: 'This rental is not a business (you do not run it regularly and continuously; Form 461)', kind: 'check' },
   { key: 'didNotActivelyParticipate', label: 'You did not actively participate (less than 10% owned, or a limited partner)', kind: 'check' },
   { key: 'realEstateProfessional', label: 'You or your spouse qualify as a real estate professional this year', kind: 'check', title: 'More than half of your personal services, and more than 750 hours, in real property trades or businesses in which you materially participated (IRC 469(c)(7)).' },

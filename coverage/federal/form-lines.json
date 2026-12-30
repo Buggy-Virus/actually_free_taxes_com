@@ -1584,8 +1584,7 @@
       "gap": "Schedule E line 26 (rental properties, WP-F8: per property, IRC 280A and Form 8582 with its carryover, active participation, real estate professionals, separate returns) plus the K-1 amounts, passive K-1s after Form 8582. A return with only the typed single rental amounts and no passive K-1 loss keeps the old figure. Open: royalties; K-1 basis and at-risk limits; SE tax for general partners comes only from box 14 code A (see FED.schE.rental, FED.f8582.special_allowance, FED.schE.k1_income).",
       "planItemsClosingGap": [
         "PLAN 1.12",
-        "PLAN 1.13",
-        "PLAN 1.16"
+        "PLAN 1.13"
       ],
       "verified": {
         "date": "2026-11-22",

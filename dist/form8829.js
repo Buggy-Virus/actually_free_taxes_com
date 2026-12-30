@@ -1,106 +1,170 @@
 /**
- * Form 8829, Expenses for Business Use of Your Home (WP-F8): the regular method for one Schedule C business, Parts I,
- * II (the gross income limit in three tiers), III (depreciation of the home) and IV (carryover to next year).
+ * Form 8829, Expenses for Business Use of Your Home: the actual expenses of one person's businesses in one home. Part I is
+ * figured in src/homes-used-for-business.ts; here are Part II (the gross income limit in three tiers), Part III
+ * (depreciation of the home) and Part IV (carryover to next year).
  *
- * Sources, read 2026-12-23: Form 8829 (2026) and its instructions (2024, 2025, 2026 and the 2026 draft; the lines are
- * the same each year): line 8 (Schedule C line 29 when all the business's gross income comes from the home), columns
- * (a) direct and (b) indirect, lines 10-11 only when itemizing (with the standard deduction the mortgage interest and
- * real estate taxes go on lines 16 and 17), lines 25 and 31 carryovers, line 36 to Schedule C line 30, lines 37-42 and
- * the line 41 table (39-year mid-month percent by the month first used in the year; 2.564% for a home first used in an
- * earlier year after May 12, 1993). Pub. 587 (2024, 2025) gives the worked example used as a case.
+ * Sources, read 2026-12-23 and 2026-12-30: Form 8829 and its instructions (2024, 2025, 2026; the lines are the same each
+ * year): columns (a) direct and (b) indirect, lines 10 and 11 only when itemizing (with the standard deduction the
+ * mortgage interest and real estate taxes go on lines 16 and 17), the Line 11 Worksheet, the part of the interest over the
+ * limits on line 16, no mortgage interest in column (a), lines 25 and 31 carryovers, lines 37-42 and the line 41 table. Pub. 587 (2024, 2025) gives the worked
+ * examples used as cases, and the rule that a daycare's direct expenses for rooms the family also uses count only for the
+ * time of business use (Daycare Facility, Example 1). Casualty losses (lines 9, 29 and 35) are not figured.
  */
 import { dollarsAndCents } from './amount-text.js';
-const r2 = (n) => Math.round(n * 100) / 100;
-const amount = (v) => Math.max(0, Number(v) || 0);
-/** Line 41 when the home was first used for business this year, by month (the 39-year mid-month first-year percent). */
-export const HOME_DEPRECIATION_FIRST_YEAR_PERCENT = [2.461, 2.247, 2.033, 1.819, 1.605, 1.391, 1.177, 0.963, 0.749, 0.535, 0.321, 0.107];
-/** Line 41 for a home first used for business in an earlier year after May 12, 1993. */
-export const HOME_DEPRECIATION_LATER_YEAR_PERCENT = 2.564;
-/** True when the business row has the Form 8829 facts needed for the regular method. */
-export function hasForm8829Facts(f) {
-    return !!f && amount(f.areaUsedForBusiness) > 0 && amount(f.totalAreaOfHome) > 0;
-}
-/**
- * Figures Form 8829. `tentativeProfit` is Schedule C line 29; `itemizes` puts mortgage interest and real estate taxes on
- * lines 10 and 11 instead of 16 and 17.
- */
-export function computeForm8829(year, f, tentativeProfit, itemizes) {
-    const notes = [];
-    const L = {};
-    L['1'] = amount(f.areaUsedForBusiness);
-    L['2'] = amount(f.totalAreaOfHome);
-    // Line 3 as a percentage; line 7 the business percentage (no daycare).
-    const percent = L['2'] > 0 ? Math.min(1, L['1'] / L['2']) : 0;
-    L['3'] = r2(percent * 100);
-    L['7'] = L['3'];
-    const share = L['7'] / 100;
-    L['8'] = r2(Math.max(0, tentativeProfit));
-    const a = (v) => r2(amount(v));
-    // Lines 9-11: casualty losses are not entered; with the standard deduction lines 10 and 11 stay empty.
-    L['10a'] = itemizes ? a(f.mortgageInterestDirect) : 0;
-    L['10b'] = itemizes ? a(f.mortgageInterestIndirect) : 0;
-    L['11a'] = itemizes ? a(f.realEstateTaxesDirect) : 0;
-    L['11b'] = itemizes ? a(f.realEstateTaxesIndirect) : 0;
-    L['12a'] = r2(L['10a'] + L['11a']);
-    L['12b'] = r2(L['10b'] + L['11b']);
-    L['13'] = r2(L['12b'] * share);
-    L['14'] = r2(L['12a'] + L['13']);
-    L['15'] = r2(Math.max(0, L['8'] - L['14']));
-    L['16a'] = itemizes ? 0 : a(f.mortgageInterestDirect);
-    L['16b'] = itemizes ? a(f.excessMortgageInterestIndirect) : a(f.mortgageInterestIndirect);
-    L['17a'] = itemizes ? 0 : a(f.realEstateTaxesDirect);
-    L['17b'] = itemizes ? 0 : a(f.realEstateTaxesIndirect);
-    L['18a'] = a(f.insuranceDirect);
-    L['18b'] = a(f.insuranceIndirect);
-    L['19a'] = a(f.rentDirect);
-    L['19b'] = a(f.rentIndirect);
-    L['20a'] = a(f.repairsDirect);
-    L['20b'] = a(f.repairsIndirect);
-    L['21a'] = a(f.utilitiesDirect);
-    L['21b'] = a(f.utilitiesIndirect);
-    L['22a'] = a(f.otherExpensesDirect);
-    L['22b'] = a(f.otherExpensesIndirect);
-    L['23a'] = r2(['16a', '17a', '18a', '19a', '20a', '21a', '22a'].reduce((t, k) => t + L[k], 0));
-    L['23b'] = r2(['16b', '17b', '18b', '19b', '20b', '21b', '22b'].reduce((t, k) => t + L[k], 0));
-    L['24'] = r2(L['23b'] * share);
-    L['25'] = a(f.operatingExpenseCarryover);
-    L['26'] = r2(L['23a'] + L['24'] + L['25']);
-    L['27'] = Math.min(L['15'], L['26']);
-    L['28'] = r2(L['15'] - L['27']);
-    // Part III: depreciation of the home.
-    L['37'] = a(f.homeBasis);
-    L['38'] = Math.min(L['37'], a(f.landValue));
-    L['39'] = r2(L['37'] - L['38']);
-    L['40'] = r2(L['39'] * share);
-    const first = (f.dateFirstUsedForBusiness || '').trim();
-    const firstYear = Number(first.slice(0, 4)) || 0;
-    const firstMonth = Math.min(12, Math.max(1, Number(first.slice(5, 7)) || 1));
-    L['41'] = L['40'] <= 0 ? 0 : firstYear === year ? HOME_DEPRECIATION_FIRST_YEAR_PERCENT[firstMonth - 1]
-        : (firstYear > 0 && firstYear < 1994 ? 0 : HOME_DEPRECIATION_LATER_YEAR_PERCENT);
-    if (L['40'] > 0 && firstYear > 0 && firstYear < 1994)
-        notes.push('Form 8829 line 41: a home first used for business before 1994 takes the percentage from Pub. 946 or Pub. 534, which is not figured; no depreciation is taken.');
-    if (L['40'] > 0 && firstYear > year)
-        notes.push('Form 8829 line 41: the date first used for business is after this year; no depreciation is taken.');
-    if (firstYear > year)
-        L['41'] = 0;
-    L['42'] = r2(L['40'] * L['41'] / 100);
-    L['29'] = 0;
-    L['30'] = L['42'];
-    L['31'] = a(f.depreciationCarryover);
-    L['32'] = r2(L['29'] + L['30'] + L['31']);
-    L['33'] = Math.min(L['28'], L['32']);
-    L['34'] = r2(L['14'] + L['27'] + L['33']);
-    L['35'] = 0;
-    L['36'] = r2(L['34'] - L['35']);
-    L['43'] = r2(Math.max(0, L['26'] - L['27']));
-    L['44'] = r2(Math.max(0, L['32'] - L['33']));
-    if (L['43'] > 0 || L['44'] > 0) {
-        notes.push(`Form 8829: the gross income limit carries ${dollarsAndCents(L['43'])} of operating expenses (line 43) and ${dollarsAndCents(L['44'])} of depreciation (line 44) to next year.`);
+import { assetHistoryInYear, NO_ASSET_EVENTS } from './depreciable-asset-history.js';
+import { amountNotBelowZero, isAmountEntered, roundToWholeCents as r2 } from './entered-amounts.js';
+import { divideBusinessTaxes } from './home-interest-and-taxes.js';
+import { businessPercentLinesOfHome, homeAsDepreciableAsset, nameOfHome, periodOfBusinessUse } from './homes-used-for-business.js';
+import { arePremiumsTreatedAsInterest } from './itemized.js';
+const amountInCents = (enteredDollarAmount) => r2(amountNotBelowZero(enteredDollarAmount));
+/** The total of state and local taxes up to which line 11 needs no worksheet: $10,000, or $5,000 on a separate return. */
+const TAXES_WITHOUT_WORKSHEET = 10000;
+/** Depreciation of the home itself, lines 37 to 41 and its part of line 42. */
+function depreciationOfHome(linesOfForm8829, { rowOfTheHome, taxReturnYear }, notes) {
+    linesOfForm8829['37'] = amountInCents(rowOfTheHome.homeBasis);
+    linesOfForm8829['38'] = Math.min(linesOfForm8829['37'], amountInCents(rowOfTheHome.landValue));
+    linesOfForm8829['39'] = r2(linesOfForm8829['37'] - linesOfForm8829['38']);
+    linesOfForm8829['40'] = r2(linesOfForm8829['39'] * linesOfForm8829['7'] / 100);
+    linesOfForm8829['41'] = 0;
+    if (linesOfForm8829['40'] <= 0)
+        return 0;
+    const dateFirstUsed = rowOfTheHome.dateFirstUsedForBusiness || '';
+    const homeAsAnAsset = homeAsDepreciableAsset(rowOfTheHome, linesOfForm8829['7'], taxReturnYear);
+    if (!homeAsAnAsset) {
+        linesOfForm8829['41'] = Math.min(100, amountNotBelowZero(rowOfTheHome.percentWhenFirstUsedBefore1987));
+        if (!isAmountEntered(rowOfTheHome.percentWhenFirstUsedBefore1987))
+            notes.push(`Form 8829 line 41: ${nameOfHome(rowOfTheHome)} was first used for business before 1987, so its percentage is in Pub. 534. Enter it with the home; no depreciation is taken without it (none is left when the home was depreciated over 15, 18 or 19 years).`);
+        return r2(linesOfForm8829['40'] * linesOfForm8829['41'] / 100);
     }
-    return {
-        lines: L,
-        scheduleAMortgageInterestRemoved: r2(L['10a'] + L['10b'] * share),
-        scheduleARealEstateTaxesRemoved: r2(L['11a'] + L['11b'] * share),
-        notes,
-    };
+    if (Number(dateFirstUsed.slice(0, 4)) > taxReturnYear) {
+        notes.push('Form 8829 line 41: the date first used for business is after this year; no depreciation is taken.');
+        return 0;
+    }
+    if (!dateFirstUsed)
+        notes.push('Form 8829 line 41: enter the date the home was first used for business. Until then it is taken as first used in an earlier year, after May 12, 1993.');
+    const { lastDayOfUse } = periodOfBusinessUse(rowOfTheHome, taxReturnYear);
+    const isUseEndedInYear = lastDayOfUse < `${taxReturnYear}-12-31`;
+    const { depreciationOfYear } = assetHistoryInYear(homeAsAnAsset, taxReturnYear, { ...NO_ASSET_EVENTS, dateDisposedByAsset: isUseEndedInYear ? { [homeAsAnAsset.id]: lastDayOfUse } : {} });
+    const { figuredMethodYear, depreciationThisYear } = depreciationOfYear;
+    if (figuredMethodYear.isTableMissing)
+        notes.push(`Form 8829 line 41: the percentage table for ${nameOfHome(rowOfTheHome)} is still loading, so its depreciation is not figured yet.`);
+    linesOfForm8829['41'] = figuredMethodYear.percentFromTable || 0;
+    const isStartedAndEndedInYear = isUseEndedInYear && dateFirstUsed.startsWith(String(taxReturnYear));
+    if (isStartedAndEndedInYear)
+        linesOfForm8829['41'] = 0;
+    if (figuredMethodYear.partOfYearInService !== undefined && !isStartedAndEndedInYear)
+        linesOfForm8829.partOfYearBeforeUseEnded = Math.round(figuredMethodYear.partOfYearInService * 1e6) / 1e6;
+    if (isStartedAndEndedInYear)
+        notes.push(`Form 8829 line 41: ${nameOfHome(rowOfTheHome)} started and stopped being used for business in the same year, so it has no depreciation (Pub. 946).`);
+    else if (dateFirstUsed.startsWith(String(taxReturnYear)))
+        notes.push(`Form 4562 line 19: ${nameOfHome(rowOfTheHome)} was first used for business this year, so enter ${dollarsAndCents(linesOfForm8829['40'])} in column (c) and ${dollarsAndCents(depreciationThisYear)} in column (g), and attach Form 4562. Don't add it to Schedule C line 13.`);
+    return depreciationThisYear;
+}
+/** A daycare's direct expenses are for rooms the family uses too, unless the filer says otherwise. */
+export const timeShareOfDirectExpenses = (rowOfTheHome, shareOfTimeForDaycare) => (rowOfTheHome.daycareRoomsUse === 'sharedWithFamily' && !rowOfTheHome.areDirectExpensesForUnsharedRooms ? shareOfTimeForDaycare : 1);
+export function computeForm8829(factsOfForm8829) {
+    const { taxReturnYear, rowOfTheHome, isReturnItemizing, costsOfLinkedLoansOfHome, taxLimitForHome, premiumShareAllowed, shareOfDirectExpenses } = factsOfForm8829;
+    const notes = [];
+    const linesOfForm8829 = businessPercentLinesOfHome(rowOfTheHome, factsOfForm8829.businessIdsOfPerson, taxReturnYear);
+    const businessPercentShare = linesOfForm8829['7'] / 100;
+    const { shareOfWholeYearAmounts, shareOfTypedAmounts, daysOfBusinessUse, daysHomeOwned } = periodOfBusinessUse(rowOfTheHome, taxReturnYear);
+    const timeShareOfDirect = linesOfForm8829['6'] === undefined ? 1 : timeShareOfDirectExpenses(rowOfTheHome, linesOfForm8829['6']);
+    const shareOfDirectCounted = Math.round(shareOfDirectExpenses * timeShareOfDirect * 1e6) / 1e6;
+    const directAmountThatCounts = (enteredDollarAmount) => r2(amountNotBelowZero(enteredDollarAmount) * shareOfDirectCounted);
+    if (shareOfDirectCounted !== 1)
+        linesOfForm8829.shareOfDirectCounted = shareOfDirectCounted;
+    const forPeriodOfUse = (wholeYearAmount) => r2(wholeYearAmount * shareOfWholeYearAmounts);
+    if (shareOfWholeYearAmounts < 1 || linesOfForm8829['5'] !== undefined)
+        Object.assign(linesOfForm8829, { daysOfBusinessUse, daysHomeOwned });
+    linesOfForm8829['8'] = r2(Math.max(0, factsOfForm8829.incomeFromHome));
+    // Premiums count as mortgage interest only from 2026 (Instructions for Form 8829, 2026); the earlier ones don't name them.
+    const premiumsOfYear = arePremiumsTreatedAsInterest(taxReturnYear) ? costsOfLinkedLoansOfHome.mortgageInsurancePremiums : 0;
+    if (premiumsOfYear < costsOfLinkedLoansOfHome.mortgageInsurancePremiums)
+        notes.push(`Form 8829: the mortgage insurance premiums of ${nameOfHome(rowOfTheHome)} are not counted; they are treated as mortgage interest only from 2026.`);
+    const premiumsWithinLimit = premiumsOfYear * premiumShareAllowed;
+    // Interest and taxes of a linked loan are always for the whole year; those typed with the home may be for these days only.
+    const areTypedForPeriod = shareOfTypedAmounts !== shareOfWholeYearAmounts;
+    const interestTypedWithHome = amountInCents(rowOfTheHome.mortgageInterestIndirect);
+    const typedInterestOverLimits = amountInCents(rowOfTheHome.excessMortgageInterestIndirect);
+    const taxesTypedWithHome = amountInCents(rowOfTheHome.realEstateTaxesIndirect);
+    const interestOfYearWithinLimits = r2((areTypedForPeriod ? 0 : interestTypedWithHome) + costsOfLinkedLoansOfHome.interestWithinLimits + premiumsWithinLimit);
+    const interestOfYearOverLimits = r2((areTypedForPeriod ? 0 : typedInterestOverLimits) + costsOfLinkedLoansOfHome.interestOverLimits + premiumsOfYear - premiumsWithinLimit);
+    const taxesOfYear = r2((areTypedForPeriod ? 0 : taxesTypedWithHome) + costsOfLinkedLoansOfHome.realEstateTaxes);
+    const interestWithinLimits = r2(forPeriodOfUse(interestOfYearWithinLimits) + (areTypedForPeriod ? interestTypedWithHome : 0));
+    const interestOverLimits = r2(forPeriodOfUse(interestOfYearOverLimits) + (areTypedForPeriod ? typedInterestOverLimits : 0));
+    const indirectRealEstateTaxes = r2(forPeriodOfUse(taxesOfYear) + (areTypedForPeriod ? taxesTypedWithHome : 0));
+    const directRealEstateTaxes = directAmountThatCounts(rowOfTheHome.realEstateTaxesDirect);
+    const businessPartOfTaxes = r2(directRealEstateTaxes + indirectRealEstateTaxes * businessPercentShare);
+    let line11Worksheet;
+    let taxesOnLine11 = { taxesWithinLimit: 0, taxesOverLimit: 0 };
+    let isWorksheetNeeded = false;
+    if (isReturnItemizing && businessPartOfTaxes > 0) {
+        const taxesDividedByLimit = divideBusinessTaxes(businessPartOfTaxes, taxLimitForHome, taxReturnYear !== 2024);
+        taxesOnLine11 = taxesDividedByLimit;
+        // "Not more than $10,000": the limit is never below that, so the test only decides how line 11 is filled in.
+        isWorksheetNeeded = taxesDividedByLimit.taxesOverLimit > 0 || taxesDividedByLimit.taxLimitWorksheet['5'] > TAXES_WITHOUT_WORKSHEET / (factsOfForm8829.isMarriedFilingSeparately ? 2 : 1);
+        if (isWorksheetNeeded)
+            line11Worksheet = { taxesOnHome: indirectRealEstateTaxes, businessPercentOfHome: linesOfForm8829['7'], directTaxesOnHome: directRealEstateTaxes, ...taxesDividedByLimit.taxLimitWorksheet };
+    }
+    const isWithoutWorksheet = isReturnItemizing && !isWorksheetNeeded;
+    // The whole-year amounts behind lines 10, 11, 16 and 17, for the shown working: each line has its own.
+    Object.assign(linesOfForm8829, isReturnItemizing ? { interestOfYearWithinLimits, interestOfYearOverLimits, ...(isWithoutWorksheet ? { taxesOfYearForLine11: taxesOfYear } : {}) }
+        : { interestOfYear: r2(interestOfYearWithinLimits + interestOfYearOverLimits), taxesOfYearForLine17: taxesOfYear });
+    if (areTypedForPeriod)
+        Object.assign(linesOfForm8829, { interestTypedForPeriod: isReturnItemizing ? interestTypedWithHome : r2(interestTypedWithHome + typedInterestOverLimits), ...(isReturnItemizing ? { interestOverLimitsTypedForPeriod: typedInterestOverLimits } : {}), taxesTypedForPeriod: taxesTypedWithHome });
+    // Lines 9, 29 and 35: casualty losses are not figured. Interest is never in column (a) (instructions, line 10).
+    linesOfForm8829['10a'] = 0;
+    linesOfForm8829['10b'] = isReturnItemizing ? interestWithinLimits : 0;
+    linesOfForm8829['11a'] = isWithoutWorksheet ? directRealEstateTaxes : taxesOnLine11.taxesWithinLimit;
+    linesOfForm8829['11b'] = isWithoutWorksheet ? indirectRealEstateTaxes : 0;
+    linesOfForm8829['12a'] = r2(linesOfForm8829['10a'] + linesOfForm8829['11a']);
+    linesOfForm8829['12b'] = r2(linesOfForm8829['10b'] + linesOfForm8829['11b']);
+    linesOfForm8829['13'] = r2(linesOfForm8829['12b'] * businessPercentShare);
+    linesOfForm8829['14'] = r2(linesOfForm8829['12a'] + linesOfForm8829['13']);
+    linesOfForm8829['15'] = r2(Math.max(0, linesOfForm8829['8'] - linesOfForm8829['14']));
+    linesOfForm8829['16a'] = 0;
+    linesOfForm8829['16b'] = isReturnItemizing ? interestOverLimits : r2(interestWithinLimits + interestOverLimits);
+    linesOfForm8829['17a'] = isReturnItemizing ? taxesOnLine11.taxesOverLimit : directRealEstateTaxes;
+    linesOfForm8829['17b'] = isReturnItemizing ? 0 : indirectRealEstateTaxes;
+    linesOfForm8829['18a'] = directAmountThatCounts(rowOfTheHome.insuranceDirect);
+    linesOfForm8829['18b'] = amountInCents(rowOfTheHome.insuranceIndirect);
+    linesOfForm8829['19a'] = directAmountThatCounts(rowOfTheHome.rentDirect);
+    linesOfForm8829['19b'] = amountInCents(rowOfTheHome.rentIndirect);
+    linesOfForm8829['20a'] = directAmountThatCounts(rowOfTheHome.repairsDirect);
+    linesOfForm8829['20b'] = amountInCents(rowOfTheHome.repairsIndirect);
+    linesOfForm8829['21a'] = directAmountThatCounts(rowOfTheHome.utilitiesDirect);
+    linesOfForm8829['21b'] = amountInCents(rowOfTheHome.utilitiesIndirect);
+    linesOfForm8829['22a'] = directAmountThatCounts(rowOfTheHome.otherExpensesDirect);
+    linesOfForm8829['22b'] = amountInCents(rowOfTheHome.otherExpensesIndirect);
+    const totalOfColumn = (letterOfTheColumn) => r2(['16', '17', '18', '19', '20', '21', '22'].reduce((totalSoFar, numberOfTheLine) => totalSoFar + linesOfForm8829[numberOfTheLine + letterOfTheColumn], 0));
+    linesOfForm8829['23a'] = totalOfColumn('a');
+    linesOfForm8829['23b'] = totalOfColumn('b');
+    if (shareOfDirectCounted !== 1)
+        linesOfForm8829.otherDirectExpensesEntered = r2(['insurance', 'rent', 'repairs', 'utilities', 'otherExpenses'].reduce((totalSoFar, nameOfExpense) => totalSoFar + amountNotBelowZero(rowOfTheHome[`${nameOfExpense}Direct`]), 0));
+    linesOfForm8829['24'] = r2(linesOfForm8829['23b'] * businessPercentShare);
+    linesOfForm8829['25'] = r2(factsOfForm8829.operatingExpenseCarryover);
+    linesOfForm8829['26'] = r2(linesOfForm8829['23a'] + linesOfForm8829['24'] + linesOfForm8829['25']);
+    linesOfForm8829['27'] = Math.min(linesOfForm8829['15'], linesOfForm8829['26']);
+    linesOfForm8829['28'] = r2(linesOfForm8829['15'] - linesOfForm8829['27']);
+    const depreciationOfHomeItself = depreciationOfHome(linesOfForm8829, factsOfForm8829, notes);
+    linesOfForm8829.depreciationOfHomeItself = depreciationOfHomeItself;
+    if (factsOfForm8829.depreciationOfImprovements > 0)
+        Object.assign(linesOfForm8829, { depreciationOfImprovements: factsOfForm8829.depreciationOfImprovements });
+    linesOfForm8829['42'] = r2(depreciationOfHomeItself + factsOfForm8829.depreciationOfImprovements);
+    linesOfForm8829['29'] = 0;
+    linesOfForm8829['30'] = linesOfForm8829['42'];
+    linesOfForm8829['31'] = r2(factsOfForm8829.depreciationCarryover);
+    linesOfForm8829['32'] = r2(linesOfForm8829['29'] + linesOfForm8829['30'] + linesOfForm8829['31']);
+    linesOfForm8829['33'] = Math.min(linesOfForm8829['28'], linesOfForm8829['32']);
+    linesOfForm8829['34'] = r2(linesOfForm8829['14'] + linesOfForm8829['27'] + linesOfForm8829['33']);
+    linesOfForm8829['35'] = 0;
+    linesOfForm8829['36'] = r2(linesOfForm8829['34'] - linesOfForm8829['35']);
+    linesOfForm8829['43'] = r2(Math.max(0, linesOfForm8829['26'] - linesOfForm8829['27']));
+    linesOfForm8829['44'] = r2(Math.max(0, linesOfForm8829['32'] - linesOfForm8829['33']));
+    if (linesOfForm8829['43'] > 0 || linesOfForm8829['44'] > 0) {
+        notes.push(`Form 8829: the gross income limit carries ${dollarsAndCents(linesOfForm8829['43'])} of operating expenses (line 43) and ${dollarsAndCents(linesOfForm8829['44'])} of depreciation (line 44) to next year.`);
+    }
+    if (linesOfForm8829['6'] === 0)
+        notes.push(`Form 8829 line 4: enter the hours ${nameOfHome(rowOfTheHome)} was used for daycare this year. Without them, the rooms the family also uses count for nothing.`);
+    return { lines: linesOfForm8829, ...(line11Worksheet ? { line11Worksheet } : {}), stateAndLocalTaxLimitUsed: taxesOnLine11.taxesWithinLimit, notes };
 }

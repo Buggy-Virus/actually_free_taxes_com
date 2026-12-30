@@ -8,7 +8,6 @@
  */
 import { dollarsAndCents } from './amount-text.js';
 import { figureGeneralRule, usesGeneralRule } from './pension-general-rule.js';
-import { computeForm8829, hasForm8829Facts, Form8829Result } from './form8829.js';
 import { CapitalAssetSale, CapitalGainFromAnotherForm, FilingStatus, Form1098, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -868,14 +867,13 @@ export const MILEAGE_RATE: Record<TaxYear, { first: number; second: number }> = 
 };
 
 /**
- * One Schedule C. Sources read 2026-11-29: Schedule C (2024, 2025, 2026 draft) Parts I-III and lines 28-32; Instructions
- * for Schedule C (2024, 2025, 2026 draft): line 1 (statutory employee box), line 9 standard mileage rates, line 30 and
- * the Simplified Method Worksheet ($5 a square foot, at most 300 square feet, limited to the gross income limitation,
- * which is line 29 when all of the business's income is from the home), line 31 (profit or loss to Schedule 1 line 3
- * and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with some investment not at risk needs
- * Form 6198).
+ * One Schedule C up to line 29, the tentative profit. Sources read 2026-11-29: Schedule C (2024, 2025, 2026 draft) Parts I-III and lines 28-32; Instructions
+ * for Schedule C (2024, 2025, 2026 draft): line 1 (statutory employee box), line 9 standard mileage rates, line 31
+ * (profit or loss to Schedule 1 line 3 and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with
+ * some investment not at risk needs Form 6198). Lines 30 and 31 are figured for all the businesses together in
+ * src/businesses-in-homes.ts, because businesses can share a home.
  */
-export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, itemizes = false, amortizationOfBusiness = 0): ScheduleCResult {
+export function computeScheduleCToLine29(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number, depreciationFromForm4562?: number, amortizationOfBusiness = 0): ScheduleCResult {
   const L: Record<string, number> = {};
   const notes: string[] = [];
   L['1'] = r2(pos(b.otherReceipts) + linkedReceipts + (b.statutoryEmployee ? statutoryWages : 0));
@@ -915,24 +913,7 @@ export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: Per
   if (amortizationOfBusiness > 0) notes.push(`Line 27b (Part V): ${dollarsAndCents(amortizationOfBusiness)} of amortization is added to the other expenses.`);
   L['28'] = r2(L['9'] + other + amortizationOfBusiness);
   L['29'] = r2(L['7'] - L['28']);
-  const sqft = Math.min(300, pos(b.homeOfficeSquareFeet));
-  let form8829: Form8829Result | undefined;
-  if (hasForm8829Facts(b.homeOfficeFacts)) {
-    // Form 8829 regular method (src/form8829.ts, WP-F8).
-    form8829 = computeForm8829(year, b.homeOfficeFacts!, L['29'], itemizes);
-    L['30'] = form8829.lines['36'];
-    notes.push(...form8829.notes);
-    if (sqft > 0) notes.push('Line 30: Form 8829 is entered, so the simplified method square footage is ignored.');
-    if (pos(b.homeOfficeForm8829) > 0) notes.push(`Line 30: the Form 8829 amount typed (${dollarsAndCents(pos(b.homeOfficeForm8829))}) is ignored; Form 8829 figures ${dollarsAndCents(L['30'])}.`);
-  } else if (sqft > 0) {
-    L['30'] = Math.max(0, Math.min(Math.max(0, L['29']), r2(5 * sqft)));
-  } else {
-    L['30'] = r2(pos(b.homeOfficeForm8829));
-    if (L['30'] > 0) notes.push('Line 30: the Form 8829 amount is the one typed; enter the Form 8829 facts to have it figured.');
-  }
-  L['31'] = r2(L['29'] - L['30']);
-  if (L['31'] < 0 && b.notAtRisk) notes.push('Some investment is not at risk: Form 6198 may limit the loss, which is not figured.');
-  return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['31'], notes, ...(form8829 ? { form8829 } : {}) };
+  return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['29'], notes };
 }
 
 /** What the Forms 1098 add to the return. */

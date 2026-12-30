@@ -33,8 +33,24 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Rate tables too large for the page are loaded only when a return needs them.
 - Depreciation has one method for every kind of asset (`macrs-depreciation.ts`): the property class, the
   method and the convention give a table percentage, or a rate on the adjusted basis when the tables
-  can't be used. Forms 2106 and 8829 keep the percentages their own instructions print. (agent's
-  reading, 2026-12-29)
+  can't be used. Form 8829 depreciates the home itself by the same method; Form 2106 keeps the
+  percentages its own instructions print. (agent's reading, 2026-12-30)
+- A home that also serves a business or is also rented is entered once, however many businesses share
+  it (`homes-used-for-business.ts`). Its interest and taxes are divided in one place
+  (`home-interest-and-taxes.ts`) among Form 8829 or Schedule E and Schedule A, and the state rules get
+  the interest without that part, so no payment is deducted twice. A rental that is a part of such a home
+  names it, and takes its part of the home's expenses (`rental-part-of-home.ts`); the same rooms never
+  count for both. Enforced by: `test-home-expenses-deducted-once`. (agent's reading, 2026-12-30)
+- A note about a home or a rental has a topic, and each panel shows the notes of its topic; no screen
+  looks at the words of a note. (agent's reading, 2026-12-30)
+- The standard or itemized deduction decides the lines of Form 8829 and of the rented-home worksheet,
+  and they change the income that limits the deduction. The engine settles it from the outside: it
+  figures the whole return with the standard deduction, and itemizing in rounds until the limits used
+  are the limits the return gives, then keeps the one with the better refund
+  (`figureWithDeductionSettled` in `tax-engine.ts`). A new form that depends on the deduction taken
+  joins there and doesn't look at the filer's choice itself. (agent's reading, 2026-12-30)
+- A typed field that decides which other fields show redraws its list when the filer leaves it, not
+  while they type. (agent's reading, 2026-12-30)
 - What differs by kind of property (section 179, special allowance, vehicle limits, form line, the facts
   asked) is one table, `depreciable-property-kinds.ts`, read by the screen and the rules. (agent's
   reading, 2026-12-30)
@@ -45,8 +61,8 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Form 4562 is figured before the forms that take its amounts and after Forms 4684 and 4797, whose
   gains, sales and casualties it reads. (agent's reading, 2026-12-29)
 - A row's fields can depend on its other answers (`isShownFor`). A hidden field keeps what was
-  entered, so the rules must ignore it when it doesn't apply: for depreciable assets, the hidden fields
-  are dropped before any rule reads the row. (agent's reading, 2026-12-29)
+  entered, so the rules must ignore it when it doesn't apply: for depreciable assets and for homes used for
+  business, the hidden fields are dropped before any rule reads the row. (agent's reading, 2026-12-29)
 - A worksheet the app fills in is shown line by line: the general formula, then the same formula with
   the filer's numbers. The rule that owns the worksheet figures it; the view only words it
   (`figured-worksheet-ui.ts`). Enforced by: `test-figured-worksheets`.

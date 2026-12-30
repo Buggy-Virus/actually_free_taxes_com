@@ -6707,6 +6707,54 @@
         "stateReturnsCalc.CA.lines.CA-s1-8aC": 10000,
         "stateReturnsCalc.CA.lines.17": 100000
       }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.home_office_personal_part_of_interest",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "200 of the home's 2,000 square feet are an office: 10%. Form 8829 lines 10 and 11 take 10% of the interest (20,000) and of the real estate taxes (5,000), so Schedule A has 18,000 and 4,500, and Schedule CA Part II starts from those amounts: line 5b 4,500, line 8 18,000. The business part is not deducted again.",
+      "covers": [
+        "CA.itemized_deductions",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "deductionMethod": "itemized",
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Repairs",
+              "otherReceipts": 30000
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 200
+              },
+              "mortgageInterestIndirect": 20000,
+              "realEstateTaxesIndirect": 5000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.8a": 18000,
+        "stateReturnsCalc.CA.lines.CA-II-5": 4500,
+        "stateReturnsCalc.CA.lines.CA-II-8": 18000
+      }
     }
   ]
 }

@@ -114,7 +114,10 @@ const PERCENTAGE_TABLES_ID = 'macrs-percentage-tables';
 export const mayNeedOtherPercentageTables = (depreciableAssetRow) => !!depreciableAssetRow.propertyKindForDepreciation || !!depreciableAssetRow.depreciationMethodChosen
     || !!depreciableAssetRow.isIndianReservationProperty || ['25', '31.5', '50'].includes(depreciableAssetRow.recoveryPeriod || '')
     || ((depreciableAssetRow.usedIn || '').startsWith('farm:') && yearOfDate(depreciableAssetRow.datePlacedInService) < 2018);
-registerRateTable(PERCENTAGE_TABLES_ID, () => import('./macrs-percentage-tables.js').then(percentageTablesModule => percentageTablesModule.TABLE), inputsOfTheReturn => (inputsOfTheReturn.otherIncome?.depreciableAssets || []).some(mayNeedOtherPercentageTables));
+registerRateTable(PERCENTAGE_TABLES_ID, () => import('./macrs-percentage-tables.js').then(percentageTablesModule => percentageTablesModule.TABLE), inputsOfTheReturn => (inputsOfTheReturn.otherIncome?.depreciableAssets || []).some(mayNeedOtherPercentageTables)
+    // A home first used for business before 1994 can have a recovery period of 31.5 years.
+    || [...(inputsOfTheReturn.otherIncome?.homesUsedForBusiness || []), ...(inputsOfTheReturn.otherIncome?.scheduleCBusinesses || []).map(rowOfTheBusiness => rowOfTheBusiness.homeOfficeFacts || {})]
+        .some(({ dateFirstUsedForBusiness }) => !!dateFirstUsedForBusiness && yearOfDate(dateFirstUsedForBusiness) < 1994));
 /** The property class under GDS, before the shorter periods of Indian reservation property. */
 export function propertyClassOfAsset(depreciableAssetRow) {
     const { onlyRecoveryPeriod, recoveryPeriodBefore2018 } = rulesOfPropertyKind(depreciableAssetRow);

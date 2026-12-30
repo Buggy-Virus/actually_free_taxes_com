@@ -420,7 +420,7 @@
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "implemented",
       "engineAnchor": "lines['H-7'] = taxWithout - taxWith;",
-      "gap": "Worksheet H is figured (deduction up to $15,000, $7,500 for MFS sharing a home; 18% of rent; the $50 / $25 credit when the deduction saves less; eligibility over the threshold or 65+/disabled). Not figured: Senior Freeze base-year amounts, part-year proration; Worksheet G shares are entered. Worksheet I (the choice when a Schedule NJ-COJ credit is claimed) is figured with NJ.credit_other_states.",
+      "gap": "Worksheet H is figured (deduction up to $15,000, $7,500 for MFS sharing a home; 18% of rent; the $50 / $25 credit when the deduction saves less; eligibility over the threshold or 65+/disabled). Not figured: Senior Freeze base-year amounts, part-year proration; Worksheet G shares are entered. Without an entry, line 40a takes the property taxes of the federal return, typed or on a Form 1098, of the home that isn't rented; the part of a main home with a rented separate unit isn't taken off. Worksheet I (the choice when a Schedule NJ-COJ credit is claimed) is figured with NJ.credit_other_states.",
       "verified": {
         "date": "2026-12-26",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
