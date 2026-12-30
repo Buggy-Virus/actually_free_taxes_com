@@ -283,10 +283,15 @@ on it. Highest number used: 4.8.
 - [ ] **4.7. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; needed: without
   it no filer sees a warning) Every state module writes notes: what isn't figured, what to check, how
   an amount was worked out. The state card draws only its formulas and the reciprocity note, so
-  design principles 1 and 3 aren't met for any state. Changes `src/app.ts`.
+  design principles 1 and 3 aren't met for any state. Changes `src/app.ts`. Also (from 1.3.1): the
+  formulas shown for a state often only repeat the line's name ("Line 10: With Colorado additions =
+  With Colorado additions"); each needs its real formula and the filer's numbers.
 - [ ] **4.1. Massachusetts (owner).** (2026-11-30) Waits for documents the site won't let a session
   download: `docs/owner_actions.md` A1. Then write its module and part-year and nonresident returns,
-  and delete the last of the old rate table.
+  and delete the last of the old rate table. From the cloud on 2026-12-29 one of the documents, the
+  2024 Form 1 instructions, downloaded from mass.gov as a PDF: try the others before asking the
+  owner. Also (from 1.3.1): the old approximation lets a federal operating loss lower Massachusetts
+  income, which G.L. c. 62 s. 2(d)(1)(C) forbids.
 - [ ] **4.2. Finish the partial rules, state by state.** (2026-11-30) In the old order, most filers
   first: CA NY PA IL OH GA NC MI NJ VA; AZ IN MD MO WI CO MN SC AL; LA KY OR OK CT UT IA AR MS KS; NM
   NE ID WV HI ME MT RI DE ND VT DC WA. One sub-item per batch when work starts. Recipe: the state
