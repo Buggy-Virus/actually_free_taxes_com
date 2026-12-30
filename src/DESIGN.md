@@ -33,13 +33,20 @@ Not responsible for what a particular state or place does: that is in the parts 
 - Rate tables too large for the page are loaded only when a return needs them.
 - Depreciation has one method for every kind of asset (`macrs-depreciation.ts`): the property class, the
   method and the convention give a table percentage, or a rate on the adjusted basis when the tables
-  can't be used. What differs by kind (section 179, special allowance, vehicle limits, form line) is
-  in `form4562.ts`. A sale or casualty asks it for the deductions of earlier years. Forms 2106 and
-  8829 keep the percentages their own instructions print. (agent's reading, 2026-12-29)
+  can't be used. Forms 2106 and 8829 keep the percentages their own instructions print. (agent's
+  reading, 2026-12-29)
+- What differs by kind of property (section 179, special allowance, vehicle limits, form line, the facts
+  asked) is one table, `depreciable-property-kinds.ts`, read by the screen and the rules. (agent's
+  reading, 2026-12-30)
+- An asset has one history (`depreciable-asset-history.ts`): its basis, the deductions of earlier years,
+  other changes in the basis kept apart from them, and this year's deduction. Forms 4562, 4684 and 4797
+  all read it. A casualty or repair comes before the year's deductions, a sale after them, and no cost
+  is deducted twice. Enforced by: `test-depreciable-asset-history`. (agent's reading, 2026-12-30)
 - Form 4562 is figured before the forms that take its amounts and after Forms 4684 and 4797, whose
   gains, sales and casualties it reads. (agent's reading, 2026-12-29)
 - A row's fields can depend on its other answers (`isShownFor`). A hidden field keeps what was
-  entered, so the rules must ignore it when it doesn't apply. (agent's reading, 2026-12-29)
+  entered, so the rules must ignore it when it doesn't apply: for depreciable assets, the hidden fields
+  are dropped before any rule reads the row. (agent's reading, 2026-12-29)
 - A worksheet the app fills in is shown line by line: the general formula, then the same formula with
   the filer's numbers. The rule that owns the worksheet figures it; the view only words it
   (`figured-worksheet-ui.ts`). Enforced by: `test-figured-worksheets`.

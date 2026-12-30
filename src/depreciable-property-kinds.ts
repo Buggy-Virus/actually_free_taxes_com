@@ -108,8 +108,8 @@ export function isFactAskedForAsset(depreciableAssetRow: DepreciableAssetRow, fa
 
 /** The asset with only the facts that are asked for its kind: what the forms are figured from. */
 export function depreciableAssetWithItsOwnFacts(depreciableAssetRow: DepreciableAssetRow): DepreciableAssetRow {
-  const factsAsked = Object.entries(depreciableAssetRow).filter(([factOfAsset]) => isFactAskedForAsset(depreciableAssetRow, factOfAsset as FactOfDepreciableAsset));
-  return Object.fromEntries(factsAsked) as unknown as DepreciableAssetRow;
+  const factsAskedForAsset = Object.entries(depreciableAssetRow).filter(([factOfAsset]) => isFactAskedForAsset(depreciableAssetRow, factOfAsset as FactOfDepreciableAsset));
+  return Object.fromEntries(factsAskedForAsset) as unknown as DepreciableAssetRow;
 }
 
 /** Listed property (IRC 280F(d)(4)): vehicles, and property used for entertainment, recreation or amusement. */

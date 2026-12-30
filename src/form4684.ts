@@ -133,7 +133,7 @@ export function figureAssetEventsOfYear(taxReturnYear: TaxYear, casualtyProperty
   const rowsAsFilled: Record<number, CasualtyPropertyRow> = {};
   const isTotalLoss = (casualtyPropertyRow: CasualtyPropertyRow) => (casualtyPropertyRow.totallyDestroyedOrStolen ? 1 : 0);
   const casualtiesByDate = casualtyPropertyRows.filter(casualtyPropertyRow => damagedAssetOf(casualtyPropertyRow, depreciableAssetRows))
-    .sort((firstCasualty, secondCasualty) => isTotalLoss(firstCasualty) - isTotalLoss(secondCasualty) || (firstCasualty.dateOfCasualty || lastDayOfYear).localeCompare(secondCasualty.dateOfCasualty || lastDayOfYear));
+    .sort((firstCasualtyRow, secondCasualtyRow) => isTotalLoss(firstCasualtyRow) - isTotalLoss(secondCasualtyRow) || (firstCasualtyRow.dateOfCasualty || lastDayOfYear).localeCompare(secondCasualtyRow.dateOfCasualty || lastDayOfYear));
   casualtiesByDate.forEach(casualtyPropertyRow => {
     const damagedAssetRow = damagedAssetOf(casualtyPropertyRow, depreciableAssetRows)!;
     const keyOfDamagedAsset = String(damagedAssetRow.id);
@@ -154,12 +154,12 @@ export function figureAssetEventsOfYear(taxReturnYear: TaxYear, casualtyProperty
       return;
     }
     if (historyOfDamagedAsset.isPlantAllowanceNeeded) notesOnDamagedAssets.push(`Form 4684, ${nameOfProperty}: enter the special allowance taken in the year planted or grafted with the asset; the basis here is without it.`);
-    const depreciationTaken = casualtyPropertyRow.totallyDestroyedOrStolen ? historyOfDamagedAsset.allDepreciationTaken : historyOfDamagedAsset.section179TakenBefore + historyOfDamagedAsset.specialAllowanceTakenBefore + historyOfDamagedAsset.otherDepreciationTakenBefore;
+    const depreciationTakenOnAsset = casualtyPropertyRow.totallyDestroyedOrStolen ? historyOfDamagedAsset.allDepreciationTaken : historyOfDamagedAsset.section179TakenBefore + historyOfDamagedAsset.specialAllowanceTakenBefore + historyOfDamagedAsset.otherDepreciationTakenBefore;
     const casualtyAsFilled: CasualtyPropertyRow = {
       ...casualtyPropertyRow, usedIn: casualtyPropertyRow.usedIn || damagedAssetRow.usedIn, dateAcquired: casualtyPropertyRow.dateAcquired || damagedAssetRow.dateAcquired || damagedAssetRow.datePlacedInService,
-      costOrOtherBasis: isAmountEntered(casualtyPropertyRow.costOrOtherBasis) ? casualtyPropertyRow.costOrOtherBasis : historyOfDamagedAsset.basisWithoutDepreciation, depreciation: isAmountEntered(casualtyPropertyRow.depreciation) ? casualtyPropertyRow.depreciation : r2(depreciationTaken),
+      costOrOtherBasis: isAmountEntered(casualtyPropertyRow.costOrOtherBasis) ? casualtyPropertyRow.costOrOtherBasis : historyOfDamagedAsset.basisWithoutDepreciation, depreciation: isAmountEntered(casualtyPropertyRow.depreciation) ? casualtyPropertyRow.depreciation : r2(depreciationTakenOnAsset),
       isDepreciableRealProperty: casualtyPropertyRow.isDepreciableRealProperty || isDepreciableRealProperty(damagedAssetRow),
-      additionalDepreciation: isAmountEntered(casualtyPropertyRow.additionalDepreciation) ? casualtyPropertyRow.additionalDepreciation : historyOfDamagedAsset.additionalDepreciation,
+      additionalDepreciation: isAmountEntered(casualtyPropertyRow.additionalDepreciation) ? casualtyPropertyRow.additionalDepreciation : historyOfDamagedAsset.additionalDepreciationTaken,
     };
     rowsAsFilled[casualtyPropertyRow.id] = casualtyAsFilled;
     if (casualtyPropertyRow.totallyDestroyedOrStolen) return;

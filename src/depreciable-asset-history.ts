@@ -23,7 +23,7 @@ import {
 import { automobileLimitForYearOfUse, passengerAutomobileLimits } from './passenger-automobile-limits.js';
 import { DepreciableAssetRow, Form4562Facts, TaxYear } from './types.js';
 
-const yearOf = (d?: string) => Number((d || '').slice(0, 4)) || 0;
+const yearOfDate = (dateFilerEntered?: string) => Number((dateFilerEntered || '').slice(0, 4)) || 0;
 
 /** The first day after which acquired property gets the 100% special allowance (P.L. 119-21 section 70301). */
 export const FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2025-01-19';
@@ -35,14 +35,14 @@ export const SPECIAL_ALLOWANCE_ACQUIRED_AFTER = '2017-09-27';
  * acquisition date is not taken as an old one, except in 2026, where it gets no allowance.
  */
 export function specialAllowanceRate(taxReturnYear: TaxYear, dateAssetAcquired: string, electFortyPercent: boolean, isLongProductionProperty = false): number {
-  const afterJanuary19 = dateAssetAcquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER;
+  const isAcquiredAfterJanuary19 = dateAssetAcquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER;
   if (dateAssetAcquired && dateAssetAcquired <= SPECIAL_ALLOWANCE_ACQUIRED_AFTER) return 0;
   if (taxReturnYear === 2024) return isLongProductionProperty ? 0.8 : 0.6;
   const rateBeforeFullAllowance = isLongProductionProperty ? 0.6 : 0.4;
-  if (taxReturnYear === 2025) return afterJanuary19 && !electFortyPercent ? 1 : rateBeforeFullAllowance;
+  if (taxReturnYear === 2025) return isAcquiredAfterJanuary19 && !electFortyPercent ? 1 : rateBeforeFullAllowance;
   // 2026: 100% for property acquired after January 19, 2025, and 20% for property acquired earlier, back to September
   // 28, 2017 (Rev. Proc. 2026-15 section 2.02).
-  if (afterJanuary19) return 1;
+  if (isAcquiredAfterJanuary19) return 1;
   return dateAssetAcquired > SPECIAL_ALLOWANCE_ACQUIRED_AFTER ? (isLongProductionProperty ? 0.4 : 0.2) : 0;
 }
 
@@ -50,7 +50,7 @@ export function specialAllowanceRate(taxReturnYear: TaxYear, dateAssetAcquired: 
 export function shortTaxYearEntered(factsOfYear: Form4562Facts | undefined, taxReturnYear: TaxYear): ShortTaxYearDates | undefined {
   const firstDayOfYear = factsOfYear?.shortTaxYearFirstDay || `${taxReturnYear}-01-01`;
   const lastDayOfYear = factsOfYear?.shortTaxYearLastDay || `${taxReturnYear}-12-31`;
-  if (yearOf(firstDayOfYear) !== taxReturnYear || yearOf(lastDayOfYear) !== taxReturnYear || firstDayOfYear >= lastDayOfYear) return undefined;
+  if (yearOfDate(firstDayOfYear) !== taxReturnYear || yearOfDate(lastDayOfYear) !== taxReturnYear || firstDayOfYear >= lastDayOfYear) return undefined;
   return firstDayOfYear === `${taxReturnYear}-01-01` && lastDayOfYear === `${taxReturnYear}-12-31` ? undefined : { firstDayOfYear, lastDayOfYear };
 }
 
@@ -58,14 +58,14 @@ const conventionOfEarlierAsset = (depreciableAssetRow: DepreciableAssetRow): Dep
 
 /** An automobile's first-year limit is the higher one only when it took the special allowance. */
 export const automobileLimitOfYear = (depreciableAssetRow: DepreciableAssetRow, taxReturnYear: number, takesSpecialAllowance: boolean): number | undefined => {
-  const limitsByYearOfUse = passengerAutomobileLimits(yearOf(depreciableAssetRow.datePlacedInService), depreciableAssetRow.propertyKindForDepreciation === 'lightTruckOrVan', depreciableAssetRow.dateAcquired);
-  return limitsByYearOfUse && automobileLimitForYearOfUse(limitsByYearOfUse, taxReturnYear - yearOf(depreciableAssetRow.datePlacedInService) + 1, takesSpecialAllowance);
+  const limitsByYearOfUse = passengerAutomobileLimits(yearOfDate(depreciableAssetRow.datePlacedInService), depreciableAssetRow.propertyKindForDepreciation === 'lightTruckOrVan', depreciableAssetRow.dateAcquired);
+  return limitsByYearOfUse && automobileLimitForYearOfUse(limitsByYearOfUse, taxReturnYear - yearOfDate(depreciableAssetRow.datePlacedInService) + 1, takesSpecialAllowance);
 };
 
 /** A 100% allowance and a section 179 deduction together: what the limit left waits for the end of the recovery period
  * (Rev. Proc. 2019-13, sections 3.01(4) and 4.01; Example 2). */
 export function waitsForEndOfRecoveryPeriod(depreciableAssetRow: DepreciableAssetRow): boolean {
-  const yearAssetPlaced = yearOf(depreciableAssetRow.datePlacedInService);
+  const yearAssetPlaced = yearOfDate(depreciableAssetRow.datePlacedInService);
   const dateAssetAcquired = depreciableAssetRow.dateAcquired || depreciableAssetRow.datePlacedInService || '';
   const hadFullAllowance = (dateAssetAcquired > SPECIAL_ALLOWANCE_ACQUIRED_AFTER && yearAssetPlaced >= 2018 && yearAssetPlaced <= 2022)
     || (dateAssetAcquired > FULL_SPECIAL_ALLOWANCE_ACQUIRED_AFTER && !(yearAssetPlaced === 2025 && depreciableAssetRow.electFortyPercentSpecialAllowance));
@@ -83,7 +83,7 @@ export function unrecoveredBasisOfAutomobile(depreciableAssetRow: DepreciableAss
   if (takenAtOnce > 0 && percentsOfUse(depreciableAssetRow).ofBusinessOrIncome < 100) return undefined;
   if (automobileLimitOfYear(depreciableAssetRow, taxReturnYear, false) === undefined) return undefined;
   const methodOfDepreciation = depreciationMethodOfAsset(depreciableAssetRow, isListedAndNotMostlyBusiness(depreciableAssetRow));
-  const yearAssetPlaced = yearOf(depreciableAssetRow.datePlacedInService);
+  const yearAssetPlaced = yearOfDate(depreciableAssetRow.datePlacedInService);
   const waitsForLaterYears = waitsForEndOfRecoveryPeriod(depreciableAssetRow);
   let unrecoveredAutomobileBasis = amount(depreciableAssetRow.cost);
   for (let yearBeforeThis = yearAssetPlaced; yearBeforeThis < taxReturnYear; yearBeforeThis++) {
@@ -113,13 +113,13 @@ export interface DepreciationOfAssetYear {
   softwareMonthsLeft?: number;
   depreciationThisYear: number;
 }
-const NO_DEPRECIATION: DepreciationOfAssetYear = { figuredMethodYear: { depreciationForYear: 0 }, depreciationBeforeLimit: 0, depreciationThisYear: 0 };
+const NO_DEPRECIATION_THIS_YEAR: DepreciationOfAssetYear = { figuredMethodYear: { depreciationForYear: 0 }, depreciationBeforeLimit: 0, depreciationThisYear: 0 };
 
-const isPastRecoveryPeriod = (depreciableAssetRow: DepreciableAssetRow, taxReturnYear: number) => taxReturnYear - yearOf(depreciableAssetRow.datePlacedInService) > depreciationMethodOfAsset(depreciableAssetRow, isListedAndNotMostlyBusiness(depreciableAssetRow)).yearsOfRecoveryPeriod;
+const isPastRecoveryPeriod = (depreciableAssetRow: DepreciableAssetRow, taxReturnYear: number) => taxReturnYear - yearOfDate(depreciableAssetRow.datePlacedInService) > depreciationMethodOfAsset(depreciableAssetRow, isListedAndNotMostlyBusiness(depreciableAssetRow)).yearsOfRecoveryPeriod;
 
 /** One year's depreciation of an asset, with the automobile limit. */
 function assetDepreciationForYear(depreciableAssetRow: DepreciableAssetRow, taxReturnYear: number, factsOfYear: {
-  convention: DepreciationConvention;
+  conventionForAsset: DepreciationConvention;
   basisForDepreciation: number;
   adjustedBasisBeforeYear: number;
   /** Section 179 deduction and special allowance of this same year: they use up the automobile limit first. */
@@ -132,7 +132,7 @@ function assetDepreciationForYear(depreciableAssetRow: DepreciableAssetRow, taxR
   const methodOfDepreciation = depreciationMethodOfAsset(depreciableAssetRow, isListedAndNotMostlyBusiness(depreciableAssetRow));
   const dateAssetPlaced = depreciableAssetRow.datePlacedInService || '';
   const { adjustedBasisBeforeYear, dateAssetSold, shortTaxYear, basisChangeInYear = 0 } = factsOfYear;
-  const yearOfUse = taxReturnYear - yearOf(dateAssetPlaced) + 1;
+  const yearOfUse = taxReturnYear - yearOfDate(dateAssetPlaced) + 1;
   const shareOfBusinessUse = percentsOfUse(depreciableAssetRow).ofBusinessOrIncome / 100;
   const shareOfTwelveMonths = shortTaxYear ? monthsInShortTaxYear(shortTaxYear) / 12 : 1;
   const yearlyLimitForAutomobile = isPassengerAutomobile(depreciableAssetRow) ? automobileLimitOfYear(depreciableAssetRow, taxReturnYear, !!factsOfYear.takesSpecialAllowance) : undefined;
@@ -140,7 +140,7 @@ function assetDepreciationForYear(depreciableAssetRow: DepreciableAssetRow, taxR
   const limitsForTheWorking = yearlyLimitForAutomobile === undefined ? {} : { yearlyLimitForAutomobile, limitForBusinessUse };
   if (isPassengerAutomobile(depreciableAssetRow) && isPastRecoveryPeriod(depreciableAssetRow, taxReturnYear)) {
     const unrecoveredAutomobileBasis = unrecoveredBasisOfAutomobile(depreciableAssetRow, taxReturnYear);
-    if (unrecoveredAutomobileBasis === undefined || limitForBusinessUse === undefined) return { ...NO_DEPRECIATION, isUnrecoveredBasisNeeded: true };
+    if (unrecoveredAutomobileBasis === undefined || limitForBusinessUse === undefined) return { ...NO_DEPRECIATION_THIS_YEAR, isUnrecoveredBasisNeeded: true };
     const depreciationBeforeLimit = r2(Math.max(0, unrecoveredAutomobileBasis * shareOfBusinessUse + basisChangeInYear));
     return { figuredMethodYear: { depreciationForYear: 0, ...(basisChangeInYear !== 0 ? { basisChangeInYear } : {}) }, ...limitsForTheWorking, unrecoveredAutomobileBasis, depreciationBeforeLimit, depreciationThisYear: Math.min(depreciationBeforeLimit, limitForBusinessUse) };
   }
@@ -157,7 +157,7 @@ function assetDepreciationForYear(depreciableAssetRow: DepreciableAssetRow, taxR
     monthsOfSoftware = { softwareMonthsThisYear, ...(figuredMethodYear.adjustedBasisBeforeYear !== undefined ? { softwareMonthsLeft } : {}) };
   } else {
     figuredMethodYear = figureYearOfDepreciation({
-      methodOfDepreciation, conventionForAsset: factsOfYear.convention, basisForDepreciation: factsOfYear.basisForDepreciation, dateAssetPlaced, dateSoldInYear: dateAssetSold, shortTaxYear, basisChangeInYear, adjustedBasisBeforeYear,
+      methodOfDepreciation, conventionForAsset: factsOfYear.conventionForAsset, basisForDepreciation: factsOfYear.basisForDepreciation, dateAssetPlaced, dateSoldInYear: dateAssetSold, shortTaxYear, basisChangeInYear, adjustedBasisBeforeYear,
       ...(isAdjustedBasisEntered ? { areTablesNoLongerUsed: true, recoveryYearsLeftEntered: depreciableAssetRow.recoveryYearsLeftAtStart } : {}),
     }, taxReturnYear);
   }
@@ -180,7 +180,7 @@ export const NO_ASSET_EVENTS: AssetEventsOfYear = { dateDisposedByAsset: {}, ass
 
 /** What Form 4562 takes at once on an asset placed in service this year, and the convention of the year. */
 export interface DeductionsOfNewAsset {
-  convention: DepreciationConvention;
+  conventionForAsset: DepreciationConvention;
   /** The elected cost, within the dollar limit: it lowers the basis even when the income limit carries it over. */
   section179InBasis: number;
   /** The part of it deducted this year. */
@@ -208,7 +208,7 @@ export interface DepreciableAssetHistory {
   basisChangeThisYear: number;
   /** Empty while the asset is still owned. */
   dateDisposedThisYear: string;
-  convention: DepreciationConvention;
+  conventionForAsset: DepreciationConvention;
   /** Section 179 deduction and allowances to date taken off the basis for depreciation. */
   section179InBasis: number;
   allowanceInBasis: number;
@@ -220,7 +220,7 @@ export interface DepreciableAssetHistory {
   basisWithoutDepreciation: number;
   adjustedBasisAfterYear: number;
   /** Form 4797 line 26a (line 28a in 2026): special allowance and MACRS over straight line; 0 for 27.5 and 39 years. */
-  additionalDepreciation: number;
+  additionalDepreciationTaken: number;
 }
 
 export const isAllowanceElectedWhenPlanted = (depreciableAssetRow: DepreciableAssetRow): boolean => rulesOfPropertyKind(depreciableAssetRow).specialAllowanceRule === 'whenPlantedOrInService' && !!depreciableAssetRow.electSpecialAllowanceWhenPlanted;
@@ -228,8 +228,8 @@ export const isAllowanceElectedWhenPlanted = (depreciableAssetRow: DepreciableAs
 /** The allowance of an earlier year in which trees or vines were planted; undefined when the filer has to enter it. */
 function allowanceTakenWhenPlanted(depreciableAssetRow: DepreciableAssetRow, unadjustedBusinessBasis: number): number | undefined {
   if (isAmountEntered(depreciableAssetRow.priorSpecialAllowance)) return amount(depreciableAssetRow.priorSpecialAllowance);
-  const yearPlanted = yearOf(depreciableAssetRow.dateAcquired);
-  return yearPlanted >= 2024 ? r2(unadjustedBusinessBasis * specialAllowanceRate(yearPlanted as TaxYear, depreciableAssetRow.dateAcquired || '', !!depreciableAssetRow.electFortyPercentSpecialAllowance)) : undefined;
+  const yearPlantWasPlanted = yearOfDate(depreciableAssetRow.dateAcquired);
+  return yearPlantWasPlanted >= 2024 ? r2(unadjustedBusinessBasis * specialAllowanceRate(yearPlantWasPlanted as TaxYear, depreciableAssetRow.dateAcquired || '', !!depreciableAssetRow.electFortyPercentSpecialAllowance)) : undefined;
 }
 
 /** Section 1250 property: a building, a land improvement or a railroad grading without a section 179 deduction. */
@@ -239,10 +239,10 @@ export const isDepreciableRealProperty = (depreciableAssetRow: DepreciableAssetR
 export function assetHistoryInYear(depreciableAssetRow: DepreciableAssetRow, taxReturnYear: number, assetEventsOfYear: AssetEventsOfYear = NO_ASSET_EVENTS, deductionsOfNewAsset?: DeductionsOfNewAsset): DepreciableAssetHistory {
   const { shortTaxYear } = assetEventsOfYear;
   const keyOfAsset = String(depreciableAssetRow.id);
-  const placed = depreciableAssetRow.datePlacedInService || '';
+  const dateAssetPlaced = depreciableAssetRow.datePlacedInService || '';
   const isPastNotKnown = isDepreciationTypedForAsset(depreciableAssetRow);
-  const isInService = !isPastNotKnown && !!placed && yearOf(placed) <= taxReturnYear;
-  const isPlacedInEarlierYear = isInService && yearOf(placed) < taxReturnYear;
+  const isInService = !isPastNotKnown && !!dateAssetPlaced && yearOfDate(dateAssetPlaced) <= taxReturnYear;
+  const isPlacedInEarlierYear = isInService && yearOfDate(dateAssetPlaced) < taxReturnYear;
   const isNotMostlyBusiness = isListedAndNotMostlyBusiness(depreciableAssetRow);
   const shareOfBusinessUse = percentsOfUse(depreciableAssetRow).ofBusinessOrIncome / 100;
   const unadjustedBusinessBasis = isPastNotKnown ? 0 : r2(amount(depreciableAssetRow.cost) * shareOfBusinessUse);
@@ -250,13 +250,13 @@ export function assetHistoryInYear(depreciableAssetRow: DepreciableAssetRow, tax
   // Used 50% or less in a business, listed property is depreciated as if there had been no section 179 deduction or
   // allowance: what they were too much is income of the year the use fell (Pub. 946 chapter 5).
   const section179TakenBefore = isPlacedInEarlierYear && !isNotMostlyBusiness ? Math.min(unadjustedBusinessBasis, amount(depreciableAssetRow.priorSection179)) : 0;
-  const isPlantedInEarlierYear = isAllowanceElectedWhenPlanted(depreciableAssetRow) && yearOf(depreciableAssetRow.dateAcquired) < taxReturnYear;
+  const isPlantedInEarlierYear = isAllowanceElectedWhenPlanted(depreciableAssetRow) && yearOfDate(depreciableAssetRow.dateAcquired) < taxReturnYear;
   const allowanceOfYearPlanted = isPlantedInEarlierYear ? allowanceTakenWhenPlanted(depreciableAssetRow, unadjustedBusinessBasis) : undefined;
   const isPlantAllowanceNeeded = isPlantedInEarlierYear && allowanceOfYearPlanted === undefined;
   const allowanceOfEarlierYears = isPlantedInEarlierYear ? allowanceOfYearPlanted || 0 : isPlacedInEarlierYear && !isNotMostlyBusiness ? amount(depreciableAssetRow.priorSpecialAllowance) : 0;
   const specialAllowanceTakenBefore = Math.min(r2(unadjustedBusinessBasis - section179TakenBefore), allowanceOfEarlierYears);
   const basisLeftAfterAllowances = r2(unadjustedBusinessBasis - section179TakenBefore - specialAllowanceTakenBefore);
-  const convention = deductionsOfNewAsset?.convention || conventionOfEarlierAsset(depreciableAssetRow);
+  const conventionForAsset = deductionsOfNewAsset?.conventionForAsset || conventionOfEarlierAsset(depreciableAssetRow);
 
   let otherDepreciationTakenBefore = 0;
   let basisChangesBefore = 0;
@@ -271,10 +271,10 @@ export function assetHistoryInYear(depreciableAssetRow: DepreciableAssetRow, tax
     otherDepreciationTakenBefore = Math.min(basisLeftAfterAllowances, r2(Math.max(0, (amount(depreciableAssetRow.cost) - amount(depreciableAssetRow.unrecoveredBasisAtStart)) * shareOfBusinessUse - section179TakenBefore - specialAllowanceTakenBefore)));
     adjustedBasisBeforeYear = r2(basisLeftAfterAllowances - otherDepreciationTakenBefore);
   } else if (isPlacedInEarlierYear) {
-    const takesAllowance = specialAllowanceTakenBefore > 0 || waitsForEndOfRecoveryPeriod(depreciableAssetRow);
-    for (let yearBeforeThis = yearOf(placed); yearBeforeThis < taxReturnYear; yearBeforeThis++) {
+    const takesSpecialAllowanceBefore = specialAllowanceTakenBefore > 0 || waitsForEndOfRecoveryPeriod(depreciableAssetRow);
+    for (let yearBeforeThis = yearOfDate(dateAssetPlaced); yearBeforeThis < taxReturnYear; yearBeforeThis++) {
       const { depreciationThisYear } = assetDepreciationForYear(depreciableAssetRow, yearBeforeThis, {
-        convention, basisForDepreciation: basisLeftAfterAllowances, adjustedBasisBeforeYear, takenAtOnceThisYear: yearBeforeThis === yearOf(placed) ? section179TakenBefore + specialAllowanceTakenBefore : 0, takesSpecialAllowance: takesAllowance,
+        conventionForAsset, basisForDepreciation: basisLeftAfterAllowances, adjustedBasisBeforeYear, takenAtOnceThisYear: yearBeforeThis === yearOfDate(dateAssetPlaced) ? section179TakenBefore + specialAllowanceTakenBefore : 0, takesSpecialAllowance: takesSpecialAllowanceBefore,
       });
       adjustedBasisBeforeYear = r2(Math.max(0, adjustedBasisBeforeYear - depreciationThisYear));
     }
@@ -283,32 +283,32 @@ export function assetHistoryInYear(depreciableAssetRow: DepreciableAssetRow, tax
 
   const basisChangeEntered = isPastNotKnown ? 0 : r2((Number(depreciableAssetRow.basisChangeThisYear) || 0) + (assetEventsOfYear.basisChangeByAsset[keyOfAsset] || 0));
   const basisChangeThisYear = Math.max(basisChangeEntered, -adjustedBasisBeforeYear);
-  const dateDisposed = assetEventsOfYear.dateDisposedByAsset[keyOfAsset] || '';
-  const dateDisposedThisYear = yearOf(dateDisposed) === taxReturnYear ? dateDisposed : '';
+  const dateAssetDisposed = assetEventsOfYear.dateDisposedByAsset[keyOfAsset] || '';
+  const dateDisposedThisYear = yearOfDate(dateAssetDisposed) === taxReturnYear ? dateAssetDisposed : '';
 
   const section179InBasis = r2(section179TakenBefore + (deductionsOfNewAsset?.section179InBasis || 0));
   const allowanceInBasis = r2(specialAllowanceTakenBefore + (deductionsOfNewAsset?.specialAllowance || 0));
   const basisForDepreciation = r2(Math.max(0, unadjustedBusinessBasis - section179InBasis - allowanceInBasis));
   // Nothing in the year an asset is both placed in service and disposed of.
   const isDepreciatedThisYear = isInService && !isPlantAllowanceNeeded && (isPlacedInEarlierYear || !dateDisposedThisYear) && (isComputerSoftware(depreciableAssetRow) || depreciationMethodOfAsset(depreciableAssetRow, isNotMostlyBusiness).yearsOfRecoveryPeriod > 0);
-  const depreciationOfYear = !isDepreciatedThisYear ? NO_DEPRECIATION : assetDepreciationForYear(depreciableAssetRow, taxReturnYear, {
-    convention, basisForDepreciation, adjustedBasisBeforeYear: isPlacedInEarlierYear ? adjustedBasisBeforeYear : basisForDepreciation, shortTaxYear, basisChangeInYear: basisChangeThisYear, dateAssetSold: dateDisposedThisYear || undefined,
+  const depreciationOfYear = !isDepreciatedThisYear ? NO_DEPRECIATION_THIS_YEAR : assetDepreciationForYear(depreciableAssetRow, taxReturnYear, {
+    conventionForAsset, basisForDepreciation, adjustedBasisBeforeYear: isPlacedInEarlierYear ? adjustedBasisBeforeYear : basisForDepreciation, shortTaxYear, basisChangeInYear: basisChangeThisYear, dateAssetSold: dateDisposedThisYear || undefined,
     takenAtOnceThisYear: (deductionsOfNewAsset?.section179Deducted || 0) + (deductionsOfNewAsset?.specialAllowance || 0), takesSpecialAllowance: !!deductionsOfNewAsset?.takesSpecialAllowance || (isPlacedInEarlierYear && specialAllowanceTakenBefore > 0),
   });
   const basisWithoutDepreciation = r2(unadjustedBusinessBasis + basisChangesBefore + basisChangeThisYear);
-  const macrsTaken = r2(otherDepreciationTakenBefore + depreciationOfYear.depreciationThisYear);
-  const allDepreciationTaken = Math.min(basisWithoutDepreciation, r2(section179InBasis + allowanceInBasis + macrsTaken));
+  const macrsDepreciationTaken = r2(otherDepreciationTakenBefore + depreciationOfYear.depreciationThisYear);
+  const allDepreciationTaken = Math.min(basisWithoutDepreciation, r2(section179InBasis + allowanceInBasis + macrsDepreciationTaken));
 
-  let additionalDepreciation = 0;
+  let additionalDepreciationTaken = 0;
   if (isPlacedInEarlierYear && !(usesMidMonthConvention(depreciableAssetRow) && allowanceInBasis === 0)) {
     const yearsOfRecoveryPeriod = isComputerSoftware(depreciableAssetRow) ? SOFTWARE_AMORTIZATION_MONTHS / 12 : depreciationMethodOfAsset(depreciableAssetRow, isNotMostlyBusiness).yearsOfRecoveryPeriod;
-    const endOfUse = dateDisposedThisYear ? taxReturnYear + conventionPointInYear(convention, dateDisposedThisYear, shortTaxYear) : taxReturnYear + 1;
-    const shareByStraightLine = yearsOfRecoveryPeriod <= 0 ? 0 : Math.min(1, (endOfUse - yearOf(placed) - conventionPointInYear(convention, placed)) / yearsOfRecoveryPeriod);
-    additionalDepreciation = r2(Math.max(0, allowanceInBasis + macrsTaken - Math.max(0, basisWithoutDepreciation - section179InBasis) * shareByStraightLine));
+    const endOfUse = dateDisposedThisYear ? taxReturnYear + conventionPointInYear(conventionForAsset, dateDisposedThisYear, shortTaxYear) : taxReturnYear + 1;
+    const shareByStraightLine = yearsOfRecoveryPeriod <= 0 ? 0 : Math.min(1, (endOfUse - yearOfDate(dateAssetPlaced) - conventionPointInYear(conventionForAsset, dateAssetPlaced)) / yearsOfRecoveryPeriod);
+    additionalDepreciationTaken = r2(Math.max(0, allowanceInBasis + macrsDepreciationTaken - Math.max(0, basisWithoutDepreciation - section179InBasis) * shareByStraightLine));
   }
   return {
     isInService, isPastNotKnown, isPlantAllowanceNeeded, isEarlierBasisChangeUnknown: isAdjustedBasisEntered && !isAmountEntered(depreciableAssetRow.basisChangesBeforeThisYear),
-    unadjustedBusinessBasis, section179TakenBefore, specialAllowanceTakenBefore, otherDepreciationTakenBefore, basisChangesBefore, adjustedBasisBeforeYear, basisChangeThisYear, dateDisposedThisYear, convention,
-    section179InBasis, allowanceInBasis, basisForDepreciation, depreciationOfYear, allDepreciationTaken, basisWithoutDepreciation, adjustedBasisAfterYear: r2(basisWithoutDepreciation - allDepreciationTaken), additionalDepreciation,
+    unadjustedBusinessBasis, section179TakenBefore, specialAllowanceTakenBefore, otherDepreciationTakenBefore, basisChangesBefore, adjustedBasisBeforeYear, basisChangeThisYear, dateDisposedThisYear, conventionForAsset,
+    section179InBasis, allowanceInBasis, basisForDepreciation, depreciationOfYear, allDepreciationTaken, basisWithoutDepreciation, adjustedBasisAfterYear: r2(basisWithoutDepreciation - allDepreciationTaken), additionalDepreciationTaken,
   };
 }

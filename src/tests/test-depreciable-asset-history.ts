@@ -15,7 +15,7 @@ import type { TaxYear } from '../types.js';
 import { makeState } from './helpers.js';
 
 type FactsOfAsset = Record<string, unknown>;
-const faultsFound: string[] = [];
+const faultsFoundInReturns: string[] = [];
 
 const figureReturnWithAsset = (taxReturnYear: TaxYear, factsOfAsset: FactsOfAsset, otherIncomeFacts: FactsOfAsset = {}) => calculateTaxes(makeState({
   year: taxReturnYear,
@@ -36,19 +36,19 @@ function checkEveryAsset(): void {
     { nameOfSituation: 'placed in service long before', taxReturnYear: 2025, factsOfSituation: { datePlacedInService: '2017-05-10' } },
     { nameOfSituation: 'sold', taxReturnYear: 2024, factsOfSituation: { datePlacedInService: '2022-05-10' }, otherIncomeFacts: { form4797Sales: [{ id: 1, depreciableAssetId: '1', dateSold: '2024-06-10', grossSalesPrice: 30000 }] } },
   ];
-  const figuresOfTheAsset = (figuredReturn: ReturnType<typeof calculateTaxes>) => JSON.stringify([figuredReturn.form4562, figuredReturn.form4797, figuredReturn.totalTaxCalc, figuredReturn.unifiedSummaryCalc]);
+  const figuresOfTheAsset = (figuredTaxReturn: ReturnType<typeof calculateTaxes>) => JSON.stringify([figuredTaxReturn.form4562, figuredTaxReturn.form4797, figuredTaxReturn.totalTaxCalc, figuredTaxReturn.unifiedSummaryCalc]);
   let hiddenAnswersTried = 0;
   EVERY_KIND_OF_DEPRECIABLE_PROPERTY.forEach(propertyKindForDepreciation => SITUATIONS_OF_AN_ASSET.forEach(({ nameOfSituation, taxReturnYear, factsOfSituation, otherIncomeFacts }) => {
-    const isHidden = (keyOfField: string, factsOfAsset: FactsOfAsset) => !DEPRECIABLE_ASSET_FIELDS.find(fieldOfAnAsset => fieldOfAnAsset.key === keyOfField)!.isShownFor!(factsOfAsset);
-    const allFacts: FactsOfAsset = { propertyKindForDepreciation, cost: COST_OF_ASSET, depreciationFiguredElsewhere: 1500, ...factsOfSituation };
-    const factsShown = Object.fromEntries(Object.entries(allFacts).filter(([keyOfField]) => !isHidden(keyOfField, allFacts)));
-    const figuresWithoutHiddenAnswers = figuresOfTheAsset(figureReturnWithAsset(taxReturnYear, factsShown, otherIncomeFacts));
+    const isFieldHidden = (keyOfField: string, factsOfAsset: FactsOfAsset) => !DEPRECIABLE_ASSET_FIELDS.find(fieldOfAnAsset => fieldOfAnAsset.key === keyOfField)!.isShownFor!(factsOfAsset);
+    const allFactsOfAsset: FactsOfAsset = { propertyKindForDepreciation, cost: COST_OF_ASSET, depreciationFiguredElsewhere: 1500, ...factsOfSituation };
+    const factsShownForKind = Object.fromEntries(Object.entries(allFactsOfAsset).filter(([keyOfField]) => !isFieldHidden(keyOfField, allFactsOfAsset)));
+    const figuresWithoutHiddenAnswers = figuresOfTheAsset(figureReturnWithAsset(taxReturnYear, factsShownForKind, otherIncomeFacts));
     const allHiddenAnswers: FactsOfAsset = {};
-    const checkSameFigures = (hiddenAnswers: FactsOfAsset) => {
+    const checkSameFigures = (hiddenAnswersTogether: FactsOfAsset) => {
       hiddenAnswersTried++;
-      if (figuresOfTheAsset(figureReturnWithAsset(taxReturnYear, { ...factsShown, ...hiddenAnswers }, otherIncomeFacts)) !== figuresWithoutHiddenAnswers) faultsFound.push(`${propertyKindForDepreciation || 'no kind'}, ${nameOfSituation}: hidden ${JSON.stringify(hiddenAnswers)} changes the return`);
+      if (figuresOfTheAsset(figureReturnWithAsset(taxReturnYear, { ...factsShownForKind, ...hiddenAnswersTogether }, otherIncomeFacts)) !== figuresWithoutHiddenAnswers) faultsFoundInReturns.push(`${propertyKindForDepreciation || 'no kind'}, ${nameOfSituation}: hidden ${JSON.stringify(hiddenAnswersTogether)} changes the return`);
     };
-    DEPRECIABLE_ASSET_FIELDS.filter(fieldOfAnAsset => isHidden(fieldOfAnAsset.key, factsShown)).forEach(fieldOfAnAsset => answersToTry(fieldOfAnAsset).forEach(hiddenAnswer => {
+    DEPRECIABLE_ASSET_FIELDS.filter(fieldOfAnAsset => isFieldHidden(fieldOfAnAsset.key, factsShownForKind)).forEach(fieldOfAnAsset => answersToTry(fieldOfAnAsset).forEach(hiddenAnswer => {
       allHiddenAnswers[fieldOfAnAsset.key] = hiddenAnswer;
       checkSameFigures({ [fieldOfAnAsset.key]: hiddenAnswer });
     }));
@@ -56,38 +56,38 @@ function checkEveryAsset(): void {
   }));
 
   // 2. Damage, repairs, insurance, a total loss and a sale, in every combination.
-  const HALF_CENT = 0.005;
-  let historiesTried = 0;
-  const SALE_PRICE = 9000;
-  const EARLIER_FACTS: FactsOfAsset[] = [{}, { businessUsePercent: 60 }, { businessUsePercent: 40 }, { priorSpecialAllowance: 6000 }, { adjustedBasisAtStart: 5000, basisChangesBeforeThisYear: -4000 }];
+  const HALF_CENT_TOLERANCE = 0.005;
+  let assetHistoriesTried = 0;
+  const SALE_PRICE_OF_ASSET = 9000;
+  const EARLIER_FACTS_OF_ASSET: FactsOfAsset[] = [{}, { businessUsePercent: 60 }, { businessUsePercent: 40 }, { priorSpecialAllowance: 6000 }, { adjustedBasisAtStart: 5000, basisChangesBeforeThisYear: -4000 }];
   const NEW_ASSET_FACTS: FactsOfAsset[] = [{}, { electOutOfSpecialAllowance: true }, { section179Elected: 20000 }, { businessUsePercent: 60, section179Elected: 9000, electFortyPercentSpecialAllowance: true }];
-  EVERY_KIND_OF_DEPRECIABLE_PROPERTY.filter(propertyKindForDepreciation => !['methodNotBasedOnYears', 'otherDepreciation'].includes(propertyKindForDepreciation)).forEach(propertyKindForDepreciation => ['2023-03-10', '2025-08-10'].forEach(datePlacedInService => (datePlacedInService < '2025' ? EARLIER_FACTS : NEW_ASSET_FACTS).forEach(factsOfAsset => [undefined, 0, 7000].forEach(insurancePayment => [0, 2500].forEach(basisChangeThisYear => ['kept', 'sold', 'destroyed'].forEach(endOfAsset => {
-    const casualtyProperties: FactsOfAsset[] = [];
+  EVERY_KIND_OF_DEPRECIABLE_PROPERTY.filter(propertyKindForDepreciation => !['methodNotBasedOnYears', 'otherDepreciation'].includes(propertyKindForDepreciation)).forEach(propertyKindForDepreciation => ['2023-03-10', '2025-08-10'].forEach(datePlacedInService => (datePlacedInService < '2025' ? EARLIER_FACTS_OF_ASSET : NEW_ASSET_FACTS).forEach(factsOfAsset => [undefined, 0, 7000].forEach(insurancePayment => [0, 2500].forEach(basisChangeThisYear => ['kept', 'sold', 'destroyed'].forEach(endOfAsset => {
+    const casualtyPropertyRows: FactsOfAsset[] = [];
     const casualtyOfAsset = { propertyUse: 'business', damagedAssetId: '1', fairMarketValueBefore: 30000 };
-    if (insurancePayment !== undefined) casualtyProperties.push({ ...casualtyOfAsset, id: 1, dateOfCasualty: '2025-08-20', fairMarketValueAfter: 18000, reimbursement: insurancePayment });
-    if (endOfAsset === 'destroyed') casualtyProperties.push({ ...casualtyOfAsset, id: 2, dateOfCasualty: '2025-11-20', fairMarketValueAfter: 0, totallyDestroyedOrStolen: true });
-    const allFacts = { propertyKindForDepreciation, datePlacedInService, cost: COST_OF_ASSET, basisChangeThisYear, designatedProductionBasis: 9000, ...factsOfAsset };
-    const figuredReturn = figureReturnWithAsset(2025, allFacts, { casualtyProperties, ...(endOfAsset === 'sold' ? { form4797Sales: [{ id: 1, depreciableAssetId: '1', dateSold: '2025-11-20', grossSalesPrice: SALE_PRICE }] } : {}) });
-    historiesTried++;
-    const nameOfHistory = JSON.stringify({ ...allFacts, insurancePayment, endOfAsset });
-    const deductedByForm4562 = figuredReturn.form4562!.assets[0].total;
-    const casualtyResults = figuredReturn.form4684?.properties || [];
-    const lossesAndPayments = casualtyResults.reduce((totalSoFar, casualtyResult) => totalSoFar + casualtyResult.loss - casualtyResult.gain, 0) + (insurancePayment || 0);
+    if (insurancePayment !== undefined) casualtyPropertyRows.push({ ...casualtyOfAsset, id: 1, dateOfCasualty: '2025-08-20', fairMarketValueAfter: 18000, reimbursement: insurancePayment });
+    if (endOfAsset === 'destroyed') casualtyPropertyRows.push({ ...casualtyOfAsset, id: 2, dateOfCasualty: '2025-11-20', fairMarketValueAfter: 0, totallyDestroyedOrStolen: true });
+    const allFactsOfAsset = { propertyKindForDepreciation, datePlacedInService, cost: COST_OF_ASSET, basisChangeThisYear, designatedProductionBasis: 9000, ...factsOfAsset };
+    const figuredTaxReturn = figureReturnWithAsset(2025, allFactsOfAsset, { casualtyProperties: casualtyPropertyRows, ...(endOfAsset === 'sold' ? { form4797Sales: [{ id: 1, depreciableAssetId: '1', dateSold: '2025-11-20', grossSalesPrice: SALE_PRICE_OF_ASSET }] } : {}) });
+    assetHistoriesTried++;
+    const nameOfHistory = JSON.stringify({ ...allFactsOfAsset, insurancePayment, endOfAsset });
+    const deductedByForm4562 = figuredTaxReturn.form4562!.assets[0].total;
+    const casualtyPropertyResults = figuredTaxReturn.form4684?.properties || [];
+    const lossesAndPayments = casualtyPropertyResults.reduce((totalSoFar, casualtyPropertyResult) => totalSoFar + casualtyPropertyResult.loss - casualtyPropertyResult.gain, 0) + (insurancePayment || 0);
     const businessPartOfCost = COST_OF_ASSET * (Number((factsOfAsset as { businessUsePercent?: number }).businessUsePercent) || 100) / 100;
     const isAdjustedBasisEntered = 'adjustedBasisAtStart' in factsOfAsset;
     const takenOrLostBefore = isAdjustedBasisEntered ? businessPartOfCost - 5000 : 0;
-    if (deductedByForm4562 < 0 || deductedByForm4562 + lossesAndPayments + takenOrLostBefore > businessPartOfCost + basisChangeThisYear + HALF_CENT) faultsFound.push(`more than the cost is deducted (${deductedByForm4562} and ${lossesAndPayments}): ${nameOfHistory}`);
-    if (Object.values(figuredReturn.form4562!.assets[0].workingOfAsset).some(shownAmount => shownAmount < 0 && shownAmount !== figuredReturn.form4562!.assets[0].workingOfAsset.basisChangeInYear)) faultsFound.push(`an amount below zero is shown: ${nameOfHistory}`);
+    if (deductedByForm4562 < 0 || deductedByForm4562 + lossesAndPayments + takenOrLostBefore > businessPartOfCost + basisChangeThisYear + HALF_CENT_TOLERANCE) faultsFoundInReturns.push(`more than the cost is deducted (${deductedByForm4562} and ${lossesAndPayments}): ${nameOfHistory}`);
+    if (Object.values(figuredTaxReturn.form4562!.assets[0].workingOfAsset).some(shownAmount => shownAmount < 0 && shownAmount !== figuredTaxReturn.form4562!.assets[0].workingOfAsset.basisChangeInYear)) faultsFoundInReturns.push(`an amount below zero is shown: ${nameOfHistory}`);
     if (endOfAsset !== 'sold') return;
-    const figuredSale = figuredReturn.form4797!.sales[0];
-    const basisLeft = figuredSale.costPlusExpenseOfSale - figuredSale.depreciation;
-    if (basisLeft < -HALF_CENT || Math.abs(figuredSale.costPlusExpenseOfSale + lossesAndPayments - basisChangeThisYear + (isAdjustedBasisEntered ? 4000 : 0) - businessPartOfCost) > HALF_CENT) faultsFound.push(`the basis sold isn't the cost less the losses and with the repairs (${figuredSale.costPlusExpenseOfSale}, ${lossesAndPayments}): ${nameOfHistory}`);
-    if (figuredSale.depreciation < deductedByForm4562 - HALF_CENT) faultsFound.push(`the sale has less depreciation than Form 4562 deducted: ${nameOfHistory}`);
+    const figuredPropertySale = figuredTaxReturn.form4797!.sales[0];
+    const basisLeftAtSale = figuredPropertySale.costPlusExpenseOfSale - figuredPropertySale.depreciation;
+    if (basisLeftAtSale < -HALF_CENT_TOLERANCE || Math.abs(figuredPropertySale.costPlusExpenseOfSale + lossesAndPayments - basisChangeThisYear + (isAdjustedBasisEntered ? 4000 : 0) - businessPartOfCost) > HALF_CENT_TOLERANCE) faultsFoundInReturns.push(`the basis sold isn't the cost less the losses and with the repairs (${figuredPropertySale.costPlusExpenseOfSale}, ${lossesAndPayments}): ${nameOfHistory}`);
+    if (figuredPropertySale.depreciation < deductedByForm4562 - HALF_CENT_TOLERANCE) faultsFoundInReturns.push(`the sale has less depreciation than Form 4562 deducted: ${nameOfHistory}`);
   }))))));
 
-  if (hiddenAnswersTried === 0 || historiesTried === 0 || faultsFound.length > 0) {
-    console.error(`${faultsFound.length} fault(s) in the history of an asset:\n  ${faultsFound.slice(0, 40).join('\n  ')}`);
+  if (hiddenAnswersTried === 0 || assetHistoriesTried === 0 || faultsFoundInReturns.length > 0) {
+    console.error(`${faultsFoundInReturns.length} fault(s) in the history of an asset:\n  ${faultsFoundInReturns.slice(0, 40).join('\n  ')}`);
     process.exit(1);
   }
-  console.log(`✓ ${hiddenAnswersTried} hidden answers change nothing, and in ${historiesTried} histories of an asset its cost is deducted once.`);
+  console.log(`✓ ${hiddenAnswersTried} hidden answers change nothing, and in ${assetHistoriesTried} histories of an asset its cost is deducted once.`);
 }

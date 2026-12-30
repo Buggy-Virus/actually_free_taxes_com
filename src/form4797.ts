@@ -202,7 +202,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     const cost = positive(s.costOrOtherBasis) > 0 || !figured ? positive(s.costOrOtherBasis) : figured.basisWithoutDepreciation;
     if (figured && typedDepreciation <= 0) {
       const allBasisChanges = r2(figured.basisChangesBefore + figured.basisChangeThisYear);
-      if (allBasisChanges !== 0) notes.push(`Form 4797, ${description}: the cost or other basis on line ${form4797LineNumber('21', year)} has the changes in the basis that weren't depreciation (${dollarsAndCents(allBasisChanges)}).${figured.additionalDepreciation > 0 && propertyType === 'section1250' ? ' Its additional depreciation is figured as if they had been there from the start.' : ''}`);
+      if (allBasisChanges !== 0) notes.push(`Form 4797, ${description}: the cost or other basis on line ${form4797LineNumber('21', year)} has the changes in the basis that weren't depreciation (${dollarsAndCents(allBasisChanges)}).${figured.additionalDepreciationTaken > 0 && propertyType === 'section1250' ? ' Its additional depreciation is figured as if they had been there from the start.' : ''}`);
       if (figured.isEarlierBasisChangeUnknown) notes.push(`Form 4797, ${description}: the difference between the basis and the adjusted basis you entered for January 1 is taken as depreciation. If a casualty, an insurance payment or repairs changed the basis in earlier years, enter those changes with the asset, or the gain is taxed at the wrong rates.`);
       if (figured.isPlantAllowanceNeeded) notes.push(`Form 4797, ${description}: enter the special allowance taken in the year planted or grafted with the asset; the depreciation here is without it.`);
       if (figured.depreciationOfYear.isUnrecoveredBasisNeeded) notes.push(`Form 4797, ${description}: the depreciation after the recovery period is not known, so it isn't in line ${form4797LineNumber('22', year)}. Enter the unrecovered basis with the asset.`);
@@ -231,7 +231,7 @@ export function computeForm4797(input: Form4797Input): Form4797Result {
     if (propertyType === 'section1245' || isLivestock) {
       ordinary = Math.min(gain, depreciation); // line 25b
     } else if (propertyType === 'section1250') {
-      const additional = Math.min(depreciation, positive(s.additionalDepreciation) > 0 || !figured ? positive(s.additionalDepreciation) : figured.additionalDepreciation);
+      const additional = Math.min(depreciation, positive(s.additionalDepreciation) > 0 || !figured ? positive(s.additionalDepreciation) : figured.additionalDepreciationTaken);
       ordinary = Math.min(gain, additional); // lines 26a, 26b (100%) and 26g
       result.section1250Recapture = r2(ordinary);
       result.unrecaptured1250 = r2(Math.max(0, Math.min(depreciation, gain) - ordinary));
