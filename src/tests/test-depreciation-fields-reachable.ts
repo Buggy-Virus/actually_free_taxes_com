@@ -8,13 +8,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { AMORTIZED_COST_FIELDS, DEPRECIABLE_ASSET_FIELDS } from '../form-4562-ui.js';
 import { homeUsedForBusinessFields } from '../home-expenses-ui.js';
-import { DocListField, RENTAL_PROPERTY_FIELDS } from '../income-docs-ui.js';
-import type { ScheduleCBusiness } from '../types.js';
+import { DocListField, rentalPropertyFields } from '../income-docs-ui.js';
+import type { ScheduleCBusiness, TaxYear } from '../types.js';
 
 let folderWithCases = path.dirname(fileURLToPath(import.meta.url));
 while (!fs.existsSync(path.join(folderWithCases, 'coverage', 'cases'))) folderWithCases = path.dirname(folderWithCases);
 type RowOfTheList = Record<string, unknown>;
-const allFederalCases = JSON.parse(fs.readFileSync(path.join(folderWithCases, 'coverage', 'cases', 'federal.json'), 'utf8')).cases as { id: string; input: { otherIncome?: { depreciableAssets?: RowOfTheList[]; amortizedCosts?: RowOfTheList[]; homesUsedForBusiness?: RowOfTheList[]; rentalProperties?: RowOfTheList[]; scheduleCBusinesses?: ScheduleCBusiness[] } } }[];
+const allFederalCases = JSON.parse(fs.readFileSync(path.join(folderWithCases, 'coverage', 'cases', 'federal.json'), 'utf8')).cases as { id: string; year: number; input: { otherIncome?: { depreciableAssets?: RowOfTheList[]; amortizedCosts?: RowOfTheList[]; homesUsedForBusiness?: RowOfTheList[]; rentalProperties?: RowOfTheList[]; scheduleCBusinesses?: ScheduleCBusiness[] } } }[];
 
 const factsNotReachable: string[] = [];
 let checkedFactCount = 0;
@@ -29,8 +29,8 @@ const checkRowOfCase = (idOfTheCase: string, rowOfTheList: RowOfTheList, fieldsO
 allFederalCases.forEach(oneFederalCase => {
   (oneFederalCase.input.otherIncome?.depreciableAssets || []).forEach(depreciableAssetRow => checkRowOfCase(oneFederalCase.id, depreciableAssetRow, DEPRECIABLE_ASSET_FIELDS));
   (oneFederalCase.input.otherIncome?.amortizedCosts || []).forEach(amortizedCostRow => checkRowOfCase(oneFederalCase.id, amortizedCostRow, AMORTIZED_COST_FIELDS));
-  (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(rowOfTheHome => checkRowOfCase(oneFederalCase.id, rowOfTheHome, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true)));
-  (oneFederalCase.input.otherIncome?.rentalProperties || []).forEach(rentalRow => checkRowOfCase(oneFederalCase.id, rentalRow, RENTAL_PROPERTY_FIELDS));
+  (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(rowOfTheHome => checkRowOfCase(oneFederalCase.id, rowOfTheHome, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true, oneFederalCase.year as TaxYear)));
+  (oneFederalCase.input.otherIncome?.rentalProperties || []).forEach(rentalRow => checkRowOfCase(oneFederalCase.id, rentalRow, rentalPropertyFields((oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).map(rowOfTheHome => [`home:${rowOfTheHome.id}`, "Home"] as [string, string]))));
 });
 if (checkedFactCount === 0 || factsNotReachable.length > 0) {
   console.error(`${factsNotReachable.length} fact(s) of federal cases can't be entered on the screen:\n  ${factsNotReachable.join('\n  ')}`);

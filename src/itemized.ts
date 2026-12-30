@@ -85,7 +85,7 @@ export interface MortgageLoanResult {
   onForm1098: boolean;
   deductible: number; // interest + points times the Table 1 line 14 ratio
   /** The same for the interest alone. */
-  deductibleInterest: number;
+  deductibleInterestWithoutPoints: number;
   mortgageInsurancePremiums: number; // box 5
   realEstateTaxes: number; // box 10
   /** 'home:<id>' or 'rental:<id>'; empty: a home with only personal use. */
@@ -146,7 +146,7 @@ export function computeHomeMortgageInterest(year: TaxYear, isMfs: boolean, agi: 
   const { loans, table1, proceedsNotAllUsedForHome, notes } = figureMortgageLoans(isMfs, forms, homesWithBothUses.keysOfPropertiesNotQualified);
   const personalShareOf = (oneHomeLoan: MortgageLoanResult) => 1 - (homesWithBothUses.shareInBusinessOrRentalByKey[oneHomeLoan.propertySecuringLoan] || 0);
   // Points on a rented home are spread over the loan (Pub. 936, Points), so none are deducted here.
-  const personalInterestOf = (oneHomeLoan: MortgageLoanResult) => r2((oneHomeLoan.propertySecuringLoan.startsWith('rental:') ? oneHomeLoan.deductibleInterest : oneHomeLoan.deductible) * personalShareOf(oneHomeLoan));
+  const personalInterestOf = (oneHomeLoan: MortgageLoanResult) => r2((oneHomeLoan.propertySecuringLoan.startsWith('rental:') ? oneHomeLoan.deductibleInterestWithoutPoints : oneHomeLoan.deductible) * personalShareOf(oneHomeLoan));
   const line8a = r2(loans.filter(l => l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0));
   const line8b = r2(loans.filter(l => !l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0) + pos(typedInterest));
 
@@ -206,7 +206,7 @@ export function figureMortgageLoans(isMfs: boolean, forms: Form1098[] | undefine
       points: pos(f.points),
       onForm1098: !f.notOnForm1098,
       deductible: 0,
-      deductibleInterest: 0,
+      deductibleInterestWithoutPoints: 0,
       mortgageInsurancePremiums: pos(f.mortgageInsurancePremiums),
       realEstateTaxes: pos(f.realEstateTaxes),
       propertySecuringLoan: f.propertySecuringLoan || '',
@@ -257,7 +257,7 @@ export function figureMortgageLoans(isMfs: boolean, forms: Form1098[] | undefine
       notes.push(`Mortgage balances of ${T['12'].toLocaleString('en-US')} are above the qualified loan limit of ${T['11'].toLocaleString('en-US')}: ${Math.round(ratio * 1000) / 10}% of the interest and points is deductible (Pub. 936 Table 1).`);
     }
   }
-  qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); l.deductibleInterest = r2(l.interest * ratio); });
+  qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); l.deductibleInterestWithoutPoints = r2(l.interest * ratio); });
   return { loans, table1, proceedsNotAllUsedForHome, notes };
 }
 

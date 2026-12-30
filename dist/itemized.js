@@ -47,7 +47,7 @@ export function computeHomeMortgageInterest(year, isMfs, agi, forms, typedIntere
     const { loans, table1, proceedsNotAllUsedForHome, notes } = figureMortgageLoans(isMfs, forms, homesWithBothUses.keysOfPropertiesNotQualified);
     const personalShareOf = (oneHomeLoan) => 1 - (homesWithBothUses.shareInBusinessOrRentalByKey[oneHomeLoan.propertySecuringLoan] || 0);
     // Points on a rented home are spread over the loan (Pub. 936, Points), so none are deducted here.
-    const personalInterestOf = (oneHomeLoan) => r2((oneHomeLoan.propertySecuringLoan.startsWith('rental:') ? oneHomeLoan.deductibleInterest : oneHomeLoan.deductible) * personalShareOf(oneHomeLoan));
+    const personalInterestOf = (oneHomeLoan) => r2((oneHomeLoan.propertySecuringLoan.startsWith('rental:') ? oneHomeLoan.deductibleInterestWithoutPoints : oneHomeLoan.deductible) * personalShareOf(oneHomeLoan));
     const line8a = r2(loans.filter(l => l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0));
     const line8b = r2(loans.filter(l => !l.onForm1098).reduce((t, l) => t + personalInterestOf(l), 0) + pos(typedInterest));
     // Line 8d (2026): premiums on home acquisition debt, reduced by the AGI phase-out.
@@ -104,7 +104,7 @@ export function figureMortgageLoans(isMfs, forms, keysOfPropertiesNotQualified) 
             points: pos(f.points),
             onForm1098: !f.notOnForm1098,
             deductible: 0,
-            deductibleInterest: 0,
+            deductibleInterestWithoutPoints: 0,
             mortgageInsurancePremiums: pos(f.mortgageInsurancePremiums),
             realEstateTaxes: pos(f.realEstateTaxes),
             propertySecuringLoan: f.propertySecuringLoan || '',
@@ -156,7 +156,7 @@ export function figureMortgageLoans(isMfs, forms, keysOfPropertiesNotQualified) 
             notes.push(`Mortgage balances of ${T['12'].toLocaleString('en-US')} are above the qualified loan limit of ${T['11'].toLocaleString('en-US')}: ${Math.round(ratio * 1000) / 10}% of the interest and points is deductible (Pub. 936 Table 1).`);
         }
     }
-    qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); l.deductibleInterest = r2(l.interest * ratio); });
+    qualified.forEach(l => { l.deductible = r2((l.interest + l.points) * ratio); l.deductibleInterestWithoutPoints = r2(l.interest * ratio); });
     return { loans, table1, proceedsNotAllUsedForHome, notes };
 }
 const CATEGORIES = ['cash60', 'noncash50', 'capitalGain30', 'other30', 'capitalGain20'];

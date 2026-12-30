@@ -23,23 +23,25 @@ type HomeField = keyof HomeUsedForBusinessRow;
 const usesActualExpenses = (rowOfTheHome: HomeUsedForBusinessRow) => !usesSimplifiedMethod(rowOfTheHome);
 const isInPartOfYear = (rowOfTheHome: HomeUsedForBusinessRow) => rowOfTheHome.partOfYearInBusinessUse === 'partOfYear';
 const hasRoomsSharedWithFamily = (rowOfTheHome: HomeUsedForBusinessRow) => rowOfTheHome.daycareRoomsUse === 'sharedWithFamily';
-const ACTUAL_EXPENSE_FIELDS: HomeField[] = ['totalAreaOfHome', 'mortgageInterestDirect', 'realEstateTaxesDirect', 'insuranceDirect', 'insuranceIndirect', 'rentDirect', 'rentIndirect', 'repairsDirect', 'repairsIndirect',
+const ACTUAL_EXPENSE_FIELDS: HomeField[] = ['totalAreaOfHome', 'insuranceDirect', 'insuranceIndirect', 'rentDirect', 'rentIndirect', 'repairsDirect', 'repairsIndirect',
   'utilitiesDirect', 'utilitiesIndirect', 'otherExpensesDirect', 'otherExpensesIndirect', 'excessMortgageInterestIndirect', 'homeBasis', 'landValue'];
+const isStartedOrInPartOfYear = (rowOfTheHome: HomeUsedForBusinessRow, taxReturnYear: TaxYear) => isInPartOfYear(rowOfTheHome) || (rowOfTheHome.dateFirstUsedForBusiness || '').startsWith(`${taxReturnYear}-`);
+const isDividedByDays = (rowOfTheHome: HomeUsedForBusinessRow, taxReturnYear: TaxYear) => usesActualExpenses(rowOfTheHome) && isStartedOrInPartOfYear(rowOfTheHome, taxReturnYear);
 /** When a fact of a home applies. The screen shows it only then, and the engine reads it only then. */
-const WHEN_HOME_FIELD_APPLIES: Partial<Record<HomeField, (rowOfTheHome: HomeUsedForBusinessRow) => boolean>> = {
+const WHEN_HOME_FIELD_APPLIES: Partial<Record<HomeField, (rowOfTheHome: HomeUsedForBusinessRow, taxReturnYear: TaxYear) => boolean>> = {
   ...Object.fromEntries(ACTUAL_EXPENSE_FIELDS.map(fieldOfTheHome => [fieldOfTheHome, usesActualExpenses])),
   areaSharedWithFamily: hasRoomsSharedWithFamily, daycareHoursInYear: hasRoomsSharedWithFamily,
   areDirectExpensesForUnsharedRooms: rowOfTheHome => hasRoomsSharedWithFamily(rowOfTheHome) && usesActualExpenses(rowOfTheHome),
   firstDayOfBusinessUse: isInPartOfYear, lastDayOfBusinessUse: isInPartOfYear, percentOfExpensesDuringUse: isInPartOfYear,
-  firstDayHomeOwned: rowOfTheHome => isInPartOfYear(rowOfTheHome) && usesActualExpenses(rowOfTheHome), lastDayHomeOwned: rowOfTheHome => isInPartOfYear(rowOfTheHome) && usesActualExpenses(rowOfTheHome),
+  periodOfInterestAndTaxesEntered: isDividedByDays, firstDayHomeOwned: isDividedByDays, lastDayHomeOwned: isDividedByDays,
   dateAreaChanged: rowOfTheHome => isInPartOfYear(rowOfTheHome) && usesSimplifiedMethod(rowOfTheHome), areaAfterTheChange: rowOfTheHome => isInPartOfYear(rowOfTheHome) && usesSimplifiedMethod(rowOfTheHome) && !!rowOfTheHome.dateAreaChanged,
   hadContractBeforeMay13Of1993: rowOfTheHome => usesActualExpenses(rowOfTheHome) && (rowOfTheHome.dateFirstUsedForBusiness || '') >= FIRST_DAY_OF_39_YEARS && (rowOfTheHome.dateFirstUsedForBusiness || '') < '1994-01-01',
   percentWhenFirstUsedBefore1987: rowOfTheHome => usesActualExpenses(rowOfTheHome) && isDateEntered(rowOfTheHome.dateFirstUsedForBusiness) && rowOfTheHome.dateFirstUsedForBusiness < '1987-01-01',
 };
-export const isHomeFieldUsed = (fieldOfTheHome: string, rowOfTheHome: HomeUsedForBusinessRow): boolean => WHEN_HOME_FIELD_APPLIES[fieldOfTheHome as HomeField]?.(rowOfTheHome) ?? true;
+export const isHomeFieldUsed = (fieldOfTheHome: string, rowOfTheHome: HomeUsedForBusinessRow, taxReturnYear: TaxYear): boolean => WHEN_HOME_FIELD_APPLIES[fieldOfTheHome as HomeField]?.(rowOfTheHome, taxReturnYear) ?? true;
 /** The home without the facts whose question is hidden, so that an old answer has no effect. */
-const homeWithItsOwnFacts = (rowOfTheHome: HomeUsedForBusinessRow): HomeUsedForBusinessRow =>
-  Object.fromEntries(Object.entries(rowOfTheHome).filter(([fieldOfTheHome]) => isHomeFieldUsed(fieldOfTheHome, rowOfTheHome))) as unknown as HomeUsedForBusinessRow;
+const homeWithItsOwnFacts = (rowOfTheHome: HomeUsedForBusinessRow, taxReturnYear: TaxYear): HomeUsedForBusinessRow =>
+  Object.fromEntries(Object.entries(rowOfTheHome).filter(([fieldOfTheHome]) => isHomeFieldUsed(fieldOfTheHome, rowOfTheHome, taxReturnYear))) as unknown as HomeUsedForBusinessRow;
 
 export interface AreaOfBusinessInHome { usedOnlyForBusiness: number; sharedWithFamily: number }
 
@@ -58,6 +60,17 @@ export const isBusinessInHome = (rowOfTheHome: HomeUsedForBusinessRow, idOfTheBu
 const hasActualExpenses = ({ homeOfficeFacts }: ScheduleCBusiness) => amount(homeOfficeFacts?.areaUsedForBusiness) > 0 && amount(homeOfficeFacts?.totalAreaOfHome) > 0;
 const nextIdAfter = (rowsOfTheHomes: HomeUsedForBusinessRow[]) => rowsOfTheHomes.reduce((highestIdSoFar, rowOfTheHome) => Math.max(highestIdSoFar, Number(rowOfTheHome.id) || 0), 0) + 1;
 
+/**
+ * The facts of a home that a return saved earlier holds on a business. Its interest "only for the business part" is read with
+ * the interest of the whole home: "do not claim mortgage interest in column (a) as a direct expense, even if you use a
+ * separate structure" (Instructions for Form 8829, 2024, 2025 and 2026, line 10).
+ */
+function homeFromFactsOfBusiness({ homeOfficeFacts }: ScheduleCBusiness): Omit<HomeUsedForBusinessRow, 'id'> {
+  const { areaUsedForBusiness, mortgageInterestDirect, ...otherHomeFacts } = homeOfficeFacts || {};
+  const interestOfWholeHome = r2(amount(otherHomeFacts.mortgageInterestIndirect) + amount(mortgageInterestDirect));
+  return { ...otherHomeFacts, ...(interestOfWholeHome > 0 ? { mortgageInterestIndirect: interestOfWholeHome } : {}), homeExpenseMethod: 'actualExpenses', placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' };
+}
+
 type InputWithHomes = Pick<OtherIncome, 'scheduleCBusinesses' | 'homesUsedForBusiness'>;
 
 /**
@@ -65,14 +78,13 @@ type InputWithHomes = Pick<OtherIncome, 'scheduleCBusinesses' | 'homesUsedForBus
  * one business, and the interest and taxes were also on Schedule A in full; the square feet of the simplified method
  * become one home for each person, because 300 square feet is the most for all of a person's businesses together.
  */
-export function homesUsedForBusinessOf(otherIncomeInput: InputWithHomes | undefined, ownerOfBusiness: (rowOfTheBusiness: ScheduleCBusiness) => PersonRole): HomeUsedForBusinessRow[] {
-  const enteredHomeRows = (otherIncomeInput?.homesUsedForBusiness || []).map(homeWithItsOwnFacts);
+export function homesUsedForBusinessOf(otherIncomeInput: InputWithHomes | undefined, ownerOfBusiness: (rowOfTheBusiness: ScheduleCBusiness) => PersonRole, taxReturnYear: TaxYear): HomeUsedForBusinessRow[] {
+  const enteredHomeRows = (otherIncomeInput?.homesUsedForBusiness || []).map(rowOfTheHome => homeWithItsOwnFacts(rowOfTheHome, taxReturnYear));
   const allHomeRows = [...enteredHomeRows];
   const businessesNotInHomes = (otherIncomeInput?.scheduleCBusinesses || []).filter(rowOfTheBusiness => !enteredHomeRows.some(rowOfTheHome => isBusinessInHome(rowOfTheHome, rowOfTheBusiness.id)));
   const nextHomeId = () => nextIdAfter(allHomeRows);
   businessesNotInHomes.filter(hasActualExpenses).forEach(rowOfTheBusiness => {
-    const { areaUsedForBusiness, ...otherHomeFacts } = rowOfTheBusiness.homeOfficeFacts!;
-    allHomeRows.push({ ...otherHomeFacts, id: nextHomeId(), homeExpenseMethod: 'actualExpenses', areaUsedOnlyForBusiness: { [rowOfTheBusiness.id]: amount(areaUsedForBusiness) }, placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' });
+    allHomeRows.push({ ...homeFromFactsOfBusiness(rowOfTheBusiness), id: nextHomeId(), areaUsedOnlyForBusiness: { [rowOfTheBusiness.id]: amount(rowOfTheBusiness.homeOfficeFacts!.areaUsedForBusiness) } });
   });
   (['taxpayer', 'spouse'] as PersonRole[]).forEach(personOfBusiness => {
     const businessesWithSquareFeet = businessesNotInHomes.filter(rowOfTheBusiness => !hasActualExpenses(rowOfTheBusiness) && amount(rowOfTheBusiness.homeOfficeSquareFeet) > 0 && ownerOfBusiness(rowOfTheBusiness) === personOfBusiness);
@@ -85,16 +97,15 @@ export function homesUsedForBusinessOf(otherIncomeInput: InputWithHomes | undefi
 }
 
 /** Moves the home facts that a saved return holds on its businesses to the list of homes, for the screen. */
-export function moveHomeFactsToHomeList(otherIncomeInput: InputWithHomes | undefined, ownerOfBusiness: (rowOfTheBusiness: ScheduleCBusiness) => PersonRole): void {
+export function moveHomeFactsToHomeList(otherIncomeInput: InputWithHomes | undefined, ownerOfBusiness: (rowOfTheBusiness: ScheduleCBusiness) => PersonRole, taxReturnYear: TaxYear): void {
   const rowsOfTheBusinesses = otherIncomeInput?.scheduleCBusinesses || [];
   if (!otherIncomeInput || !rowsOfTheBusinesses.some(rowOfTheBusiness => rowOfTheBusiness.homeOfficeFacts || rowOfTheBusiness.homeOfficeSquareFeet)) return;
   const enteredHomeRows = otherIncomeInput.homesUsedForBusiness || [];
   // Expenses typed before both areas were known had no effect; they become a home whose area is still to be entered.
   const homesWithoutArea = rowsOfTheBusinesses.filter(rowOfTheBusiness => !hasActualExpenses(rowOfTheBusiness) && Object.values(rowOfTheBusiness.homeOfficeFacts || {}).some(enteredFact => !!enteredFact));
-  otherIncomeInput.homesUsedForBusiness = [...enteredHomeRows, ...homesUsedForBusinessOf(otherIncomeInput, ownerOfBusiness).slice(enteredHomeRows.length)];
-  homesWithoutArea.forEach(({ homeOfficeFacts }) => {
-    const { areaUsedForBusiness, ...otherHomeFacts } = homeOfficeFacts!;
-    otherIncomeInput.homesUsedForBusiness!.push({ ...otherHomeFacts, id: nextIdAfter(otherIncomeInput.homesUsedForBusiness!), homeExpenseMethod: 'actualExpenses', placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' });
+  otherIncomeInput.homesUsedForBusiness = [...enteredHomeRows, ...homesUsedForBusinessOf(otherIncomeInput, ownerOfBusiness, taxReturnYear).slice(enteredHomeRows.length)];
+  homesWithoutArea.forEach(rowOfTheBusiness => {
+    otherIncomeInput.homesUsedForBusiness!.push({ ...homeFromFactsOfBusiness(rowOfTheBusiness), id: nextIdAfter(otherIncomeInput.homesUsedForBusiness!) });
   });
   rowsOfTheBusinesses.forEach(rowOfTheBusiness => { delete rowOfTheBusiness.homeOfficeFacts; delete rowOfTheBusiness.homeOfficeSquareFeet; });
 }
@@ -105,8 +116,10 @@ export interface PeriodOfBusinessUse {
   lastDayOfUse: string;
   daysOfBusinessUse: number;
   daysHomeOwned: number;
-  /** The part of whole-year interest and taxes that is for these days; 1 unless the filer chose "part of the year". */
+  /** The part of whole-year interest and taxes that is for these days. */
   shareOfWholeYearAmounts: number;
+  /** The same for the interest and taxes typed with the home: 1 when they are only for these days. */
+  shareOfTypedAmounts: number;
   isWholeYear: boolean;
 }
 
@@ -120,10 +133,11 @@ export function periodOfBusinessUse(rowOfTheHome: HomeUsedForBusinessRow, taxRet
   const firstDayOfUse = isPartOfYear ? withinTheYear(rowOfTheHome.firstDayOfBusinessUse, dateStartedThisYear) : dateStartedThisYear;
   const lastDayOfUse = isPartOfYear ? withinTheYear(rowOfTheHome.lastDayOfBusinessUse, lastDayOfYear) : lastDayOfYear;
   const daysOfBusinessUse = daysFromTo(firstDayOfUse, lastDayOfUse);
-  const daysHomeOwned = isPartOfYear ? daysFromTo(withinTheYear(rowOfTheHome.firstDayHomeOwned, firstDayOfYear), withinTheYear(rowOfTheHome.lastDayHomeOwned, lastDayOfYear)) : daysFromTo(firstDayOfYear, lastDayOfYear);
+  const daysHomeOwned = daysFromTo(withinTheYear(rowOfTheHome.firstDayHomeOwned, firstDayOfYear), withinTheYear(rowOfTheHome.lastDayHomeOwned, lastDayOfYear));
+  const shareOfWholeYearAmounts = daysHomeOwned === 0 ? 1 : Math.min(1, daysOfBusinessUse / daysHomeOwned);
   return {
-    firstDayOfUse, lastDayOfUse, daysOfBusinessUse, daysHomeOwned,
-    shareOfWholeYearAmounts: !isPartOfYear || daysHomeOwned === 0 ? 1 : Math.min(1, daysOfBusinessUse / daysHomeOwned),
+    firstDayOfUse, lastDayOfUse, daysOfBusinessUse, daysHomeOwned, shareOfWholeYearAmounts,
+    shareOfTypedAmounts: rowOfTheHome.periodOfInterestAndTaxesEntered === 'onlyBusinessUse' ? 1 : shareOfWholeYearAmounts,
     isWholeYear: firstDayOfUse === firstDayOfYear && lastDayOfUse === lastDayOfYear,
   };
 }

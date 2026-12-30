@@ -8,7 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { AMORTIZED_COST_FIELDS, DEPRECIABLE_ASSET_FIELDS } from '../form-4562-ui.js';
 import { homeUsedForBusinessFields } from '../home-expenses-ui.js';
-import { RENTAL_PROPERTY_FIELDS } from '../income-docs-ui.js';
+import { rentalPropertyFields } from '../income-docs-ui.js';
 let folderWithCases = path.dirname(fileURLToPath(import.meta.url));
 while (!fs.existsSync(path.join(folderWithCases, 'coverage', 'cases')))
     folderWithCases = path.dirname(folderWithCases);
@@ -30,8 +30,8 @@ const checkRowOfCase = (idOfTheCase, rowOfTheList, fieldsOfList) => Object.entri
 allFederalCases.forEach(oneFederalCase => {
     (oneFederalCase.input.otherIncome?.depreciableAssets || []).forEach(depreciableAssetRow => checkRowOfCase(oneFederalCase.id, depreciableAssetRow, DEPRECIABLE_ASSET_FIELDS));
     (oneFederalCase.input.otherIncome?.amortizedCosts || []).forEach(amortizedCostRow => checkRowOfCase(oneFederalCase.id, amortizedCostRow, AMORTIZED_COST_FIELDS));
-    (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(rowOfTheHome => checkRowOfCase(oneFederalCase.id, rowOfTheHome, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true)));
-    (oneFederalCase.input.otherIncome?.rentalProperties || []).forEach(rentalRow => checkRowOfCase(oneFederalCase.id, rentalRow, RENTAL_PROPERTY_FIELDS));
+    (oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).forEach(rowOfTheHome => checkRowOfCase(oneFederalCase.id, rowOfTheHome, homeUsedForBusinessFields(oneFederalCase.input.otherIncome?.scheduleCBusinesses || [], true, oneFederalCase.year)));
+    (oneFederalCase.input.otherIncome?.rentalProperties || []).forEach(rentalRow => checkRowOfCase(oneFederalCase.id, rentalRow, rentalPropertyFields((oneFederalCase.input.otherIncome?.homesUsedForBusiness || []).map(rowOfTheHome => [`home:${rowOfTheHome.id}`, "Home"]))));
 });
 if (checkedFactCount === 0 || factsNotReachable.length > 0) {
     console.error(`${factsNotReachable.length} fact(s) of federal cases can't be entered on the screen:\n  ${factsNotReachable.join('\n  ')}`);

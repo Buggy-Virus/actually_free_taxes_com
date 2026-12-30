@@ -921,6 +921,11 @@ export interface RentalPropertyRow {
   /** Form 8582 column (c): this property's unallowed loss from earlier years (last year's Form 8582 Part VIII column (b)). */
   priorYearUnallowedLoss?: number;
   placeOfInterestAndTaxes?: PlaceOfInterestAndTaxes;
+  /** 'home:<id>': this is a part of that home used for business, or that home rented at times. The payments for the whole home
+   * are entered with the home. */
+  homeThisRentalIsPartOf?: string;
+  /** Percent of that home that is rented; empty: all of it but the business part. */
+  percentOfHomeRented?: number;
   /** Schedule E line 2 box: a married couple who own and run the rental together, each reporting a share. */
   isQualifiedJointVenture?: boolean;
   /** The spouse's percent of the qualified joint venture; empty: 50. */
@@ -1621,6 +1626,7 @@ export type ScheduleCExpenseKey =
 export interface Form8829Facts {
   areaUsedForBusiness?: number; // line 1
   totalAreaOfHome?: number; // line 2
+  /** Column (a) of line 10, which the instructions rule out: read with the interest of the whole home. */
   mortgageInterestDirect?: number;
   mortgageInterestIndirect?: number;
   realEstateTaxesDirect?: number;
@@ -1655,7 +1661,7 @@ export type PlaceOfInterestAndTaxes = 'onlyHere' | 'wholeAmountOnScheduleA' | 'p
  * One home in which one or more Schedule C businesses are carried on (Form 8829, or the simplified method). Expenses paid
  * for the whole home are entered once, however many businesses share it. Records are keyed by the business's id.
  */
-export interface HomeUsedForBusinessRow extends Omit<Form8829Facts, 'areaUsedForBusiness'> {
+export interface HomeUsedForBusinessRow extends Omit<Form8829Facts, 'areaUsedForBusiness' | 'mortgageInterestDirect'> {
   id: number;
   description?: string;
   /** Empty: actual expenses. */
@@ -1668,10 +1674,13 @@ export interface HomeUsedForBusinessRow extends Omit<Form8829Facts, 'areaUsedFor
   daycareHoursInYear?: number;
   /** Rooms of both kinds: the direct expenses are all for the rooms used only for the business. */
   areDirectExpensesForUnsharedRooms?: boolean;
-  /** 'partOfYear': the dates below say which part. Whole-year interest and taxes are then shared by days. */
+  /** 'partOfYear': the dates below say which part. */
   partOfYearInBusinessUse?: '' | 'partOfYear';
   firstDayOfBusinessUse?: string;
   lastDayOfBusinessUse?: string;
+  /** Used for business in part of the year only: the interest and taxes typed with the home are for the whole year (empty),
+   * and then divided by days, or only for the time of business use. */
+  periodOfInterestAndTaxesEntered?: '' | 'onlyBusinessUse';
   firstDayHomeOwned?: string;
   lastDayHomeOwned?: string;
   /** Simplified method: another area from this day on. */
@@ -3856,6 +3865,10 @@ export interface TaxCalculationSummary {
   rentalProperties?: import('./schedule-e-rental-properties.js').RentalPropertyResult[];
   /** Form 8829 or the Simplified Method Worksheet of each person in each home. */
   homesUsedForBusiness?: import('./businesses-in-homes.js').FiguredHomeOfPerson[];
+  /** What a home or a rental still needs, or why an amount was not counted, by the panel that shows it. */
+  notesOnHomes?: import('./home-interest-and-taxes.js').NoteOnHomes[];
+  /** The whole real estate taxes of the filer's own home, for a state whose rule is about them (New Jersey line 40a). */
+  wholeTaxesOfMainHome?: number;
   /** Interest and taxes of homes and rentals divided between Schedule A and the other forms. */
   interestAndTaxesOfHomes?: import('./home-interest-and-taxes.js').DividedInterestAndTaxes[];
   /** The limits of Schedule A that Form 8829 and Worksheet 5-1 used, and the ones this return gives. */

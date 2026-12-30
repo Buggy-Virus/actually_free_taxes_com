@@ -11,7 +11,7 @@
 import { dollarsAndCents } from './amount-text.js';
 import { amountNotBelowZero as amount, isAmountEntered, roundToWholeCents as r2 } from './entered-amounts.js';
 import { computeForm8829, Form8829Result, timeShareOfDirectExpenses } from './form8829.js';
-import { costsOfLinkedLoans, HomeDeductionLimits, PropertyWithBothUses } from './home-interest-and-taxes.js';
+import { costsOfLinkedLoans, HomeDeductionLimits, NoteOnHomes, PropertyWithBothUses } from './home-interest-and-taxes.js';
 import { allowedAreaByBusiness, simplifiedMethodWorksheet } from './home-simplified-method.js';
 import { areaOfBusinessInHome, businessPercentLinesOfHome, daycareTimeOfHome, isBusinessInHome, keyOfHomeActivity, nameOfHome, periodOfBusinessUse, usesSimplifiedMethod } from './homes-used-for-business.js';
 import type { MortgageLoanResult } from './itemized.js';
@@ -21,7 +21,7 @@ import type { HomeUsedForBusinessRow, PersonRole, ScheduleCBusiness, ScheduleCRe
 export interface BusinessInHome { idOfTheBusiness: number; nameOfBusiness: string; incomeFromHomeLines: Record<string, number>; simplifiedWorksheet?: Record<string, number>; deductionOfBusiness: number; divisionOfDeduction?: Record<string, number> }
 
 export interface FiguredHomeOfPerson {
-  homeId: number;
+  keyOfHome: string;
   nameOfHome: string;
   personOfBusinesses: PersonRole;
   isSimplifiedMethod: boolean;
@@ -52,6 +52,9 @@ export interface FiguredBusinessesInHomes {
   figuredHomesOfPersons: FiguredHomeOfPerson[];
   stateAndLocalTaxLimitUsed: number;
   propertiesWithBothUses: PropertyWithBothUses[];
+  /** Line 7 of Form 8829 for all the businesses in the home, from 0 to 1. */
+  shareOfAreaInBusiness: Record<string, number>;
+  notesOnHomes: NoteOnHomes[];
 }
 
 /** The gross income limit of one business in one home. */
@@ -88,8 +91,9 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
   const { taxReturnYear, rowsOfTheHomes, rowsOfTheBusinesses, scheduleCsToLine29, isReturnItemizing, limitsOfScheduleA, loansOfReturn } = input;
   const figuredHomesOfPersons: FiguredHomeOfPerson[] = [];
   const propertiesWithBothUses: PropertyWithBothUses[] = [];
-  const notesByBusiness: Record<string, string[]> = {};
-  const addNoteToBusiness = (idOfTheBusiness: number, noteForFiler: string) => { (notesByBusiness[idOfTheBusiness] ??= []).push(noteForFiler); };
+  const shareOfAreaInBusiness: Record<string, number> = {};
+  const notesOnHomes: NoteOnHomes[] = [];
+  const addNoteOnHomes = (textOfNote: string) => { notesOnHomes.push({ topicOfNote: 'homeUsedForBusiness', textOfNote }); };
   const personsWithSimplifiedHome: PersonRole[] = [];
   let stateAndLocalTaxLimitUsed = 0;
 
@@ -104,7 +108,7 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
     let percentOfHomeInBusiness = 0;
     const percentOfPerson = (personInHome: PersonRole) => businessPercentLinesOfHome(rowOfTheHome, businessesOfHome.filter(figuredScheduleC => figuredScheduleC.owner === personInHome).map(figuredScheduleC => figuredScheduleC.id), taxReturnYear)['7'];
     const percentOfAllPersons = personsInHome.reduce((percentSoFar, personInHome) => percentSoFar + percentOfPerson(personInHome), 0);
-    if (!usesSimplifiedMethod(rowOfTheHome) && businessesOfHome.length > 0 && amount(rowOfTheHome.totalAreaOfHome) <= 0) addNoteToBusiness(businessesOfHome[0].id, `Form 8829 line 2: enter the total area of ${nameOfHome(rowOfTheHome)}. Nothing but its direct expenses is deducted without it.`);
+    if (!usesSimplifiedMethod(rowOfTheHome) && businessesOfHome.length > 0 && amount(rowOfTheHome.totalAreaOfHome) <= 0) addNoteOnHomes(`Form 8829 line 2: enter the total area of ${nameOfHome(rowOfTheHome)}. Nothing but its direct expenses is deducted without it.`);
 
     personsInHome.forEach(personInHome => {
       const businessesOfPerson = businessesOfHome.filter(figuredScheduleC => figuredScheduleC.owner === personInHome);
@@ -122,11 +126,11 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
         incomeFromHomeLines.gainsLessLossesOfHome = capitalGainsOfPerson;
         incomeFromHomeLines.incomeFromHome = r2(incomeFromHomeLines.incomeFromHome + capitalGainsOfPerson);
       }
-      const figuredHomeOfPerson: FiguredHomeOfPerson = { homeId: rowOfTheHome.id, nameOfHome: nameOfHome(rowOfTheHome), personOfBusinesses: personInHome, isSimplifiedMethod: usesSimplifiedMethod(rowOfTheHome), businessesInHome, operatingExpenseCarryover, depreciationCarryover };
+      const figuredHomeOfPerson: FiguredHomeOfPerson = { keyOfHome, nameOfHome: nameOfHome(rowOfTheHome), personOfBusinesses: personInHome, isSimplifiedMethod: usesSimplifiedMethod(rowOfTheHome), businessesInHome, operatingExpenseCarryover, depreciationCarryover };
       figuredHomesOfPersons.push(figuredHomeOfPerson);
       if (usesSimplifiedMethod(rowOfTheHome)) {
         if (personsWithSimplifiedHome.includes(personInHome)) {
-          addNoteToBusiness(businessIdsOfPerson[0], `Line 30: only one home can use the simplified method, so nothing is deducted for ${nameOfHome(rowOfTheHome)}. Choose actual expenses for it (Form 8829).`);
+          addNoteOnHomes(`Line 30: only one home can use the simplified method, so nothing is deducted for ${nameOfHome(rowOfTheHome)}. Choose actual expenses for it (Form 8829).`);
           return;
         }
         personsWithSimplifiedHome.push(personInHome);
@@ -136,7 +140,7 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
           businessInHome.deductionOfBusiness = businessInHome.simplifiedWorksheet['5'];
         });
         Object.assign(businessesInHome[0].simplifiedWorksheet!, { '6a': operatingExpenseCarryover, '6b': depreciationCarryover });
-        if (operatingExpenseCarryover + depreciationCarryover > 0) addNoteToBusiness(businessIdsOfPerson[0], `Simplified Method Worksheet lines 6a and 6b: ${dollarsAndCents(operatingExpenseCarryover)} of operating expenses and ${dollarsAndCents(depreciationCarryover)} of depreciation from earlier years are not deducted this year. Keep them for the next year you use actual expenses.`);
+        if (operatingExpenseCarryover + depreciationCarryover > 0) addNoteOnHomes(`Simplified Method Worksheet lines 6a and 6b: ${dollarsAndCents(operatingExpenseCarryover)} of operating expenses and ${dollarsAndCents(depreciationCarryover)} of depreciation from earlier years are not deducted this year. Keep them for the next year you use actual expenses.`);
         return;
       }
       const percentOfThisPerson = percentOfPerson(personInHome);
@@ -157,17 +161,19 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
         businessesInHome[i].deductionOfBusiness = amountOfThisPart;
         if (businessesInHome.length > 1) businessesInHome[i].divisionOfDeduction = { deductionOfAllBusinesses: form8829.lines['36'], areaOfBusiness: r2(weightOfBusiness(businessesOfPerson[i])), areaOfAllBusinesses: r2(weightOfPerson), deductionOfBusiness: amountOfThisPart };
       });
-      if (businessesInHome.length > 1) addNoteToBusiness(businessIdsOfPerson[0], `Form 8829 line 36: ${dollarsAndCents(form8829.lines['36'])} for ${nameOfHome(rowOfTheHome)} is divided among its businesses by area: ${businessesInHome.map(businessInHome => `${businessInHome.nameOfBusiness} ${dollarsAndCents(businessInHome.deductionOfBusiness)}`).join(', ')}.`);
-      form8829.notes.forEach(noteForFiler => addNoteToBusiness(businessIdsOfPerson[0], noteForFiler));
+      if (businessesInHome.length > 1) addNoteOnHomes(`Form 8829 line 36: ${dollarsAndCents(form8829.lines['36'])} for ${nameOfHome(rowOfTheHome)} is divided among its businesses by area: ${businessesInHome.map(businessInHome => `${businessInHome.nameOfBusiness} ${dollarsAndCents(businessInHome.deductionOfBusiness)}`).join(', ')}.`);
+      form8829.notes.forEach(noteForFiler => addNoteOnHomes(noteForFiler));
     });
 
+    // The simplified method takes no part of the interest and taxes: all of them stay personal.
     const isActualMethod = !usesSimplifiedMethod(rowOfTheHome);
-    const shareOfDirectInBusiness = personsInHome.length > 0 ? timeShareOfDirectExpenses(rowOfTheHome, daycareTimeShare) : 0;
+    const { shareOfWholeYearAmounts, shareOfTypedAmounts } = periodOfBusinessUse(rowOfTheHome, taxReturnYear);
+    shareOfAreaInBusiness[keyOfHome] = isActualMethod ? Math.min(1, percentOfHomeInBusiness / 100) : 0;
     propertiesWithBothUses.push({
-      keyOfProperty: keyOfHome, nameOfProperty: nameOfHome(rowOfTheHome), isQualifiedHome: true, placeOfInterestAndTaxes: rowOfTheHome.placeOfInterestAndTaxes || 'onlyHere',
-      shareInBusinessOrRental: isActualMethod ? Math.min(1, percentOfHomeInBusiness / 100) * periodOfBusinessUse(rowOfTheHome, taxReturnYear).shareOfWholeYearAmounts : 0,
-      interestTyped: amount(rowOfTheHome.mortgageInterestIndirect), directInterestTyped: r2(amount(rowOfTheHome.mortgageInterestDirect) * shareOfDirectInBusiness),
-      taxesTyped: amount(rowOfTheHome.realEstateTaxesIndirect), directTaxesTyped: r2(amount(rowOfTheHome.realEstateTaxesDirect) * shareOfDirectInBusiness),
+      keyOfProperty: keyOfHome, nameOfProperty: nameOfHome(rowOfTheHome), keysOfRentalsInHome: [], isQualifiedHome: true, placeOfInterestAndTaxes: rowOfTheHome.placeOfInterestAndTaxes || 'onlyHere',
+      shareInBusiness: shareOfAreaInBusiness[keyOfHome] * shareOfWholeYearAmounts, shareOfTypedInBusiness: shareOfAreaInBusiness[keyOfHome] * shareOfTypedAmounts, shareInRental: 0,
+      mortgageInterestTyped: amount(rowOfTheHome.mortgageInterestIndirect), realEstateTaxesTyped: amount(rowOfTheHome.realEstateTaxesIndirect),
+      directTaxesTyped: amount(rowOfTheHome.realEstateTaxesDirect), shareOfDirectInBusiness: isActualMethod && personsInHome.length > 0 ? timeShareOfDirectExpenses(rowOfTheHome, daycareTimeShare) : 0,
     });
   });
 
@@ -175,16 +181,16 @@ export function figureBusinessesInHomes(input: BusinessesInHomesInput): FiguredB
     const rowOfTheBusiness = rowsOfTheBusinesses.find(rowToMatch => rowToMatch.id === figuredScheduleC.id)!;
     const homesOfBusiness = figuredHomesOfPersons.filter(figuredHomeOfPerson => figuredHomeOfPerson.businessesInHome.some(businessInHome => businessInHome.idOfTheBusiness === figuredScheduleC.id));
     const deductionTypedByFiler = r2(amount(rowOfTheBusiness.homeOfficeForm8829));
-    const notes = [...figuredScheduleC.notes, ...(notesByBusiness[figuredScheduleC.id] || [])];
+    const notes = [...figuredScheduleC.notes];
     let deductionForHomes = deductionTypedByFiler;
     if (homesOfBusiness.length > 0) {
       deductionForHomes = r2(homesOfBusiness.reduce((totalSoFar, figuredHomeOfPerson) => totalSoFar + figuredHomeOfPerson.businessesInHome.find(businessInHome => businessInHome.idOfTheBusiness === figuredScheduleC.id)!.deductionOfBusiness, 0));
-      if (deductionTypedByFiler > 0) notes.push(`Line 30: the Form 8829 amount typed (${dollarsAndCents(deductionTypedByFiler)}) is ignored; the home entered gives ${dollarsAndCents(deductionForHomes)}.`);
-    } else if (deductionTypedByFiler > 0) notes.push('Line 30: the Form 8829 amount is the one typed; add the home under Homes used for business to have it figured.');
+      if (deductionTypedByFiler > 0) addNoteOnHomes(`Line 30: the Form 8829 amount typed (${dollarsAndCents(deductionTypedByFiler)}) is ignored; the home entered gives ${dollarsAndCents(deductionForHomes)}.`);
+    } else if (deductionTypedByFiler > 0) addNoteOnHomes('Line 30: the Form 8829 amount is the one typed; add the home under Homes used for business to have it figured.');
     const lineThirtyOne = r2(figuredScheduleC.lines['29'] - deductionForHomes);
     if (lineThirtyOne < 0 && rowOfTheBusiness.notAtRisk) notes.push('Some investment is not at risk: Form 6198 may limit the loss, which is not figured.');
     const firstForm8829OfBusiness = homesOfBusiness.find(figuredHomeOfPerson => figuredHomeOfPerson.form8829)?.form8829;
     return { ...figuredScheduleC, lines: { ...figuredScheduleC.lines, '30': deductionForHomes, '31': lineThirtyOne }, netProfit: lineThirtyOne, notes, ...(firstForm8829OfBusiness ? { form8829: firstForm8829OfBusiness } : {}) };
   });
-  return { figuredScheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses };
+  return { figuredScheduleCs, figuredHomesOfPersons, stateAndLocalTaxLimitUsed, propertiesWithBothUses, shareOfAreaInBusiness, notesOnHomes };
 }

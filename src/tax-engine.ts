@@ -103,10 +103,11 @@ import { excessElectiveDeferrals } from './excess-elective-deferrals.js';
 import { figureCorrectiveDistributions, isCorrectiveDistribution } from './corrective-distributions.js';
 import { scheduleOneOtherIncome, wageLineTotals, medicaidWaiverLines, alimonyUnderAgreements, scheduleOneOtherAdjustments, OLYMPIC_EXCLUSION_AGI_LIMIT } from './schedule1-other-lines.js';
 import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
-import { computeRentalProperty, jointVentureSharesOf, keyOfRentalProperty, RentalPropertyResult, rentalThatIsSecondHome, rentalWithBothUses, useOfRentalProperty } from './schedule-e-rental-properties.js';
+import { computeRentalProperty, jointVentureSharesOf, keyOfRentalProperty, nameOfRentalProperty, RentalPropertyResult, rentalThatIsSecondHome, rentalWithBothUses, shareOfYearRented, useOfRentalProperty } from './schedule-e-rental-properties.js';
 import { figureBusinessesInHomes } from './businesses-in-homes.js';
+import { areaSharesOfRentals, homeOfRental, notesOnRentalsAndHomes, rentalWithExpensesOfHome } from './rental-part-of-home.js';
 import { assetsWithHomeImprovements, homesUsedForBusinessOf, keyOfHomeActivity, usesSimplifiedMethod } from './homes-used-for-business.js';
-import { areSameHomeLimits, costsOfLinkedLoans, divideInterestAndTaxes, HomeDeductionLimits, itemizedInputForStateRules, LIMITS_BEFORE_FIRST_ROUND, lowerHomeLimits } from './home-interest-and-taxes.js';
+import { areSameHomeLimits, costsOfLinkedLoans, divideInterestAndTaxes, HomeDeductionLimits, itemizedInputForStateRules, LIMITS_BEFORE_FIRST_ROUND, lowerHomeLimits, NoteOnHomes, wholeTaxesOfMainHome } from './home-interest-and-taxes.js';
 import { computeForm8582, form8582PartIXUnallowedLosses, Form8582Result, PassiveActivity } from './form8582.js';
 import { computeAmortizationOfYear, enteredAmortizedCosts } from './amortization.js';
 import { computeForm4562, Form4562Result } from './form4562.js';
@@ -1256,8 +1257,8 @@ export function calculateTaxes(enteredTaxState: TaxAppState): TaxCalculationSumm
 /** Form 8829 and Pub. 527 Worksheet 5-1 put the interest and taxes of a home on other lines when the return itemizes. */
 function isDeductionUsedByHomeForms(enteredTaxState: TaxAppState): boolean {
   const { otherIncome } = enteredTaxState;
-  return homesUsedForBusinessOf(otherIncome, () => 'taxpayer').some(rowOfTheHome => !usesSimplifiedMethod(rowOfTheHome))
-    || (otherIncome?.rentalProperties || []).some(row => useOfRentalProperty(row).rentalUsePercentage < 1 || useOfRentalProperty(row).usedAsHome || Number(row.priorYearOperatingExpenseCarryover) > 0 || Number(row.priorYearDepreciationCarryover) > 0);
+  return homesUsedForBusinessOf(otherIncome, () => 'taxpayer', enteredTaxState.year as TaxYear).some(rowOfTheHome => !usesSimplifiedMethod(rowOfTheHome))
+    || (otherIncome?.rentalProperties || []).some(row => useOfRentalProperty(row).rentalUsePercentage < 1 || useOfRentalProperty(row).usedAsHome);
 }
 
 /**
@@ -1292,7 +1293,14 @@ function figureWithDeductionSettled(enteredTaxState: TaxAppState, careExpenseTot
   const isItemizingBetter = refundWithItemized !== refundWithStandard ? refundWithItemized > refundWithStandard : returnWhenItemizing.agiCalc.result - returnWhenItemizing.itemizedCalc.chosenDeduction < returnWithStandardDeduction.agiCalc.result - returnWithStandardDeduction.itemizedCalc.chosenDeduction;
   const returnWithBetterRefund = isItemizingBetter ? returnWhenItemizing : returnWithStandardDeduction;
   const refundOrOwed = (netDifference: number) => (netDifference >= 0 ? `a refund of ${formatCurrencyExact(netDifference)}` : `${formatCurrencyExact(-netDifference)} owed`);
-  (returnWithBetterRefund.scheduleOneNotes ??= []).push(`Standard or itemized deduction: it changes Form 8829 or Schedule E too, so the federal return was figured both ways. The standard deduction gives ${refundOrOwed(refundWithStandard)}; itemizing gives ${refundOrOwed(refundWithItemized)}. The ${isItemizingBetter ? 'itemized' : 'standard'} deduction is used.`);
+  (returnWithBetterRefund.notesOnHomes ??= []).push({ topicOfNote: 'deductionOfReturn', textOfNote: `Standard or itemized deduction: it changes Form 8829 or Schedule E too, so the federal return was figured both ways. The standard deduction gives ${refundOrOwed(refundWithStandard)}; itemizing gives ${refundOrOwed(refundWithItemized)}. The ${isItemizingBetter ? 'itemized' : 'standard'} deduction is used.` });
+  const { deductionCalc } = returnWithBetterRefund;
+  const deductionAndResult = (nameOfDeduction: string, { itemizedCalc, finalResultCalc }: TaxCalculationSummary) => `${nameOfDeduction} ${formatCurrencyExact(itemizedCalc.chosenDeduction)}: ${refundOrOwed(finalResultCalc.netDifference)}`;
+  // The larger deduction isn't always the better one here, so the line shows the two results that were compared.
+  returnWithBetterRefund.deductionCalc = {
+    ...deductionCalc, generalFormula: 'Form 1040 Line 12 Deduction = the standard or the itemized deduction, whichever gives the larger refund or the smaller amount owed when the whole return is figured with it',
+    pluggedFormula: `Line 12 Deduction: ${deductionAndResult('standard', returnWithStandardDeduction)}; ${deductionAndResult('itemized', returnWhenItemizing)}. Line 12 = ${formatCurrencyExact(deductionCalc.result)} (${isItemizingBetter ? 'Itemized' : 'Standard'} Applied)`,
+  };
   return returnWithBetterRefund;
 }
 
@@ -1624,7 +1632,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Form 4797 (src/form4797.ts, WP-F8): the net section 1231 gain on Schedule D line 11, the rest on Schedule 1 line 4.
   // Form 4684 (src/form4684.ts): Section A gains to Schedule D lines 4 and 11, Section B to Form 4797.
   // Homes used for business (src/homes-used-for-business.ts): their improvements are assets with the home's percentage.
-  const homesUsedForBusiness = homesUsedForBusinessOf(state.otherIncome, rowOfTheBusiness => (filingStatus === 'married_joint' && rowOfTheBusiness.owner === 'spouse' ? 'spouse' : 'taxpayer'));
+  const homesUsedForBusiness = homesUsedForBusinessOf(state.otherIncome, rowOfTheBusiness => (filingStatus === 'married_joint' && rowOfTheBusiness.owner === 'spouse' ? 'spouse' : 'taxpayer'), year as TaxYear);
   const { assetRowsForForm4562: depreciableAssets, lastDayByAsset, notesOnImprovements } = assetsWithHomeImprovements(
     (state.otherIncome?.depreciableAssets || []).map(depreciableAssetWithItsOwnFacts), homesUsedForBusiness, (state.otherIncome?.scheduleCBusinesses || []).map(rowOfTheBusiness => rowOfTheBusiness.id), year as TaxYear);
   const shortTaxYear = shortTaxYearEntered(state.otherIncome?.form4562Facts, year as TaxYear);
@@ -1791,7 +1799,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // A loan can name the home or rental that secures it; one that is no longer entered leaves a loan for personal use.
   const rentalPropertyRows = state.otherIncome?.rentalProperties || [];
   const keysOfHomesAndRentals = [...homesUsedForBusiness.map(keyOfHomeActivity), ...rentalPropertyRows.map(keyOfRentalProperty)];
-  const loansOnHomesEntered = (state.itemizedDeductions?.form1098s || []).map(oneLoanOnHome => (oneLoanOnHome.propertySecuringLoan && !keysOfHomesAndRentals.includes(oneLoanOnHome.propertySecuringLoan) ? { ...oneLoanOnHome, propertySecuringLoan: '' } : oneLoanOnHome));
+  const rentalsThatArePartOfHome = rentalPropertyRows.filter(rentalRow => homeOfRental(rentalRow, homesUsedForBusiness));
+  const rentalsOfTheirOwn = rentalPropertyRows.filter(rentalRow => !rentalsThatArePartOfHome.includes(rentalRow));
+  // A loan on a rental that is a part of a home is a loan on that home.
+  const propertyOfLoan = (keyOfPropertyEntered: string) => rentalsThatArePartOfHome.find(rentalRow => keyOfRentalProperty(rentalRow) === keyOfPropertyEntered)?.homeThisRentalIsPartOf || (keysOfHomesAndRentals.includes(keyOfPropertyEntered) ? keyOfPropertyEntered : '');
+  const loansOnHomesEntered = (state.itemizedDeductions?.form1098s || []).map(oneLoanOnHome => (oneLoanOnHome.propertySecuringLoan ? { ...oneLoanOnHome, propertySecuringLoan: propertyOfLoan(oneLoanOnHome.propertySecuringLoan) } : oneLoanOnHome));
   const form1098 = form1098Totals(loansOnHomesEntered);
   const otherRecoveryAmounts = form1098.refunds;
   // Forms 1099-K (2024, 2025 and 2026 instructions, Schedule 1 "Form(s) 1099-K"): payments "included in error (for
@@ -2112,13 +2124,13 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const amortizationOfYear = amortizedCostRows.length === 0 ? undefined : computeAmortizationOfYear({ taxReturnYear: year, amortizedCostRows, isMarriedFilingSeparately: effectiveStatus === 'married_separate', shortTaxYear });
   if (amortizationOfYear) scheduleOneNotes.push(...amortizationOfYear.notesOnAmortization);
   const amortizationOfActivity = (keyOfActivity: string) => amortizationOfYear?.amortizationByActivity[keyOfActivity] || 0;
-  scheduleOneNotes.push(...notesOnImprovements);
+  const notesOnHomes: NoteOnHomes[] = notesOnImprovements.map(textOfNote => ({ topicOfNote: 'homeUsedForBusiness', textOfNote }));
   // The deduction for each business's homes (src/businesses-in-homes.ts), and what the loans on homes and rentals allow.
   const isReturnItemizing = (opts.deductionToFigure || state.deductionMethod) === 'itemized';
   const homeDeductionLimits = opts.homeDeductionLimits || LIMITS_BEFORE_FIRST_ROUND;
   const interestOfLoansOn = (keyOfProperty: string) => r2(loansOnHomesEntered.filter(oneLoanOnHome => oneLoanOnHome.propertySecuringLoan === keyOfProperty).reduce((totalSoFar, oneLoanOnHome) => totalSoFar + Math.max(0, Number(oneLoanOnHome.mortgageInterest) || 0), 0));
-  const rentedSecondHome = rentalThatIsSecondHome(rentalPropertyRows, interestOfLoansOn);
-  const rentalsNotQualifiedHomes = rentalPropertyRows.filter(row => row !== rentedSecondHome).map(keyOfRentalProperty);
+  const rentedSecondHome = rentalThatIsSecondHome(rentalsOfTheirOwn, interestOfLoansOn);
+  const rentalsNotQualifiedHomes = rentalsOfTheirOwn.filter(row => row !== rentedSecondHome).map(keyOfRentalProperty);
   const loansOfReturn = figureMortgageLoans(effectiveStatus === 'married_separate', loansOnHomesEntered, rentalsNotQualifiedHomes).loans;
   const businessRowsWithOwners = businesses.map(rowOfTheBusiness => ({ rowOfTheBusiness, ownerOfBusiness: (isJointReturn && rowOfTheBusiness.owner === 'spouse' ? 'spouse' : 'taxpayer') as PersonRole }));
   const propertyGainsByActivity = Object.fromEntries([...businesses.map(({ id: businessId }) => `business:${businessId}`), ...homesUsedForBusiness.map(keyOfHomeActivity)].map(keyOfActivity => {
@@ -2191,7 +2203,9 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     statutoryWagesOfBusiness[rowOfTheBusiness.id] = rowOfTheBusiness.statutoryEmployee && !statutoryInBusiness[ownerOfBusiness] ? w2Summary.statutoryWages[ownerOfBusiness] : 0;
     if (rowOfTheBusiness.statutoryEmployee) statutoryInBusiness[ownerOfBusiness] = true;
   });
-  const { figuredScheduleCs: scheduleC, figuredHomesOfPersons, stateAndLocalTaxLimitUsed: taxLimitUsedByHomes, propertiesWithBothUses } = figureScheduleCs(rowOfTheBusiness => statutoryWagesOfBusiness[rowOfTheBusiness.id], depreciationOfActivity);
+  const { figuredScheduleCs: scheduleC, figuredHomesOfPersons, stateAndLocalTaxLimitUsed: taxLimitUsedByHomes, propertiesWithBothUses, shareOfAreaInBusiness, notesOnHomes: notesOnBusinessesInHomes } = figureScheduleCs(rowOfTheBusiness => statutoryWagesOfBusiness[rowOfTheBusiness.id], depreciationOfActivity);
+  notesOnHomes.push(...notesOnBusinessesInHomes);
+  const addNoteOnRentals = (textOfNote: string) => { notesOnHomes.push({ topicOfNote: 'rentalProperty', textOfNote }); };
   scheduleC.forEach((c, indexOfBusiness) => {
     const b = businesses[indexOfBusiness];
     const { owner } = c;
@@ -2729,30 +2743,50 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
       const rentalWithItsAmortization = amortizationOfRental > 0 ? { ...rentalPropertyRow, otherExpenses: r2((Number(rentalPropertyRow.otherExpenses) || 0) + amortizationOfRental) } : rentalPropertyRow;
       const figuredRentalDepreciation = depreciationOfActivity(`rental:${rentalWithItsAmortization.id}`);
       if (figuredRentalDepreciation === undefined) return rentalWithItsAmortization;
-      if ((Number(rentalWithItsAmortization.depreciation) || 0) > 0) rentalNotes.push(`Schedule E line 18 for ${(rentalWithItsAmortization.address || '').trim() || `property ${rentalWithItsAmortization.id}`}: the depreciation typed (${dollarsAndCents((Number(rentalWithItsAmortization.depreciation) || 0))}) is ignored; Form 4562 figures ${dollarsAndCents(figuredRentalDepreciation)}.`);
+      if ((Number(rentalWithItsAmortization.depreciation) || 0) > 0) addNoteOnRentals(`Schedule E line 18 for ${(rentalWithItsAmortization.address || '').trim() || `property ${rentalWithItsAmortization.id}`}: the depreciation typed (${dollarsAndCents((Number(rentalWithItsAmortization.depreciation) || 0))}) is ignored; Form 4562 figures ${dollarsAndCents(figuredRentalDepreciation)}.`);
       return { ...rentalWithItsAmortization, depreciation: figuredRentalDepreciation };
     });
     const rows: RentalPropertyRow[] = rentalPropertyRows.length ? withForm4562
       : (hasScheduleEInput ? [{ id: 1, address: 'Rental property', propertyState: rentalPropertyState, rentsReceived: rentalGross, otherExpenses: rentalExpenses, depreciation: rentalDepreciation }] : []);
     if (rentalPropertyRows.length && hasScheduleEInput) {
-      rentalNotes.push('Schedule E: the rents, expenses and depreciation typed as single amounts are ignored, because rental properties are entered.');
+      addNoteOnRentals('Schedule E: the rents, expenses and depreciation typed as single amounts are ignored, because rental properties are entered.');
     } else if (hasScheduleEInput) {
-      rentalNotes.push('Schedule E: the typed rents, expenses and depreciation are figured as one property in which you actively participated.');
+      addNoteOnRentals('Schedule E: the typed rents, expenses and depreciation are figured as one property in which you actively participated.');
     }
     let taxLimitUsedByOtherHomes = taxLimitUsedByHomes;
+    const areaShareByRental: Record<string, number> = Object.assign({}, ...homesUsedForBusiness.map(rowOfTheHome => areaSharesOfRentals(rentalsThatArePartOfHome.filter(rentalRow => homeOfRental(rentalRow, homesUsedForBusiness) === rowOfTheHome), shareOfAreaInBusiness[keyOfHomeActivity(rowOfTheHome)] || 0)));
     rentalPropertyResults = rows.map(row => {
       const keyOfProperty = keyOfRentalProperty(row);
-      const figuredRentalProperty = computeRentalProperty(row, {
-        isReturnItemizing, separateReturnLivingTogether, costsOfLinkedLoansOfRental: costsOfLinkedLoans(loansOfReturn, keyOfProperty), isQualifiedHome: rentedSecondHome?.id === row.id,
+      const homeOfThisRental = homeOfRental(row, homesUsedForBusiness);
+      // A part of a home: its expenses are its part of the whole home's, and the home's division takes that part too.
+      const partOfHome = homeOfThisRental && rentalWithExpensesOfHome(row, homeOfThisRental, areaShareByRental[keyOfProperty], costsOfLinkedLoans(loansOfReturn, keyOfHomeActivity(homeOfThisRental), true));
+      if (homeOfThisRental) {
+        const homeWithBothUses = propertiesWithBothUses.find(({ keyOfProperty: keyOfHome }) => keyOfHome === keyOfHomeActivity(homeOfThisRental))!;
+        homeWithBothUses.shareInRental += areaShareByRental[keyOfProperty] * shareOfYearRented(row);
+        homeWithBothUses.keysOfRentalsInHome.push(keyOfProperty);
+      }
+      const figuredRentalProperty = computeRentalProperty(partOfHome?.rowWithExpensesOfHome || row, {
+        isReturnItemizing, separateReturnLivingTogether, costsOfLinkedLoansOfRental: partOfHome?.costsOfLoansForRental || costsOfLinkedLoans(loansOfReturn, keyOfProperty), isQualifiedHome: !!partOfHome || rentedSecondHome?.id === row.id,
         taxLimitForHome: { limitsOfScheduleA: homeDeductionLimits, limitUsedByOtherHomes: taxLimitUsedByOtherHomes },
       });
       taxLimitUsedByOtherHomes = r2(taxLimitUsedByOtherHomes + figuredRentalProperty.stateAndLocalTaxLimitUsed);
-      return figuredRentalProperty;
+      return partOfHome ? { ...figuredRentalProperty, expensesSharedWithHome: partOfHome.expensesSharedWithHome } : figuredRentalProperty;
     });
-    propertiesWithBothUses.push(...rentalPropertyRows.map(row => rentalWithBothUses(row, row === rentedSecondHome)));
-    if (rentalPropertyRows.filter(row => useOfRentalProperty(row).usedAsHome).length > 1) rentalNotes.push(`Schedule E: only one rented home counts as your second home (Pub. 936). ${rentedSecondHome?.address || `Property ${rentedSecondHome?.id}`} is used, because it has the most interest; the personal part of the interest on the others is not deductible.`);
-    loansOnHomesEntered.filter(oneLoanOnHome => (oneLoanOnHome.propertySecuringLoan || '').startsWith('rental:') && Number(oneLoanOnHome.points) > 0).forEach(oneLoanOnHome => rentalNotes.push(`Form 1098 box 6: the points of ${oneLoanOnHome.lender || 'the loan'} are not deducted at once, because the home is rented. They are spread over the loan (Pub. 527 and Pub. 936): enter the rental part of each year's share under Line 19, and the personal part under Mortgage Interest.`));
-    loansOnHomesEntered.filter(oneLoanOnHome => (oneLoanOnHome.propertySecuringLoan || '').startsWith('rental:') && Number(oneLoanOnHome.mortgageInsurancePremiums) > 0).forEach(oneLoanOnHome => rentalNotes.push(`Form 1098 box 5: enter the rental part of the mortgage insurance premiums of ${oneLoanOnHome.lender || 'the loan'} with the rental, under Line 9. It is not added by itself.`));
+    propertiesWithBothUses.push(...rentalsOfTheirOwn.map(row => rentalWithBothUses(row, row === rentedSecondHome)));
+    notesOnRentalsAndHomes(rentalPropertyRows, homesUsedForBusiness, shareOfAreaInBusiness).forEach(addNoteOnRentals);
+    if (rentalsOfTheirOwn.filter(row => useOfRentalProperty(row).usedAsHome).length > 1) addNoteOnRentals(`Schedule E: only one rented home counts as your second home (Pub. 936). ${rentedSecondHome?.address || `Property ${rentedSecondHome?.id}`} is used, because it has the most interest; the personal part of the interest on the others is not deductible.`);
+    // Points and mortgage insurance premiums of a loan on a rental aren't added by themselves. Line 9 and line 19 take the
+    // amount before the division by days, as they do for every other expense.
+    rentalPropertyRows.filter(row => shareOfYearRented(row) > 0).forEach(row => {
+      const keyOfPropertyWithLoan = homeOfRental(row, homesUsedForBusiness) ? row.homeThisRentalIsPartOf : keyOfRentalProperty(row);
+      const areaShareOfRental = areaShareByRental[keyOfRentalProperty(row)] ?? 1;
+      const whatIsDivided = shareOfYearRented(row) < 1 ? 'The division by days is done for you' : 'All of it is for the rental';
+      loansOnHomesEntered.filter(oneLoanOnHome => oneLoanOnHome.propertySecuringLoan === keyOfPropertyWithLoan).forEach(({ lender, points, mortgageInsurancePremiums }) => {
+        const amountForRental = (amountOfWholeLoan: number | undefined) => r2(Math.max(0, Number(amountOfWholeLoan) || 0) * areaShareOfRental);
+        if (amountForRental(points) > 0) addNoteOnRentals(`Form 1098 box 6: the points of ${lender || 'the loan'} are not deducted at once for ${nameOfRentalProperty(row)}, because it is rented. They are spread over the loan (Pub. 527 and Pub. 936): divide ${dollarsAndCents(amountForRental(points))} by the years of the loan and enter the result under Line 19. ${whatIsDivided}.`);
+        if (amountForRental(mortgageInsurancePremiums) > 0) addNoteOnRentals(`Form 1098 box 5: enter ${dollarsAndCents(amountForRental(mortgageInsurancePremiums))} of mortgage insurance premiums of ${lender || 'the loan'} with ${nameOfRentalProperty(row)}, under Line 9. ${whatIsDivided}. They are not added by themselves.`);
+      });
+    });
     const activities: PassiveActivity[] = [];
     // Form 8582 line 6: the AGI items without the passive activities, taxable social security, the IRA deduction, the
     // deductible part of self-employment tax, the student loan interest deduction and the adoption benefits exclusion
@@ -2775,7 +2809,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
         if (p.disposedOfEntireInterest && p.dispositionGain !== 0 && p.dispositionGain !== figured) rentalNotes.push(`${p.label}: the gain on the sale typed (${dollarsAndCents(p.dispositionGain)}) is ignored; Form 4797 figures ${dollarsAndCents(figured)}.`);
         p.dispositionGain = figured;
       }
-      rentalNotes.push(...p.notes);
+      p.notes.forEach(addNoteOnRentals);
       const net = p.lines['21'] || 0;
       if (p.treatment === 'not_reported') return;
       if (p.treatment === 'used_as_home') {
@@ -3272,10 +3306,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const interestAndTaxesOfHomes = propertiesWithBothUses.map(propertyWithBothUses => divideInterestAndTaxes(propertyWithBothUses, loansOfReturn));
   const realEstateTaxWithHomes = r2((Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes + interestAndTaxesOfHomes.reduce((totalSoFar, onePropertyDivided) => totalSoFar + onePropertyDivided.taxesAddedToScheduleA, 0));
   const realEstateTax = Math.max(0, realEstateTaxWithHomes);
-  propertiesWithBothUses.filter(({ keyOfProperty, interestTyped, taxesTyped }) => {
+  propertiesWithBothUses.filter(({ keyOfProperty, mortgageInterestTyped, realEstateTaxesTyped }) => {
     const loansOnThisProperty = loansOfReturn.filter(oneLoanOnHome => oneLoanOnHome.propertySecuringLoan === keyOfProperty);
-    return (interestTyped > 0 && loansOnThisProperty.some(oneLoanOnHome => oneLoanOnHome.interest > 0)) || (taxesTyped > 0 && loansOnThisProperty.some(oneLoanOnHome => oneLoanOnHome.realEstateTaxes > 0));
-  }).forEach(({ nameOfProperty }) => scheduleOneNotes.push(`Schedule A: the business or rental part of ${nameOfProperty} comes from its Form 1098 and from the interest or taxes typed with it, added together. If they are the same payments, empty the amounts typed there.`));
+    return (mortgageInterestTyped > 0 && loansOnThisProperty.some(oneLoanOnHome => oneLoanOnHome.interest > 0)) || (realEstateTaxesTyped > 0 && loansOnThisProperty.some(oneLoanOnHome => oneLoanOnHome.realEstateTaxes > 0));
+  }).forEach(({ nameOfProperty }) => notesOnHomes.push({ topicOfNote: 'deductionOfReturn', textOfNote: `Schedule A: the business or rental part of ${nameOfProperty} comes from its Form 1098 and from the interest or taxes typed with it, added together. If they are the same payments, empty the amounts typed there.` }));
   const scheduleALine5c = Math.max(0, Number(itm?.personalPropertyTax) || 0);
   const totalSaltPaid = r2(scheduleALine5a + realEstateTax + scheduleALine5c);
   // Line 5e: $10,000 for 2024; for 2025 and 2026 the State and Local Tax Deduction Worksheet ($40,000 / $40,400 less 30%
@@ -3287,7 +3321,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   // Schedule A lines 8a-8e (src/itemized.ts): Forms 1098 with the Pub. 936 Table 1 qualified loan limit, the typed
   // amount, and the 2026 mortgage insurance premiums.
   const homeMortgage = computeHomeMortgageInterest(year, isMfs, agi, loansOnHomesEntered, Number(itm?.mortgageInterest) || 0, {
-    keysOfPropertiesNotQualified: rentalsNotQualifiedHomes, shareInBusinessOrRentalByKey: Object.fromEntries(propertiesWithBothUses.map(propertyWithBothUses => [propertyWithBothUses.keyOfProperty, propertyWithBothUses.shareInBusinessOrRental])),
+    keysOfPropertiesNotQualified: rentalsNotQualifiedHomes, shareInBusinessOrRentalByKey: Object.fromEntries(propertiesWithBothUses.map(({ keyOfProperty, shareInBusiness, shareInRental }) => [keyOfProperty, shareInBusiness + shareInRental])),
   });
   const interestAddedByHomes = r2(interestAndTaxesOfHomes.reduce((totalSoFar, onePropertyDivided) => totalSoFar + Math.max(0, onePropertyDivided.interestAddedToScheduleA), 0));
   const interestTakenOffByHomes = r2(interestAndTaxesOfHomes.reduce((totalSoFar, onePropertyDivided) => totalSoFar + Math.max(0, -onePropertyDivided.interestAddedToScheduleA), 0));
@@ -3299,11 +3333,16 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   homeMortgage.line8e = r2(homeMortgage.line8a + homeMortgage.line8b + homeMortgage.line8d);
   const mortgageInterest = homeMortgage.line8e;
   if (isReturnItemizing && (realEstateTaxWithHomes < 0 || r2(takenOffLine8a + takenOffLine8b) < interestTakenOffByHomes)) {
-    scheduleOneNotes.push('Schedule A: the business or rental part of a home\'s interest or taxes is more than the amounts entered for Schedule A. The home says that its whole amounts are entered there too. Enter them in the Mortgage Interest and Real Estate Taxes panels, or choose "Only here" with the home.');
+    notesOnHomes.push({ topicOfNote: 'deductionOfReturn', textOfNote: 'Schedule A: the business or rental part of a home\'s interest or taxes is more than the amounts entered for Schedule A. The home says that its whole amounts are entered there too. Enter them in the Mortgage Interest and Real Estate Taxes panels, or choose "Only here" with the home.' });
+  }
+  // The debt limit lowers the interest of a loan. When the same interest is also typed with a home, the typed amount isn't lowered.
+  const isLoanWithoutHomeOverLimit = homeMortgage.table1 !== null && homeMortgage.loans.some(oneLoanOnHome => !oneLoanOnHome.propertySecuringLoan && oneLoanOnHome.interest > 0);
+  if (isLoanWithoutHomeOverLimit) {
+    propertiesWithBothUses.filter(({ placeOfInterestAndTaxes, mortgageInterestTyped }) => placeOfInterestAndTaxes !== 'onlyHere' && mortgageInterestTyped > 0).forEach(({ nameOfProperty }) => notesOnHomes.push({ topicOfNote: 'deductionOfReturn', textOfNote: `Schedule A: your mortgages are over the debt limit, and the interest typed with ${nameOfProperty} is not reduced for it, so too much is taken off line 8a. In the Mortgage Interest panel, choose ${nameOfProperty} under "Which home the loan is on", and empty the interest and taxes typed with it: the limit is then figured for both.` }));
   }
   // Form 8829 line 10 (2026): the premiums' limit goes by adjusted gross income without the income and deductions of the
   // home's business use.
-  const netIncomeFromHome = (keyOfHome: string) => figuredHomesOfPersons.filter(figuredHomeOfPerson => keyOfHomeActivity({ id: figuredHomeOfPerson.homeId }) === keyOfHome)
+  const netIncomeFromHome = (keyOfHome: string) => figuredHomesOfPersons.filter(figuredHomeOfPerson => figuredHomeOfPerson.keyOfHome === keyOfHome)
     .reduce((totalSoFar, figuredHomeOfPerson) => figuredHomeOfPerson.businessesInHome.reduce((totalOfHome, businessInHome) => totalOfHome + businessInHome.incomeFromHomeLines.incomeFromHome - businessInHome.deductionOfBusiness, totalSoFar), 0);
   const premiumShareByProperty = Object.fromEntries(interestAndTaxesOfHomes.filter(({ keyOfProperty }) => keyOfProperty.startsWith('home:') && loansOfReturn.some(oneLoanOnHome => oneLoanOnHome.propertySecuringLoan === keyOfProperty && oneLoanOnHome.mortgageInsurancePremiums > 0))
     .map(({ keyOfProperty }) => [keyOfProperty, premiumShareAllowed(year as TaxYear, isMfs, r2(agi - netIncomeFromHome(keyOfProperty)))]));
@@ -3666,13 +3705,14 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     charityWorksheet
   };
 
+  const isLargerDeductionTaken = !opts.deductionToFigure && (state.deductionMethod || 'auto') === 'auto';
   const deductionCalc: CalculationResult = {
     result: chosenDeduction,
     sourceFields: chosenMethod === 'itemized' 
       ? ['calc-itemized-deductions', 'select-filing-status'] 
       : ['select-filing-status', 'select-tax-year'],
-    generalFormula: `Form 1040 Line 12 Deduction = ${(state.deductionMethod || 'auto') === 'auto' ? 'max(Standard Deduction, Schedule A Itemized Total)' : (chosenMethod === 'itemized' ? 'Schedule A Itemized Total' : 'Standard Deduction')}${qbiDeduction > 0 ? ' (+ Line 13 20% QBI Deduction)' : ''}`,
-    pluggedFormula: `Line 12 Deduction = max(Standard: ${formatCurrency(standardDeductionBase)}, Itemized: ${formatCurrency(totalItemized)}) = ${formatCurrency(chosenDeduction)} (${chosenMethod === 'itemized' ? 'Itemized Applied' : 'Standard Applied'})${qbiDeduction > 0 ? ` + Line 13 QBI Deduction: ${formatCurrencyExact(qbiDeduction)}` : ''}`
+    generalFormula: `Form 1040 Line 12 Deduction = ${isLargerDeductionTaken ? 'max(Standard Deduction, Schedule A Itemized Total)' : (chosenMethod === 'itemized' ? 'Schedule A Itemized Total' : 'Standard Deduction')}${qbiDeduction > 0 ? ' (+ Line 13 20% QBI Deduction)' : ''}`,
+    pluggedFormula: `Line 12 Deduction = ${isLargerDeductionTaken ? `max(Standard: ${formatCurrency(standardDeductionBase)}, Itemized: ${formatCurrency(totalItemized)}) = ` : ''}${formatCurrency(chosenDeduction)} (${chosenMethod === 'itemized' ? 'Itemized Applied' : 'Standard Applied'})${qbiDeduction > 0 ? ` + Line 13 QBI Deduction: ${formatCurrencyExact(qbiDeduction)}` : ''}`
   };
 
   // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13a QBI Deduction − Line 13b Additional Deductions)
@@ -5285,6 +5325,8 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     amtForm1116,
     rentalProperties: rentalPropertyResults,
     homesUsedForBusiness: figuredHomesOfPersons.length > 0 ? figuredHomesOfPersons : undefined,
+    notesOnHomes: notesOnHomes.length > 0 ? notesOnHomes : undefined,
+    wholeTaxesOfMainHome: wholeTaxesOfMainHome(state.itemizedDeductions, interestAndTaxesOfHomes),
     interestAndTaxesOfHomes: interestAndTaxesOfHomes.length > 0 ? interestAndTaxesOfHomes : undefined,
     homeDeductionLimitsUsed: homeDeductionLimits,
     homeDeductionLimitsFigured: { stateAndLocalTaxLimit: saltCap, personalStateAndLocalTaxes: totalSaltPaid, premiumShareByProperty },

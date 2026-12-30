@@ -12,6 +12,11 @@
  * the interest and taxes of a rented home), and Instructions for Schedule E (2024, 2025, 2026 draft), line 2, Qualified
  * joint venture (each spouse reports their share of lines 3 to 22; the box is only for a joint return).
  *
+ * Read again 2026-12-30: Pub. 527 (2024, 2025) chapter 5, Limit on deductions: "Any expenses carried forward to the next year
+ * will be subject to any limits that apply for that year. This limitation will apply to expenses carried forward to another
+ * year even if you don't use the property as your home for that subsequent year." The limit is then on the carried amounts
+ * only: Worksheet 5-1 is for a year of use as a home ("Did you use the dwelling unit as a home this year?").
+ *
  * The passive activity limit (Form 8582) is applied afterwards in src/form8582.ts; this module says which part of
  * Form 8582 each property belongs to.
  */
@@ -34,7 +39,7 @@ export const RENTAL_EXPENSE_LINES = [
  */
 const DIRECT_RENTAL_EXPENSE_LINES = ['5', '6', '8', '10', '11', '13'];
 /** Pub. 527 Worksheet 5-1 line 4a: operating and maintenance expenses, divided by days. */
-const OPERATING_EXPENSE_LINES = ['7', '9', '14', '15', '17', '19'];
+export const OPERATING_EXPENSE_LINES = ['7', '9', '14', '15', '17', '19'];
 export const DIVIDED_EXPENSE_LINES = ['7', '9', '12', '14', '15', '16', '17', '18', '19'];
 export function useOfRentalProperty(row) {
     const fairRentalDays = Math.max(0, Math.round(Number(row.fairRentalDays) || 0));
@@ -48,7 +53,7 @@ export function useOfRentalProperty(row) {
         rentalUsePercentage: personalUseDays > 0 && fairRentalDays + personalUseDays > 0 ? fairRentalDays / (fairRentalDays + personalUseDays) : 1,
     };
 }
-const nameOfRentalProperty = (row) => (row.address || '').trim() || `Property ${row.id}`;
+export const nameOfRentalProperty = (row) => (row.address || '').trim() || `Property ${row.id}`;
 export const keyOfRentalProperty = (row) => `rental:${row.id}`;
 /**
  * The rented home that counts as the second home (Pub. 936): one property only, the filer's choice. Without a question,
@@ -64,12 +69,14 @@ export function isPlaceOfInterestAsked(row) {
     const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
     return rentalUsePercentage < 1 || isNotReported || row.placeOfInterestAndTaxes === 'wholeAmountOnScheduleA';
 }
+/** The part of the expenses that Schedule E takes; none for a home rented fewer than 15 days. */
+export const shareOfYearRented = (row) => (useOfRentalProperty(row).isNotReported ? 0 : useOfRentalProperty(row).rentalUsePercentage);
 export function rentalWithBothUses(row, isQualifiedHome) {
-    const { isNotReported, rentalUsePercentage } = useOfRentalProperty(row);
     return {
-        keyOfProperty: keyOfRentalProperty(row), nameOfProperty: nameOfRentalProperty(row), isQualifiedHome,
-        placeOfInterestAndTaxes: isPlaceOfInterestAsked(row) ? row.placeOfInterestAndTaxes || 'personalPartOnScheduleA' : 'onlyHere',
-        shareInBusinessOrRental: isNotReported ? 0 : rentalUsePercentage, interestTyped: amount(row.mortgageInterest), directInterestTyped: 0, taxesTyped: amount(row.taxes), directTaxesTyped: 0,
+        keyOfProperty: keyOfRentalProperty(row), nameOfProperty: nameOfRentalProperty(row), keysOfRentalsInHome: [], isQualifiedHome,
+        placeOfInterestAndTaxes: isPlaceOfInterestAsked(row) ? row.placeOfInterestAndTaxes || 'notAnswered' : 'onlyHere',
+        shareInBusiness: 0, shareOfTypedInBusiness: 0, shareInRental: shareOfYearRented(row),
+        mortgageInterestTyped: amount(row.mortgageInterest), realEstateTaxesTyped: amount(row.taxes), directTaxesTyped: 0, shareOfDirectInBusiness: 0,
     };
 }
 /** Each spouse's part of a qualified joint venture; the spouse has the cents that rounding leaves. */
@@ -106,8 +113,13 @@ export function computeRentalProperty(row, contextOfProperty) {
         depreciationCarryover: 0, stateAndLocalTaxLimitUsed: 0, priorYearUnallowedLoss: amount(row.priorYearUnallowedLoss),
         disposedOfEntireInterest: !!row.disposedOfEntireInterest, dispositionGain: r2(Number(row.dispositionGain) || 0), notes,
     };
+    // Asked only of returns saved before the question: a new rental starts with an answer.
+    const isPlaceNotAnswered = isPlaceOfInterestAsked(row) && !row.placeOfInterestAndTaxes && amount(row.mortgageInterest) + amount(row.taxes) > 0;
+    const addNoteWhenPlaceNotAnswered = () => { if (isPlaceNotAnswered)
+        notes.push(`${label}: the personal part of the mortgage interest and taxes typed with it is not moved to Schedule A until you answer "Where these interest and tax amounts are entered".`); };
     if (isNotReported) {
         notes.push(`${label}: used as a home and rented fewer than 15 days, so the rent is not income and the rental expenses are not deducted (Schedule E line 2). Mortgage interest and taxes go on Schedule A if you itemize${isQualifiedHome ? '' : ', but not this interest: only one second home counts (Pub. 936)'}.`);
+        addNoteWhenPlaceNotAnswered();
         RENTAL_EXPENSE_LINES.forEach(e => { base.lines[e.line] = 0; });
         return { ...base, treatment: 'not_reported', lines: { ...base.lines, '3': 0, '20': 0, '21': 0 } };
     }
@@ -126,20 +138,16 @@ export function computeRentalProperty(row, contextOfProperty) {
         DIVIDED_EXPENSE_LINES.forEach(l => { Object.assign(base.expensesDividedByUse, { [`wholeExpense${l}`]: whole[l], [`rentalPart${l}`]: rentalPart[l] }); });
         Object.assign(base.expensesDividedByUse, { operatingExpenses: totalOfLines(OPERATING_EXPENSE_LINES), directRentalExpenses: totalOfLines(DIRECT_RENTAL_EXPENSE_LINES) });
     }
-    if (rentalUsePercentage < 1 && !row.placeOfInterestAndTaxes && whole['12'] + whole['16'] > 0) {
-        notes.push(`${label}: the personal part of its mortgage interest and taxes is not moved to Schedule A until you answer "Where these interest and tax amounts are entered".`);
-    }
+    addNoteWhenPlaceNotAnswered();
     const lines = { '3': rents };
     const totalRentalExpenses = r2(Object.values(rentalPart).reduce((t, v) => t + v, 0) + operatingCarryIn + depreciationCarryIn);
-    // Pub. 527 Worksheet 5-1 when the property was used as a home (or carries expenses from a year it was) and the rents
-    // are less than the expenses.
-    if ((usedAsHome || operatingCarryIn > 0 || depreciationCarryIn > 0) && totalRentalExpenses > rents) {
+    // Pub. 527 Worksheet 5-1 when the property was used as a home and the rents are less than the expenses.
+    if (usedAsHome && totalRentalExpenses > rents) {
         const w = {};
         w['1'] = rents;
-        // The limits of Schedule A are for a home; a property not used as one has none on its rental part.
-        const rentalInterestWithinLimits = usedAsHome ? Math.min(rentalPart['12'], r2(interestWithinLimits * rentalUsePercentage)) : rentalPart['12'];
+        const rentalInterestWithinLimits = Math.min(rentalPart['12'], r2(interestWithinLimits * rentalUsePercentage));
         let taxesOverLimit = 0;
-        if (itemizes && usedAsHome && rentalPart['16'] > 0) {
+        if (itemizes && rentalPart['16'] > 0) {
             const taxesDividedByLimit = divideBusinessTaxes(rentalPart['16'], taxLimitForHome, false);
             taxesOverLimit = taxesDividedByLimit.taxesOverLimit;
             base.line2bWorksheet = { taxesOnHome: whole['16'], rentalUsePercent, ...taxesDividedByLimit.taxLimitWorksheet };
@@ -187,8 +195,22 @@ export function computeRentalProperty(row, contextOfProperty) {
     }
     else {
         RENTAL_EXPENSE_LINES.forEach(e => { lines[e.line] = rentalPart[e.line]; });
-        lines['19'] = r2(lines['19'] + operatingCarryIn);
-        lines['18'] = r2(lines['18'] + depreciationCarryIn);
+        let operatingCarryDeducted = operatingCarryIn;
+        let depreciationCarryDeducted = depreciationCarryIn;
+        if (!usedAsHome && operatingCarryIn + depreciationCarryIn > 0) {
+            const expensesOfThisYear = r2(totalRentalExpenses - operatingCarryIn - depreciationCarryIn);
+            const rentLeftForCarried = r2(Math.max(0, rents - expensesOfThisYear));
+            operatingCarryDeducted = Math.min(rentLeftForCarried, operatingCarryIn);
+            const rentLeftForDepreciation = r2(rentLeftForCarried - operatingCarryDeducted);
+            depreciationCarryDeducted = Math.min(rentLeftForDepreciation, depreciationCarryIn);
+            base.operatingExpenseCarryover = r2(operatingCarryIn - operatingCarryDeducted);
+            base.depreciationCarryover = r2(depreciationCarryIn - depreciationCarryDeducted);
+            base.carriedExpensesWorksheet = { rentsOfThisYear: rents, expensesOfThisYear, rentLeftForCarried, operatingCarryIn, operatingCarryDeducted, rentLeftForDepreciation, depreciationCarryIn, depreciationCarryDeducted, operatingCarryLeft: base.operatingExpenseCarryover, depreciationCarryLeft: base.depreciationCarryover };
+            if (base.operatingExpenseCarryover + base.depreciationCarryover > 0)
+                notes.push(`${label}: the expenses carried from a year it was used as a home are deducted only from the rent that this year's expenses leave (Pub. 527 chapter 5); ${dollarsAndCents(base.operatingExpenseCarryover)} of operating expenses and ${dollarsAndCents(base.depreciationCarryover)} of depreciation carry to next year.`);
+        }
+        lines['19'] = r2(lines['19'] + operatingCarryDeducted);
+        lines['18'] = r2(lines['18'] + depreciationCarryDeducted);
         lines['20'] = r2(RENTAL_EXPENSE_LINES.reduce((t, e) => t + lines[e.line], 0));
         lines['21'] = r2(rents - lines['20']);
     }

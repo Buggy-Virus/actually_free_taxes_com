@@ -710,6 +710,14 @@ export const FORM_5329_FACT_FIELDS = [
     { key: 'trumpAccountExcessEarningsDistributed', label: '2026 line 62: earnings on excess contributions distributed (Form 1099-R box 7d)', kind: 'money' },
 ];
 /** Schedule E Part I, one row per rental property (WP-F8); expenses are the whole property's for the year. */
+/** Expenses that a rental has of its own, besides its part of the home's. */
+const OWN_EXPENSE_OF_RENTAL = 'When this is a part of a home used for business: only what is not entered with the home. Divided by days like the rest.';
+const isOwnRental = (rowOfList) => !rowOfList.homeThisRentalIsPartOf;
+/** The first two fields ask about a home used for business, and are shown only when one is entered. */
+export const rentalPropertyFields = (homesToChooseFrom) => (homesToChooseFrom.length === 0 ? RENTAL_PROPERTY_FIELDS : RENTAL_PROPERTY_FIELDS.flatMap(fieldOfRental => (fieldOfRental.key !== 'propertyType' ? [fieldOfRental] : [fieldOfRental,
+    { key: 'homeThisRentalIsPartOf', label: 'Is it a part of a home used for business?', kind: 'select', changesFieldsShown: true, options: [['', 'No, it is another property'], ...homesToChooseFrom], title: 'Choose that home when you rent a room of it, or rent it out for some days. Its interest, taxes, insurance, repairs, utilities, rent and other expenses are then entered once, with the home, and divided for you.' },
+    { key: 'percentOfHomeRented', label: 'Percent of that home that is rented (empty: all of it but the business part)', kind: 'number', stepOfNumberBox: 'any', isShownFor: (rowOfList) => !isOwnRental(rowOfList), title: 'By square feet or by rooms. The days below are for the rented part only.' },
+])));
 export const RENTAL_PROPERTY_FIELDS = [
     { key: 'address', label: 'Line 1a: address', kind: 'text' },
     { key: 'propertyState', label: 'State of the property (2 letters; empty: home state)', kind: 'text' },
@@ -724,18 +732,18 @@ export const RENTAL_PROPERTY_FIELDS = [
     { key: 'autoAndTravel', label: 'Line 6: auto and travel', kind: 'money' },
     { key: 'cleaningAndMaintenance', label: 'Line 7: cleaning and maintenance', kind: 'money' },
     { key: 'commissions', label: 'Line 8: commissions', kind: 'money' },
-    { key: 'insurance', label: 'Line 9: insurance', kind: 'money' },
+    { key: 'insurance', label: 'Line 9: insurance', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
     { key: 'legalAndProfessionalFees', label: 'Line 10: legal and other professional fees', kind: 'money' },
     { key: 'managementFees', label: 'Line 11: management fees', kind: 'money' },
-    { key: 'mortgageInterest', label: 'Line 12: mortgage interest paid to banks and others', kind: 'money', title: 'Leave it empty when the Form 1098 in the Mortgage Interest panel names this property: its amounts come from there.' },
+    { key: 'mortgageInterest', label: 'Line 12: mortgage interest paid to banks and others', kind: 'money', title: 'Leave it empty when the Form 1098 in the Mortgage Interest panel names this property: its amounts come from there.', isShownFor: isOwnRental },
     { key: 'otherInterest', label: 'Line 13: other interest', kind: 'money' },
-    { key: 'repairs', label: 'Line 14: repairs', kind: 'money' },
+    { key: 'repairs', label: 'Line 14: repairs', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
     { key: 'supplies', label: 'Line 15: supplies', kind: 'money' },
-    { key: 'taxes', label: 'Line 16: real estate taxes (other taxes: line 19)', kind: 'money' },
-    { key: 'placeOfInterestAndTaxes', label: PLACE_OF_INTEREST_AND_TAXES_LABEL, kind: 'select', options: [['', 'Not answered: nothing is moved to Schedule A'], ...PLACE_OF_INTEREST_AND_TAXES_OPTIONS], isShownFor: rowOfList => isPlaceOfInterestAsked(rowOfList) },
-    { key: 'utilities', label: 'Line 17: utilities', kind: 'money' },
-    { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money' },
-    { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money' },
+    { key: 'taxes', label: 'Line 16: real estate taxes (other taxes: line 19)', kind: 'money', isShownFor: isOwnRental },
+    { key: 'placeOfInterestAndTaxes', label: PLACE_OF_INTEREST_AND_TAXES_LABEL, kind: 'select', options: [['', 'Not answered: nothing is moved to Schedule A'], ...PLACE_OF_INTEREST_AND_TAXES_OPTIONS], isShownFor: rowOfList => isOwnRental(rowOfList) && isPlaceOfInterestAsked(rowOfList) },
+    { key: 'utilities', label: 'Line 17: utilities', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
+    { key: 'depreciation', label: 'Line 18: depreciation (Form 4562)', kind: 'money', title: 'When this is a part of a home used for business: only for the rented part of the building.' },
+    { key: 'otherExpenses', label: 'Line 19: other expenses', kind: 'money', title: OWN_EXPENSE_OF_RENTAL },
     { key: 'notTradeOrBusiness', label: 'This rental is not a business (you do not run it regularly and continuously; Form 461)', kind: 'check' },
     { key: 'didNotActivelyParticipate', label: 'You did not actively participate (less than 10% owned, or a limited partner)', kind: 'check' },
     { key: 'realEstateProfessional', label: 'You or your spouse qualify as a real estate professional this year', kind: 'check', title: 'More than half of your personal services, and more than 750 hours, in real property trades or businesses in which you materially participated (IRC 469(c)(7)).' },

@@ -486,9 +486,9 @@ function computeNj(ctx, rules, py) {
         paid = pos(pt.propertyTaxes) + pos(pt.rentPaid) * rules.propertyTax.rentShare;
     else if (legacyPt > 0)
         paid = legacyPt;
-    else if (pos(input.itemizedDeductions?.realEstateTax) > 0) {
-        paid = pos(input.itemizedDeductions?.realEstateTax);
-        notes.push('Property tax deduction: the real estate taxes on your federal Schedule A were taken as the property taxes on your New Jersey main home; enter them under "NJ property tax deduction or credit" if that is not right.');
+    else if (pos(fed.wholeTaxesOfMainHome) > 0) {
+        paid = pos(fed.wholeTaxesOfMainHome);
+        notes.push('Property tax deduction: the real estate taxes entered for your federal return, typed or on a Form 1098, were taken as the property taxes on your New Jersey main home; enter them under "NJ property tax deduction or credit" if that is not right.');
     }
     lines['40a'] = dollars(sharedMfs ? paid / 2 : paid);
     const seniorOrDisabled = people.some(p => ageAtLeast(p, 65) || blindOrDisabled(p));
