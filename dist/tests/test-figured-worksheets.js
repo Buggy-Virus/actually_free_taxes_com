@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { adoptionCarryforwardWorksheetLines, creditReductionWorksheetLines, formulaUsedForLine, GENERAL_RULE_LINES, LATE_CONTRIBUTION_WORKSHEET_LINES, lumpSumWorksheetLines, PRIOR_YEAR_BENEFITS_WORKSHEET_LINES, RECOVERY_WORKSHEET_LINES, renderFiguredWorksheet, RETIREMENT_PLAN_LINES, SCHEDULE_H_LINE_17_COLUMNS, SIMPLIFIED_METHOD_LINES } from '../figured-worksheet-ui.js';
 import { AMORTIZED_COST_LINES, amortizationTotalLines, DEPRECIABLE_ASSET_LINES, form4562WorksheetLines } from '../form-4562-ui.js';
+import { worksheetOfDividedInterestAndTaxes, worksheetsOfHome, worksheetsOfRental } from '../home-expenses-ui.js';
 import { loadAllRateTables } from '../rate-tables.js';
 import { calculateTaxes } from '../tax-engine.js';
 import { makeState } from './helpers.js';
@@ -17,7 +18,13 @@ const businessWithPlans = (seRetirementPlans) => ({ taxpayer: { dateOfBirth: '19
 const carPlacedInService2023 = (otherCarFacts) => ({ id: 1, description: 'Car', usedIn: 'business:1', propertyKindForDepreciation: 'passengerCar', datePlacedInService: '2023-03-10', cost: 40000, businessUsePercent: 80, ...otherCarFacts });
 const businessWithCar = (otherCarFacts, otherIncomeFacts = {}) => ({ otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 150000 }], depreciableAssets: [carPlacedInService2023(otherCarFacts)], ...otherIncomeFacts } });
 const TAX_YEAR_TO_SEPTEMBER = { form4562Facts: { shortTaxYearFirstDay: '2025-01-01', shortTaxYearLastDay: '2025-09-30' } };
+const itemizedReturnWithHomes = (homesUsedForBusiness) => ({ deductionMethod: 'itemized', w2s: [{ box1: 90000 }], itemizedDeductions: { stateLocalIncomeTaxPaid: 5000 }, otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 60000 }], homesUsedForBusiness } });
+const TWO_HOMES_WITH_TAXES = [1, 2].map(id => ({ id, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, realEstateTaxesIndirect: id === 1 ? 5500 : 60000, homeBasis: 90000, dateFirstUsedForBusiness: `202${id}-05-01` }));
 const RETURNS_REACHING_OTHER_FORMULAS = [
+    { id: 'two homes sharing the limit on taxes, 2024', year: 2024, input: itemizedReturnWithHomes(TWO_HOMES_WITH_TAXES) },
+    { id: 'two homes sharing the limit on taxes, 2025', year: 2025, input: itemizedReturnWithHomes(TWO_HOMES_WITH_TAXES) },
+    { id: 'daycare in rooms of both kinds, simplified method', year: 2025, input: itemizedReturnWithHomes([{ id: 1, homeExpenseMethod: 'simplifiedMethod', areaUsedOnlyForBusiness: { 1: 100 }, daycareRoomsUse: 'sharedWithFamily', areaSharedWithFamily: { 1: 150 }, daycareHoursInYear: 2000 }]) },
+    { id: 'home used from March to June, on part-time expenses', year: 2025, input: itemizedReturnWithHomes([{ id: 1, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, homeBasis: 90000, dateFirstUsedForBusiness: '2025-03-01', partOfYearInBusinessUse: 'partOfYear', lastDayOfBusinessUse: '2025-06-30' }]) },
     // Every kind of annuity whose return is figured from the tables, with payments that are fixed or variable, with children's annuities or none.
     ...['single_life', 'joint_and_survivor', 'changes_at_first_death', 'fixed_period', 'life_or_period'].flatMap(annuityContractKind => [true, false].flatMap(annuityPaymentIsVariable => [0, 9000].map(otherAnnuitiesExpectedReturn => ({ id: `${annuityPaymentIsVariable ? 'variable' : 'fixed'} ${annuityContractKind} with ${otherAnnuitiesExpectedReturn} for children`, year: 2025, input: returnWithVariableAnnuity({ annuityContractKind, annuityPaymentIsVariable, otherAnnuitiesExpectedReturn, annuityPeriodYears: 15 }) })))),
     { id: 'variable annuity now paid to the survivor', year: 2025, input: returnWithVariableAnnuity({ annuityContractKind: 'joint_and_survivor', annuityPaidToSurvivorNow: true }) },
@@ -46,7 +53,12 @@ function worksheetsOfReturn(figuredCaseReturn, taxReturnYear) {
     const { recoveries, form8839, socialSecurity, retirementDistributions, form4562, amortizationOfYear: amortizationOfYear } = figuredCaseReturn;
     const householdEmploymentTaxes = figuredCaseReturn.scheduleH;
     const worksheetToCheck = (nameOfWorksheet, linesOfWorksheet, figuredLineAmounts, largestAllowedDifference = 0.02) => ({ nameOfWorksheet, linesOfWorksheet, figuredLineAmounts, largestAllowedDifference });
+    // "Rene's home: Form 8829, line by line" is named by the worksheet alone, so that its formulas are counted together.
+    const worksheetOfHome = ({ titleOfWorksheet, linesOfWorksheet, figuredLineAmounts }) => worksheetToCheck(titleOfWorksheet.replace(/^.*?: /, '').replace(/(, | of ).*$/, ''), linesOfWorksheet, figuredLineAmounts, 0.04);
     return [
+        ...(figuredCaseReturn.homesUsedForBusiness || []).flatMap(figuredHome => worksheetsOfHome(figuredHome, taxReturnYear)).map(worksheetOfHome),
+        ...(figuredCaseReturn.rentalProperties || []).flatMap(worksheetsOfRental).map(worksheetOfHome),
+        ...(figuredCaseReturn.interestAndTaxesOfHomes || []).map(worksheetOfDividedInterestAndTaxes).map(worksheetOfHome),
         worksheetToCheck('refunds of last year', RECOVERY_WORKSHEET_LINES, recoveries?.lines),
         ...(recoveries?.earlierYears || []).map(earlierYear => worksheetToCheck(`refunds of ${earlierYear.refundedTaxYear}`, RECOVERY_WORKSHEET_LINES, earlierYear.lines)),
         ...(retirementDistributions || []).map(distribution => worksheetToCheck('General Rule', GENERAL_RULE_LINES, distribution.generalRuleAmounts)),

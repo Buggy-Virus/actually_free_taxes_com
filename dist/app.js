@@ -30,7 +30,10 @@ import { SCHEDULE_H_AMOUNTS } from './schedule-h.js';
 import { irsMailingAddressesFor } from './irs-mailing-addresses.js';
 import { AMENDED_RETURN_FILING_NOTICE, form1040WorksheetPageHtml, form1040WorksheetRows, form1040WorksheetTableRowsHtml } from './form1040-worksheet.js';
 import { AMORTIZED_COST_FIELDS, AMORTIZED_COST_LINES, amortizationTotalLines, DEPRECIABLE_ASSET_FIELDS, DEPRECIABLE_ASSET_LINES, FORM_4562_FACT_FIELDS, form4562WorksheetLines, titleOfAssetWorksheet } from './form-4562-ui.js';
-import { PAYMENT_PLAN_FIELDS, REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, EARLIER_YEAR_RECOVERY_FIELDS, LAST_YEAR_STATE_TAX_PAYMENT_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, SE_PLAN_TYPE_NAMES, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CARRYFORWARD_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, FORM_8829_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
+import { homeUsedForBusinessFields, renderWorksheetsOfHomes, worksheetOfDividedInterestAndTaxes, worksheetsOfHome, worksheetsOfRental } from './home-expenses-ui.js';
+import { keyOfHomeActivity, moveHomeFactsToHomeList, nameOfHome } from './homes-used-for-business.js';
+import { keyOfRentalProperty } from './schedule-e-rental-properties.js';
+import { PAYMENT_PLAN_FIELDS, REFUND_DEPOSIT_ACCOUNT_FIELDS, REFUND_PAPER_CHECK_FIELDS, INJURED_SPOUSE_ALLOCATION_FIELDS, INJURED_SPOUSE_FIELDS, AMENDED_RETURN_FACT_FIELDS, ORIGINAL_RETURN_FIELDS, EXTENSION_PAYMENT_FIELDS, EXTENSION_REQUEST_FIELDS, NEXT_YEAR_ESTIMATED_TAX_FIELDS, EARLY_WITHDRAWAL_PENALTY_PERSON_FIELDS, MOVING_EXPENSES_PERSON_FIELDS, STUDENT_LOAN_INTEREST_PERSON_FIELDS, escapeHtml, fillBoxesThatFollowBox1, saveAmount, box12CodeMeanings, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SCHEDULE_J_FACT_FIELDS, scheduleJBaseYearFields, SELF_EMPLOYED_HEALTH_PLAN_FIELDS, LONG_TERM_CARE_INSURED_FIELDS, NET_OPERATING_LOSS_FIELDS, LUMP_SUM_DISTRIBUTION_FIELDS, EMPLOYEE_BUSINESS_EXPENSE_FIELDS, employeeVehicleFields, CANCELED_DEBT_FIELDS, INSOLVENCY_WORKSHEET_FIELDS, FORM_982_FACT_FIELDS, FORM_982_PROPERTY_FIELDS, FORM_172_FACT_FIELDS, BUSINESS_PROPERTY_SALE_FIELDS, CASUALTY_PROPERTY_FIELDS, SAVINGS_BOND_FIELDS, FORM_461_FACT_FIELDS, FORM_4797_FACT_FIELDS, SALE_FIELDS, CAPITAL_GAIN_FROM_ANOTHER_FORM_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, EARLIER_YEAR_RECOVERY_FIELDS, LAST_YEAR_STATE_TAX_PAYMENT_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, SE_PLAN_TYPE_NAMES, VEHICLE_LOAN_FIELDS, OTHER_INCOME_LINE_FIELDS, WAGE_LINE_FIELDS, ELECTIVE_DEFERRAL_FACT_FIELDS, MEDICAID_WAIVER_FIELDS, OTHER_ADJUSTMENT_FIELDS, ALIMONY_FIELDS, ALIMONY_PAID_FIELDS, ADOPTION_CARRYFORWARD_FIELDS, ADOPTION_CHILD_FIELDS, FORM_8919_FIRM_FIELDS, ARCHER_MSA_FIELDS, SELF_EMPLOYMENT_TAX_FACT_FIELDS, DEPENDENT_CARE_BENEFIT_FACT_FIELDS, SCHEDULE_TWO_OTHER_TAX_FIELDS, TIP_EMPLOYER_FIELDS, SCHEDULE_THREE_OTHER_CREDIT_FIELDS, MSA_DISTRIBUTION_FIELDS, LONG_TERM_CARE_PAYMENT_FIELDS, MARKETPLACE_STATEMENT_FIELDS, PREMIUM_TAX_CREDIT_FACT_FIELDS, HSA_DISTRIBUTION_FIELDS, FORM_8606_FACT_FIELDS, FORM_5329_FACT_FIELDS, RENTAL_PROPERTY_FIELDS, SCHEDULE_F_FARM_FIELDS, FORM_1116_INCOME_FIELDS, FOREIGN_TAX_CARRYOVER_FIELDS, FORM_1116_FACT_FIELDS, FORM_5695_FACT_FIELDS, CLEAN_VEHICLE_FIELDS, PRIOR_YEAR_RETURN_FIELDS, PRIOR_YEAR_TAX_FIELDS, ESTIMATED_TAX_PAYMENT_FIELDS, FORM_2210_FACT_FIELDS, ANNUALIZED_INCOME_PERIOD_FIELDS, FORM_8615_FACT_FIELDS, FORM_8814_CHILD_FIELDS, HOUSEHOLD_EMPLOYEE_FIELDS, HOUSEHOLD_UNEMPLOYMENT_CONTRIBUTION_FIELDS, SCHEDULE_H_FACT_FIELDS, SCHEDULE_R_FACT_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { saveChoicesShownInStatePanels, getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
@@ -4348,7 +4351,7 @@ class TaxApp {
             || (Number(this.state.otherIncome?.partnershipInterestUnrecaptured1250Gain) || 0) !== 0
             || (Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0) !== 0
             || (Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0) !== 0);
-        ensure('schedule-c-expenses', (this.state.otherIncome?.scheduleCBusinesses || []).length > 0);
+        ensure('schedule-c-expenses', (this.state.otherIncome?.scheduleCBusinesses || []).length + (this.state.otherIncome?.homesUsedForBusiness || []).length > 0);
         ensure('ssa-lump-sum', (this.state.otherIncome?.socialSecurityLumpSums || []).length > 0);
         ensure('prior-year-deductions', Boolean(this.state.otherIncome?.priorYearDeductions) || (Number(this.state.otherIncome?.otherItemizedRecoveries) || 0) !== 0 || (this.state.otherIncome?.earlierYearDeductionRecoveries || []).length > 0);
         ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
@@ -4430,7 +4433,14 @@ class TaxApp {
         }
         return newSrc;
     }
+    /** A loan or an improvement keeps no link to a home or rental that is gone: a new one may get its number. */
+    forgetRemovedProperty(keyOfProperty) {
+        (this.state.itemizedDeductions?.form1098s || []).filter(homeLoan => homeLoan.propertySecuringLoan === keyOfProperty).forEach(homeLoan => { delete homeLoan.propertySecuringLoan; });
+        if (keyOfProperty.startsWith('home:'))
+            (this.state.otherIncome.depreciableAssets || []).filter(assetRow => assetRow.usedIn === keyOfProperty).forEach(assetRow => { assetRow.usedIn = ''; });
+    }
     renderFederalPanelSections() {
+        moveHomeFactsToHomeList(this.state.otherIncome, businessRow => (this.state.filingStatus === 'married_joint' && businessRow.owner === 'spouse' ? 'spouse' : 'taxpayer'));
         const sections = [
             { cat: 'other-income', gridId: 'grid-federal-other-income' },
             { cat: 'adjustments', gridId: 'grid-federal-adjustments' },
@@ -4811,13 +4821,23 @@ class TaxApp {
       <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
         }
         else if (entry.key === 'schedule-c-expenses') {
+            const homesSection = () => {
+                const businessRows = this.state.otherIncome.scheduleCBusinesses || [];
+                const homeRows = this.state.otherIncome.homesUsedForBusiness || [];
+                if (businessRows.length === 0 && homeRows.length === 0)
+                    return '';
+                const { homesUsedForBusiness: figuredHomes, interestAndTaxesOfHomes, scheduleC, scheduleOneNotes } = this.figureReturn();
+                const homeSummary = (figuredHomes || []).map(({ nameOfHome: nameOfFiguredHome, personOfBusinesses, businessesInHome, operatingExpenseCarryover, depreciationCarryover }) => `${nameOfFiguredHome}${personOfBusinesses === 'spouse' ? ' (spouse)' : ''}: ${businessesInHome.map(businessInHome => `${formatCurrencyExact(businessInHome.deductionOfBusiness)} to Schedule C line 30 of ${businessInHome.nameOfBusiness}`).join(', ')}${operatingExpenseCarryover + depreciationCarryover > 0 ? `; for next year, ${formatCurrencyExact(operatingExpenseCarryover)} of operating expenses and ${formatCurrencyExact(depreciationCarryover)} of depreciation` : ''}.`).join(' ');
+                const notesOfHomes = [...(scheduleC || []).flatMap(businessResult => businessResult.notes), ...(scheduleOneNotes || [])].filter(noteForFiler => /^(Form 8829|Form 4562: the home|Form 4562 line 19|Line 30|Simplified Method|Standard or itemized|Schedule A: the business or rental)/.test(noteForFiler));
+                return `${renderDocList('homeforbusiness', 'Homes used for business (Form 8829 or the simplified method)', homeRows, homeUsedForBusinessFields(businessRows, this.state.filingStatus === 'married_joint'), '+ Add home')}
+        <div class="w2-extra-hint">Enter what you paid for the whole home once, even when several businesses share it. An improvement to the home goes in the Depreciation and Amortization panel with this home under "Used in".${homeSummary ? ` ${escapeHtml(homeSummary)}` : ''}</div>
+        ${notesOfHomes.map(noteForFiler => `<div class="w2-extra-hint">${escapeHtml(noteForFiler)}</div>`).join('')}
+        ${renderWorksheetsOfHomes([...(figuredHomes || []).flatMap(figuredHome => worksheetsOfHome(figuredHome, this.state.year)), ...(interestAndTaxesOfHomes || []).filter(({ keyOfProperty }) => keyOfProperty.startsWith('home:')).map(worksheetOfDividedInterestAndTaxes)])}`;
+            };
             inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
-        ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []), [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS, ...FORM_8829_FIELDS], '+ Add business')}
+        ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []), [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
+        ${homesSection()}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
-        ${(() => {
-                const withForm8829 = (this.figureReturn().scheduleC || []).filter(c => c.form8829);
-                return withForm8829.length ? `<div class="w2-extra-hint">Form 8829 (regular method, used when its areas are entered): ${withForm8829.map(c => `${escapeHtml(c.name)}: line 36 ${formatCurrencyExact(c.form8829.lines['36'])} to Schedule C line 30, carried to next year ${formatCurrencyExact(c.form8829.lines['43'])} operating and ${formatCurrencyExact(c.form8829.lines['44'])} depreciation`).join('; ')}.</div>` : '';
-            })()}
         ${(() => {
                 var _a, _b;
                 const joint = this.state.filingStatus === 'married_joint';
@@ -4836,9 +4856,16 @@ class TaxApp {
         else if (entry.key === 'itemized-mortgage') {
             const hm = this.figureReturn().itemizedCalc.homeMortgage;
             const typed = Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
+            const propertiesWithBothUses = [
+                ...(this.state.otherIncome?.homesUsedForBusiness || []).map(homeRow => [keyOfHomeActivity(homeRow), `Home used for business: ${nameOfHome(homeRow)}`]),
+                ...(this.state.otherIncome?.rentalProperties || []).map(rentalRow => [keyOfRentalProperty(rentalRow), `Rental: ${rentalRow.address || `property ${rentalRow.id}`}`])
+            ];
+            const propertySecuringLoanField = propertiesWithBothUses.length === 0 ? [] : [{ key: 'propertySecuringLoan', label: 'Which home the loan is on', kind: 'select', options: [['', 'A home with only personal use'], ...propertiesWithBothUses], title: 'The business or rental part of the interest and taxes then goes to Form 8829 or Schedule E, and the rest stays on Schedule A.' }];
+            const dividedProperties = (this.figureReturn().interestAndTaxesOfHomes || []).map(worksheetOfDividedInterestAndTaxes);
             inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
-        ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []), FORM_1098_FIELDS, '+ Add Form 1098')}
-        <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
+        ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []), [...FORM_1098_FIELDS, ...propertySecuringLoanField], '+ Add Form 1098')}
+        <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>
+        ${renderWorksheetsOfHomes(dividedProperties)}`;
         }
         else if (entry.key === 'cred-adoption') {
             const rows = this.state.dependents.adoptionChildren || [];
@@ -5016,7 +5043,9 @@ class TaxApp {
       </div>
       <div class="w2-extra-hint">The single amounts above are used until a property is added below.</div>`}
         ${renderDocList('rentalproperty', 'Rental properties (Schedule E Part I)', properties, RENTAL_PROPERTY_FIELDS, '+ Add rental property')}
-        ${rentalSummary}`;
+        ${rentalSummary}
+        ${[...(rentalResult.rentalProperties || []).flatMap(p => p.notes), ...(rentalResult.scheduleOneNotes || []).filter(noteForFiler => /^(Standard or itemized|Schedule A: the business or rental|Schedule E: only one|Form 1098 box)/.test(noteForFiler))].map(noteForFiler => `<div class="w2-extra-hint">${escapeHtml(noteForFiler)}</div>`).join('')}
+        ${renderWorksheetsOfHomes([...(rentalResult.rentalProperties || []).flatMap(worksheetsOfRental), ...(rentalResult.interestAndTaxesOfHomes || []).filter(({ keyOfProperty }) => keyOfProperty.startsWith('rental:')).map(worksheetOfDividedInterestAndTaxes)])}`;
         }
         else if (entry.key === 'schedule-f-farms') {
             // Schedule F (WP-F8): one row for each farm; it replaces the typed farm amount.
@@ -5098,8 +5127,9 @@ class TaxApp {
         else if (entry.key === 'form-4562-depreciation') {
             // Form 4562: each asset and amortized cost names the business, farm, rental property or job it serves.
             const usedInOptions = businessFarmAndRentalOptions('Choose the business, farm or rental property');
+            const homeImprovementOptions = (this.state.otherIncome?.homesUsedForBusiness || []).map(homeRow => [keyOfHomeActivity(homeRow), `Improvement to a home used for business: ${nameOfHome(homeRow)}`]);
             const employeeJobOptions = (this.state.adjustments?.employeeBusinessExpenseForms || []).map((employeeExpenseForm, i) => [`employee:${employeeExpenseForm.id}`, `Form 2106: job ${i + 1}`]);
-            const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: [...usedInOptions, ...employeeJobOptions] }, ...DEPRECIABLE_ASSET_FIELDS];
+            const assetFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: [...usedInOptions, ...homeImprovementOptions, ...employeeJobOptions] }, ...DEPRECIABLE_ASSET_FIELDS];
             const amortizedCostFields = [{ key: 'usedIn', label: 'Used in', kind: 'select', options: [...usedInOptions, ['timber', 'Timber held outside a business (Schedule 1 line 24d)']] }, ...AMORTIZED_COST_FIELDS];
             const { form4562, amortizationOfYear: figuredAmortizationOfYear } = this.figureReturn();
             const figuredCostNote = (indexOfAmortizedCost) => {
@@ -5514,7 +5544,14 @@ class TaxApp {
                 people.push(((_b = this.state).spouse ?? (_b.spouse = {})));
             return people.map(p => (p.selfEmploymentTaxFacts ?? (p.selfEmploymentTaxFacts = {})));
         }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
-        bindDocList('business', () => { var _a; return ((_a = this.state.otherIncome).scheduleCBusinesses ?? (_a.scheduleCBusinesses = [])); }, id => ({ id, name: `Business ${id}`, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('business', () => { var _a; return ((_a = this.state.otherIncome).scheduleCBusinesses ?? (_a.scheduleCBusinesses = [])); }, id => ({ id, name: `Business ${id}`, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections(), indexOfBusiness => {
+            const [removedBusiness] = (this.state.otherIncome.scheduleCBusinesses || []).splice(indexOfBusiness, 1);
+            // A home keeps nothing of a business that is gone: a new business may get its number.
+            (this.state.otherIncome.homesUsedForBusiness || []).forEach(homeRow => [homeRow.areaUsedOnlyForBusiness, homeRow.areaSharedWithFamily, homeRow.areaAfterTheChange, homeRow.percentOfIncomeFromHome, homeRow.percentOfExpensesDuringUse]
+                .forEach(amountsByBusiness => { if (amountsByBusiness && removedBusiness)
+                delete amountsByBusiness[String(removedBusiness.id)]; }));
+        });
+        bindDocList('homeforbusiness', () => { var _a; return ((_a = this.state.otherIncome).homesUsedForBusiness ?? (_a.homesUsedForBusiness = [])); }, id => ({ id, homeExpenseMethod: 'actualExpenses', placeOfInterestAndTaxes: 'onlyHere' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections(), indexOfHome => (this.state.otherIncome.homesUsedForBusiness || []).splice(indexOfHome, 1).forEach(removedHome => this.forgetRemovedProperty(keyOfHomeActivity(removedHome))));
         bindDocList('form1098', () => { var _a; return ((_a = getItemized()).form1098s ?? (_a.form1098s = [])); }, id => ({ id, lender: '', mortgageInterest: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('edustudent', () => { var _a; return ((_a = this.state.dependents).educationStudents ?? (_a.educationStudents = [])); }, id => ({ id, name: `Student ${id}`, who: 'dependent', credit: 'aotc', qualifiedExpenses: 0, atLeastHalfTime: true, validSsn: true }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('saltdetail', () => [getItemized()], () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5584,7 +5621,7 @@ class TaxApp {
         bindDocList('depreciableasset', () => { var _a; return ((_a = this.state.otherIncome).depreciableAssets ?? (_a.depreciableAssets = [])); }, id => ({ id, recoveryPeriod: '7', datePlacedInService: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('amortizedcost', () => { var _a; return ((_a = this.state.otherIncome).amortizedCosts ?? (_a.amortizedCosts = [])); }, id => ({ id, dateAmortizationBegins: `${this.state.year}-01-01` }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form4562facts', () => { var _a; return [((_a = this.state.otherIncome).form4562Facts ?? (_a.form4562Facts = {}))]; }, () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
-        bindDocList('rentalproperty', () => { var _a; return ((_a = this.state.otherIncome).rentalProperties ?? (_a.rentalProperties = [])); }, id => ({ id, propertyType: '1' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('rentalproperty', () => { var _a; return ((_a = this.state.otherIncome).rentalProperties ?? (_a.rentalProperties = [])); }, id => ({ id, propertyType: '1', placeOfInterestAndTaxes: 'onlyHere' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections(), indexOfRental => (this.state.otherIncome.rentalProperties || []).splice(indexOfRental, 1).forEach(removedRental => this.forgetRemovedProperty(keyOfRentalProperty(removedRental))));
         bindDocList('form1116income', () => { var _a; return ((_a = this.state.dependents).form1116IncomeRows ?? (_a.form1116IncomeRows = [])); }, id => ({ id, category: 'general' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('foreigntaxcarryover', () => { var _a; return ((_a = this.state.dependents).foreignTaxCarryovers ?? (_a.foreignTaxCarryovers = [])); }, id => ({ id, category: 'passive', originYear: this.state.year - 1 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('cleanvehicle', () => { var _a; return ((_a = this.state.dependents).cleanVehicles ?? (_a.cleanVehicles = [])); }, id => ({ id, kind: 'new' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
@@ -5845,6 +5882,8 @@ class TaxApp {
             case 'schedule-c-expenses':
                 this.state.otherIncome.scheduleCExpenses = 0;
                 this.state.otherIncome.scheduleCBusinesses = [];
+                (this.state.otherIncome.homesUsedForBusiness || []).forEach(removedHome => this.forgetRemovedProperty(keyOfHomeActivity(removedHome)));
+                this.state.otherIncome.homesUsedForBusiness = undefined;
                 this.state.otherIncome.qbiLossCarryforward = undefined;
                 this.state.otherIncome.reitPtpLossCarryforward = undefined;
                 [this.state.taxpayer, this.state.spouse].forEach(p => { if (p)
@@ -5899,6 +5938,7 @@ class TaxApp {
                 break;
             case 'schedule-e-rental':
                 this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' };
+                (this.state.otherIncome.rentalProperties || []).forEach(removedRental => this.forgetRemovedProperty(keyOfRentalProperty(removedRental)));
                 this.state.otherIncome.rentalProperties = undefined;
                 break;
             case 'adj-student-loan':

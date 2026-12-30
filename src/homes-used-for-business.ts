@@ -55,6 +55,9 @@ export const isBusinessInHome = (homeRow: HomeUsedForBusinessRow, businessId: nu
   return usedOnlyForBusiness + sharedWithFamily + amount(homeRow.areaAfterTheChange?.[String(businessId)]) > 0;
 };
 
+const hasActualExpenses = ({ homeOfficeFacts }: ScheduleCBusiness) => amount(homeOfficeFacts?.areaUsedForBusiness) > 0 && amount(homeOfficeFacts?.totalAreaOfHome) > 0;
+const nextIdAfter = (homeRows: HomeUsedForBusinessRow[]) => homeRows.reduce((highestIdSoFar, homeRow) => Math.max(highestIdSoFar, Number(homeRow.id) || 0), 0) + 1;
+
 type InputWithHomes = Pick<OtherIncome, 'scheduleCBusinesses' | 'homesUsedForBusiness'>;
 
 /**
@@ -66,8 +69,7 @@ export function homesUsedForBusinessOf(otherIncomeInput: InputWithHomes | undefi
   const enteredHomeRows = (otherIncomeInput?.homesUsedForBusiness || []).map(homeWithItsOwnFacts);
   const allHomeRows = [...enteredHomeRows];
   const businessesNotInHomes = (otherIncomeInput?.scheduleCBusinesses || []).filter(businessRow => !enteredHomeRows.some(homeRow => isBusinessInHome(homeRow, businessRow.id)));
-  const nextHomeId = () => allHomeRows.reduce((highestIdSoFar, homeRow) => Math.max(highestIdSoFar, Number(homeRow.id) || 0), 0) + 1;
-  const hasActualExpenses = ({ homeOfficeFacts }: ScheduleCBusiness) => amount(homeOfficeFacts?.areaUsedForBusiness) > 0 && amount(homeOfficeFacts?.totalAreaOfHome) > 0;
+  const nextHomeId = () => nextIdAfter(allHomeRows);
   businessesNotInHomes.filter(hasActualExpenses).forEach(businessRow => {
     const { areaUsedForBusiness, ...otherHomeFacts } = businessRow.homeOfficeFacts!;
     allHomeRows.push({ ...otherHomeFacts, id: nextHomeId(), homeExpenseMethod: 'actualExpenses', areaUsedOnlyForBusiness: { [businessRow.id]: amount(areaUsedForBusiness) }, placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' });
@@ -87,7 +89,13 @@ export function moveHomeFactsToHomeList(otherIncomeInput: InputWithHomes | undef
   const businessRows = otherIncomeInput?.scheduleCBusinesses || [];
   if (!otherIncomeInput || !businessRows.some(businessRow => businessRow.homeOfficeFacts || businessRow.homeOfficeSquareFeet)) return;
   const enteredHomeRows = otherIncomeInput.homesUsedForBusiness || [];
+  // Expenses typed before both areas were known had no effect; they become a home whose area is still to be entered.
+  const homesWithoutArea = businessRows.filter(businessRow => !hasActualExpenses(businessRow) && Object.values(businessRow.homeOfficeFacts || {}).some(enteredFact => !!enteredFact));
   otherIncomeInput.homesUsedForBusiness = [...enteredHomeRows, ...homesUsedForBusinessOf(otherIncomeInput, ownerOfBusiness).slice(enteredHomeRows.length)];
+  homesWithoutArea.forEach(({ homeOfficeFacts }) => {
+    const { areaUsedForBusiness, ...otherHomeFacts } = homeOfficeFacts!;
+    otherIncomeInput.homesUsedForBusiness!.push({ ...otherHomeFacts, id: nextIdAfter(otherIncomeInput.homesUsedForBusiness!), homeExpenseMethod: 'actualExpenses', placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' });
+  });
   businessRows.forEach(businessRow => { delete businessRow.homeOfficeFacts; delete businessRow.homeOfficeSquareFeet; });
 }
 

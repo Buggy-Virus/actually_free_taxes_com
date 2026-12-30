@@ -51724,6 +51724,72 @@
         "rentalProperties.0.jointVentureShares.spouse.3": 8000,
         "agiCalc.result": 76000
       }
+    },
+    {
+      "id": "FED.2025.home_and_vacation_home_share_the_tax_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8829--2025.pdf",
+      "sourceNote": "Read 2026-12-30. Instructions for Form 8829 (2025), Line 11 Worksheet, and Pub. 527 (2025) Line 2b Worksheet, one after the other on one return: state income taxes 30,000; 10,000 of taxes on a home used 25% for business; 4,000 on a vacation home with 60 rental and 40 personal days. Personal taxes 30,000 + 7,500 + 1,600 = 39,100, so 900 of the 40,000 limit is left. The home takes all 900 (1,600 to line 17); nothing is left for the vacation home: 2b 0 and 4c 2,400. The order, homes first, is this app's reading: neither worksheet names the other.",
+      "covers": [
+        "FED.f8829.form",
+        "FED.schE.rental"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Business 1",
+              "otherReceipts": 60000,
+              "selfEmploymentTaxExemption": "minister_form_4361"
+            }
+          ],
+          "homesUsedForBusiness": [
+            {
+              "id": 1,
+              "totalAreaOfHome": 2000,
+              "areaUsedOnlyForBusiness": {
+                "1": 500
+              },
+              "realEstateTaxesIndirect": 10000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ],
+          "rentalProperties": [
+            {
+              "id": 1,
+              "address": "Lake house",
+              "fairRentalDays": 60,
+              "personalUseDays": 40,
+              "rentsReceived": 1000,
+              "taxes": 4000,
+              "placeOfInterestAndTaxes": "onlyHere"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "stateLocalIncomeTaxPaid": 30000
+        }
+      },
+      "expect": {
+        "scheduleC.0.form8829.line11Worksheet.9": 900,
+        "scheduleC.0.form8829.lines.11a": 900,
+        "scheduleC.0.form8829.lines.17a": 1600,
+        "rentalProperties.0.line2bWorksheet.8": 0,
+        "rentalProperties.0.worksheet51.2b": 0,
+        "rentalProperties.0.worksheet51.4c": 2400,
+        "itemizedCalc.scheduleALines.5e": 39100
+      }
     }
   ]
 }
