@@ -48,7 +48,7 @@ import { computeQbiDeduction } from './qbi.js';
 import { computeRentalProperty, jointVentureSharesOf, keyOfRentalProperty, rentalThatIsSecondHome, rentalWithBothUses, useOfRentalProperty } from './schedule-e-rental-properties.js';
 import { figureBusinessesInHomes } from './businesses-in-homes.js';
 import { assetsWithHomeImprovements, homesUsedForBusinessOf, keyOfHomeActivity, usesSimplifiedMethod } from './homes-used-for-business.js';
-import { areSameHomeLimits, costsOfLinkedLoans, divideInterestAndTaxes, LIMITS_BEFORE_FIRST_ROUND, lowerHomeLimits } from './home-interest-and-taxes.js';
+import { areSameHomeLimits, costsOfLinkedLoans, divideInterestAndTaxes, itemizedInputOfPersonalParts, LIMITS_BEFORE_FIRST_ROUND, lowerHomeLimits } from './home-interest-and-taxes.js';
 import { computeForm8582, form8582PartIXUnallowedLosses } from './form8582.js';
 import { computeAmortizationOfYear, enteredAmortizedCosts } from './amortization.js';
 import { computeForm4562 } from './form4562.js';
@@ -5195,7 +5195,9 @@ federal) {
     // state's part; credits for tax paid to other states read the income taxed by both.
     // Interest excluded on Form 8815 is not in federal AGI, so the state modules must not subtract it again as interest on
     // U.S. obligations (1099-INT box 3). Pennsylvania and New Jersey start from their own income and read the whole box.
-    const stateInput = withoutExcludedSavingsBondInterest(state, federal?.form8815?.exclusion || 0);
+    // Interest and taxes of a home that also serves a business or is also rented reach the state rules as their personal part.
+    const inputWithPersonalParts = federal?.interestAndTaxesOfHomes ? { ...state, itemizedDeductions: itemizedInputOfPersonalParts(state.itemizedDeductions, federal.interestAndTaxesOfHomes) } : state;
+    const stateInput = withoutExcludedSavingsBondInterest(inputWithPersonalParts, federal?.form8815?.exclusion || 0);
     const sPlan = federal ? sourcingPlan(state, residentState) : null;
     const sItems = federal && sPlan ? allocateIncome(stateInput, federal, sPlan) : [];
     const homeStates = sPlan ? sPlan.periods.map(p => p.state).filter((c, i, a) => a.indexOf(c) === i) : [residentState];
@@ -5210,7 +5212,7 @@ federal) {
             code,
             year: (state.year || year),
             residency,
-            input: code === 'PA' || code === 'NJ' ? state : stateInput,
+            input: code === 'PA' || code === 'NJ' ? inputWithPersonalParts : stateInput,
             federal,
             documents: collectStateDocuments(state, code, residentState),
             panels: (state.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),

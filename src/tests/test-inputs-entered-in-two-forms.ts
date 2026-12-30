@@ -280,6 +280,21 @@ const PAIRS: InputPair[] = [
     residencies: ['resident', 'part_year'],
   },
   {
+    name: 'home used for business: facts with one business / the list of homes',
+    newerForm: () => ({ otherIncome: { homesUsedForBusiness: [{ id: 1, areaUsedOnlyForBusiness: { 1: 240 }, totalAreaOfHome: 1200, rentIndirect: 9000, utilitiesIndirect: 2000, homeBasis: 90000, dateFirstUsedForBusiness: '2019-04-01', operatingExpenseCarryover: 200 }] } }),
+    olderForm: () => ({ otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Repairs', owner: 'taxpayer', otherReceipts: 26000, expenses: { supplies: 2000 }, homeOfficeFacts: { areaUsedForBusiness: 240, totalAreaOfHome: 1200, rentIndirect: 9000, utilitiesIndirect: 2000, homeBasis: 90000, dateFirstUsedForBusiness: '2019-04-01', operatingExpenseCarryover: 200 } }] } }),
+  },
+  {
+    name: 'simplified method for a home: square feet with the business / the list of homes',
+    newerForm: () => ({ otherIncome: { homesUsedForBusiness: [{ id: 1, homeExpenseMethod: 'simplifiedMethod', areaUsedOnlyForBusiness: { 1: 240 } }] } }),
+    olderForm: () => ({ otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Repairs', owner: 'taxpayer', otherReceipts: 26000, expenses: { supplies: 2000 }, homeOfficeSquareFeet: 240 }] } }),
+  },
+  {
+    name: 'home used for business: interest and taxes only with the home / also in full on Schedule A',
+    newerForm: () => ({ itemizedDeductions: { mortgageInterest: 0, realEstateTax: 0 }, otherIncome: { homesUsedForBusiness: [{ id: 1, areaUsedOnlyForBusiness: { 1: 240 }, totalAreaOfHome: 1200, mortgageInterestIndirect: 21000, realEstateTaxesIndirect: 4000, placeOfInterestAndTaxes: 'onlyHere' }] } }),
+    olderForm: () => ({ itemizedDeductions: { mortgageInterest: 0, realEstateTax: 4000, form1098s: [{ id: 1, lender: 'Bank', mortgageInterest: 21000 }] }, otherIncome: { homesUsedForBusiness: [{ id: 1, areaUsedOnlyForBusiness: { 1: 240 }, totalAreaOfHome: 1200, mortgageInterestIndirect: 21000, realEstateTaxesIndirect: 4000, placeOfInterestAndTaxes: 'wholeAmountOnScheduleA' }] } }),
+  },
+  {
     name: 'capital loss carryover: single amount / short-term and long-term',
     newerForm: () => ({ otherIncome: { capitalGains: { shortTerm: 0, longTerm: 0, shortTermCarryover: 2000 } } }),
     olderForm: () => ({ otherIncome: { capitalGains: { shortTerm: 0, longTerm: 0, carryoverLoss: 2000 } } }),

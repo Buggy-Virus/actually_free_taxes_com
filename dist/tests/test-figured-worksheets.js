@@ -18,11 +18,11 @@ const businessWithPlans = (seRetirementPlans) => ({ taxpayer: { dateOfBirth: '19
 const carPlacedInService2023 = (otherCarFacts) => ({ id: 1, description: 'Car', usedIn: 'business:1', propertyKindForDepreciation: 'passengerCar', datePlacedInService: '2023-03-10', cost: 40000, businessUsePercent: 80, ...otherCarFacts });
 const businessWithCar = (otherCarFacts, otherIncomeFacts = {}) => ({ otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 150000 }], depreciableAssets: [carPlacedInService2023(otherCarFacts)], ...otherIncomeFacts } });
 const TAX_YEAR_TO_SEPTEMBER = { form4562Facts: { shortTaxYearFirstDay: '2025-01-01', shortTaxYearLastDay: '2025-09-30' } };
-const itemizedReturnWithHomes = (homesUsedForBusiness) => ({ deductionMethod: 'itemized', w2s: [{ box1: 90000 }], itemizedDeductions: { stateLocalIncomeTaxPaid: 5000 }, otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 60000 }], homesUsedForBusiness } });
-const TWO_HOMES_WITH_TAXES = [1, 2].map(id => ({ id, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, realEstateTaxesIndirect: id === 1 ? 5500 : 60000, homeBasis: 90000, dateFirstUsedForBusiness: `202${id}-05-01` }));
+const itemizedReturnWithHomes = (homesUsedForBusiness) => ({ deductionMethod: 'itemized', w2s: [{ box1: 90000 }], otherIncome: { scheduleCBusinesses: [{ id: 1, name: 'Shop', otherReceipts: 60000 }], homesUsedForBusiness } });
+const twoHomesWithTaxes = (taxesOfFirstHome, taxesOfSecondHome) => [1, 2].map(id => ({ id, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, realEstateTaxesIndirect: id === 1 ? taxesOfFirstHome : taxesOfSecondHome, homeBasis: 90000, dateFirstUsedForBusiness: `202${id}-05-01` }));
 const RETURNS_REACHING_OTHER_FORMULAS = [
-    { id: 'two homes sharing the limit on taxes, 2024', year: 2024, input: itemizedReturnWithHomes(TWO_HOMES_WITH_TAXES) },
-    { id: 'two homes sharing the limit on taxes, 2025', year: 2025, input: itemizedReturnWithHomes(TWO_HOMES_WITH_TAXES) },
+    { id: 'two homes sharing the limit on taxes, 2024', year: 2024, input: itemizedReturnWithHomes(twoHomesWithTaxes(7000, 5000)) },
+    { id: 'two homes sharing the limit on taxes, 2025', year: 2025, input: itemizedReturnWithHomes(twoHomesWithTaxes(30000, 18000)) },
     { id: 'daycare in rooms of both kinds, simplified method', year: 2025, input: itemizedReturnWithHomes([{ id: 1, homeExpenseMethod: 'simplifiedMethod', areaUsedOnlyForBusiness: { 1: 100 }, daycareRoomsUse: 'sharedWithFamily', areaSharedWithFamily: { 1: 150 }, daycareHoursInYear: 2000 }]) },
     { id: 'home used from March to June, on part-time expenses', year: 2025, input: itemizedReturnWithHomes([{ id: 1, totalAreaOfHome: 1000, areaUsedOnlyForBusiness: { 1: 200 }, homeBasis: 90000, dateFirstUsedForBusiness: '2025-03-01', partOfYearInBusinessUse: 'partOfYear', lastDayOfBusinessUse: '2025-06-30' }]) },
     // Every kind of annuity whose return is figured from the tables, with payments that are fixed or variable, with children's annuities or none.
