@@ -3,8 +3,8 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.20, then 1.7 (federal lane) after 1.16.2, and 1.3.4 (state lane) after 1.3.3; 1.16.2 and
-1.3.3 are being built
+**Next:** 1.7 (federal lane) after 1.20, and 1.3.4 (state lane) after 1.3.3; 1.20 and 1.3.3 are
+being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -41,9 +41,8 @@ the skill itself is at `.claude/skills/work-plan-group/`. One coordinator runs t
 nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
-  The cloud coordinator built and merged 1.2, 1.3.1, 1.3.2 and 1.16.1, and has 1.16.2 and 1.3.3 in
-  helpers
-  (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is
+  The cloud coordinator built and merged 1.2, 1.3.1, 1.3.2 and 1.16, and has 1.20 and 1.3.3 in
+  helpers (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is
   gone and the item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
   a worktree of its own, committing on its own branch. The coordinator checks the report against the
@@ -109,7 +108,7 @@ or names the 2026 document it waits for, and an entry the item finished no longe
 
 ### Federal lane, in this order
 
-- [~] **1.16. Depreciation, home office and rental property.** (2026-12-29, from 1.1; needed:
+- [x] **1.16. Depreciation, home office and rental property.** (2026-12-29, done 2026-12-30; from 1.1; needed:
   vehicles and improvements can't be depreciated; large; 7 entries) Form 4562's listed property and
   car limits, alternative system, improvement property and amortization; Form 8829's daycare,
   part-year and second home; the personal part of a rental's interest and taxes. Done when: an asset
@@ -120,14 +119,12 @@ or names the 2026 document it waits for, and an entry the item finished no longe
     each asset (`src/depreciable-asset-history.ts`) is read by Forms 4562, 4684 and 4797, and one
     table of property kinds by the screen and the rules. Readings: `docs/owner_actions.md` B88. What
     its entry leaves open is in 1.7 and 1.12.
-  - [~] **1.16.2. Home office and rental property.** (2026-12-29; started 2026-12-30 in a
-    helper) Form 8829, the personal part of a
-    rental's interest and taxes, and Pub. 527 Worksheet 5-1: `FED.f8829.form`, `FED.schE.rental` and
-    `FED.sch1.5`. After 1.16.1, whose assets it uses for improvements to a home. Done when: a
-    daycare, a home used part of the year, a second home and a vacation home each give the right
-    split between the business or rental and Schedule A.
-- [ ] **1.20. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; moved here from
-  4.7 because a hidden warning can make a wrong state tax look right (owner, 2026-12-30); needed;
+  - [x] **1.16.2. Home office and rental property.** (2026-12-29; done 2026-12-30) One list of homes
+    (`src/homes-used-for-business.ts`); each payment is divided once between the business, the rental
+    and Schedule A (`src/home-interest-and-taxes.ts`); standard or itemized is settled by figuring the
+    whole return both ways. Readings: `docs/owner_actions.md` B91. What it leaves open is in 1.7.
+- [~] **1.20. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; started
+  2026-12-30 in a helper; moved here from 4.7 because a hidden warning can make a wrong state tax look right (owner, 2026-12-30); needed;
   small) Every state module writes notes: what isn't figured, what to check, how an amount was worked
   out. The state card draws only its formulas and the reciprocity note. Changes `src/app.ts`, so it
   runs in the federal lane, after 1.16.2 and before 1.7. Done when: every note of every state return
@@ -143,6 +140,10 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   used in business; and casualty losses on Form 8829.
   Also (from 1.16.1): the income when business use of listed property falls to 50% or less (Form
   4797 Part IV), and the sale of an intangible, which ends its amortization.
+  Also (from 1.16.2): a home office whose area changes, or that is used in two separate periods of a
+  year; days a home was the main home before or after renting (Pub. 527); depreciation of the
+  building's rented part, typed today; the special allowance for a home that is qualified production
+  property (rare).
 - [ ] **1.8. Loss and debt leftovers.** (2026-12-25; 8 entries) Form 1045; basis lowered on Form 982
   reaching Form 4562; partnership debt and foreclosure sales; gambling winnings on Schedule C or E
   raising the limit on losses; tax paid shown on Form 2439. Also (from 1.1): splitting a joint loss
@@ -259,6 +260,7 @@ or names the 2026 document it waits for, and an entry the item finished no longe
   From 1.16.1 (2026-12-30; needed: a deduction is lost without a word): reforestation costs entered
   as costs to amortize go to neither spouse in the states that split a couple's income. It needs
   whose cost it is, and one line in `adjustments-of-each-spouse.ts`.
+  From 1.16.2: New Jersey line 40a keeps the taxes of a separate rented unit in the main home.
 - [ ] **1.5. State income averaging for farmers.** (2026-12-25) Oregon Schedule OR-FIA-40, North Dakota
   Schedule ND-1FA, Kentucky Form 740 line 12; Vermont's credit is typed.
 
