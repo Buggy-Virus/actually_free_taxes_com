@@ -3,7 +3,8 @@
 The ordered work for ActuallyFreeTaxes.com. Rules: `~/.claude/CLAUDE_PLANS.md`. To work through a
 group: `/work-plan-group <number>`.
 
-**Next:** 1.7 (federal lane) after 1.16.2, and 1.3.3 (state lane) after 1.3.2; 1.16.2 and 1.3.2 are being built
+**Next:** 1.20, then 1.7 (federal lane) after 1.16.2, and 1.3.3 (state lane) after 1.3.2; 1.16.2 and
+1.3.2 are being built
 
 The aim: no open entry in the [coverage registry](coverage/README.md) for tax years 2024, 2025 and
 2026, except those the owner accepts; every entry checked against an official source; and returns that
@@ -30,7 +31,7 @@ Ids such as `WP-F8` in code comments, commits and registry entries come from the
 ## 1. Finish supporting forms
 
 Purpose: close what the fifteen merged parts of the supporting forms left open, so that the federal
-result other groups read stops moving. Group 2 rests on it. Highest number used: 1.19.
+result other groups read stops moving. Group 2 rests on it. Highest number used: 1.20.
 
 Coordination, for the cloud coordinator (2026-12-29). The owner moved this group's coordinator from
 their computer to the cloud once 1.6 was merged (owner, 2026-12-29). Read
@@ -41,8 +42,8 @@ nothing unmerged.
 
 - **State on 2026-12-29:** 1.1 and 1.6 are done and on `origin/master` (merges d99c2cf and e2388ce).
   The cloud coordinator built and merged 1.2, 1.3.1 and 1.16.1, and has 1.16.2 and 1.3.2 in helpers
-  (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is gone and the
-  item isn't on `origin/master`, start it again.
+  (2026-12-30). A helper's branch exists only on its machine until it is merged: if that machine is
+  gone and the item isn't on `origin/master`, start it again.
 - **How an item runs:** in a helper, as `docs/cloud_sessions.md` says: on Opus, in the background, in
   a worktree of its own, committing on its own branch. The coordinator checks the report against the
   code, merges the branch into its own, runs `npm test`, and pushes `master`. It also pushes after
@@ -124,6 +125,12 @@ or names the 2026 document it waits for, and an entry the item finished no longe
     `FED.sch1.5`. After 1.16.1, whose assets it uses for improvements to a home. Done when: a
     daycare, a home used part of the year, a second home and a vacation home each give the right
     split between the business or rental and Schedule A.
+- [ ] **1.20. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; moved here from
+  4.7 because a hidden warning can make a wrong state tax look right (owner, 2026-12-30); needed;
+  small) Every state module writes notes: what isn't figured, what to check, how an amount was worked
+  out. The state card draws only its formulas and the reciprocity note. Changes `src/app.ts`, so it
+  runs in the federal lane, after 1.16.2 and before 1.7. Done when: every note of every state return
+  shows on its card, warnings stand out from explanations, and none contradicts what the card shows.
 - [ ] **1.7. Business and farm leftovers.** (2026-12-25; 13 entries) Farm accrual method, Forms 4835,
   6198 and 2210-F; Form 4797 Part IV with Forms 6252 and 8824, and the alternative minimum tax gain
   difference; Form 4684 Sections C and D, the home office part and inventory; the Form 2106 lease
@@ -297,12 +304,10 @@ done. Highest number used: 3.4.
 Purpose: someone who lived in one state all year gets that state's return right. Groups 5 and 7 rest
 on it. Highest number used: 4.8.
 
-- [ ] **4.7. Show the notes of a state return on the screen.** (2026-12-29, from 1.2; needed: without
-  it no filer sees a warning) Every state module writes notes: what isn't figured, what to check, how
-  an amount was worked out. The state card draws only its formulas and the reciprocity note, so
-  design principles 1 and 3 aren't met for any state. Changes `src/app.ts`. Also (from 1.3.1): the
-  formulas shown for a state often only repeat the line's name ("Line 10: With Colorado additions =
-  With Colorado additions"); each needs its real formula and the filer's numbers.
+- [ ] **4.7. Real formulas on state returns.** (2026-12-29, from 1.2; needed: design principle 1 isn't
+  met for any state) The formulas shown for a state often only repeat the line's name ("Line 10: With
+  Colorado additions = With Colorado additions"); each needs its real formula and the filer's
+  numbers, through `formulaOfAmount` (from 1.3.1). The notes are 1.20.
 - [ ] **4.1. Massachusetts (owner).** (2026-11-30) Waits for documents the site won't let a session
   download: `docs/owner_actions.md` A1. Then write its module and part-year and nonresident returns,
   and delete the last of the old rate table. From the cloud on 2026-12-29 one of the documents, the
