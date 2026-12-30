@@ -12,34 +12,34 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1187 |
+| Federal | 443 | 0 | 260 | 118 | 4 | 54 | 7 | 59 | 1220 |
 | States + DC | 1256 | 0 | 319 | 612 | 65 | 71 | 189 | 240 | 3635 |
 | Local | 69 | 0 | 9 | 52 | 4 | 4 | 0 | 5 | 212 |
-| All | 1768 | 0 | 588 | 782 | 73 | 129 | 196 | 304 | 5017 |
+| All | 1768 | 0 | 588 | 782 | 73 | 129 | 196 | 304 | 5050 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1297 |
-| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2704 |
-| 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 1016 |
+| 2024 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 1301 |
+| 2025 | 40 | 132 | 0 of 43 | 0 of 43 | 6 of 27 | 2730 |
+| 2026 | 42 | 133 | 0 of 43 | 0 of 43 | 1 of 27 | 1019 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 59 | 16 | 0 | 0 | 3 | 7 | 9 | 379 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 2 | 11 | 266 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 49 | 11 | 2 | 0 | 1 | 2 | 11 | 273 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 45 | 2 | 0 | 1 | 0 | 1 | 2 | 43 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 34 | 7 | 0 | 4 | 0 | 1 | 10 | 78 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 23 | 7 | 0 | 2 | 1 | 0 | 9 | 75 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 4 | 5 | 0 | 0 | 0 | 3 | 2 | 66 |
 | Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
-| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 10 |
+| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 11 |
 | Schedule D (Capital Gains and Losses) | 4 | 0 | 3 | 1 | 0 | 0 | 0 | 0 | 1 | 28 |
 | Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 7 |
-| Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 8 |
+| Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 2 | 16 |
 | Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Schedule H (Household Employment Taxes) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 18 |
 | Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 9 |
@@ -60,7 +60,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
 | Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 79 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 80 |
 | Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 26 |
 | Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 15 |
 | Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
@@ -70,7 +70,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
 | Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 10 |
 | Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 6 |
-| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 3 |
+| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 29 |
 | Form 8283 (Noncash Charitable Contributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 8839 (Qualified Adoption Expenses) | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 14 |
 | Form 5695 (Residential Energy Credits) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 5 |

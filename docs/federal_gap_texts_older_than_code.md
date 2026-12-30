@@ -22,7 +22,6 @@ PLAN 1.6 (merged 2026-12-29, e2388ce) may already have corrected the rows for it
 | FED.f1040.17 | Form 8936 typed | figured (form8936.ts) |
 | FED.f1040.7a | carryforward not produced | worksheet figured (FED.schD.carryover implemented); printing remains |
 | FED.f8615.form | no input for a loss deduction on the Alternate Worksheet | alternateWorksheetAddBack includes it |
-| FED.schE.rental | states see only the first property's state | residency.ts rentalPropertyAmounts reads each property |
 | FED.schF.farm_profit | city and county taxes do not read a farm; no net operating loss | local-rules/farm-and-property-income.ts; form172.ts |
 | FED.f2106.form | AL and AR do not read line 12 | state-rules/employee-business-expenses.ts (AL, AR); others not checked |
 | FED.f4972.form | 11 states still typed | all 11 modules read the form's result, most through lump-sum-distribution.ts |

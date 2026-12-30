@@ -3272,6 +3272,10 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
   const interestAndTaxesOfHomes = propertiesWithBothUses.map(propertyWithBothUses => divideInterestAndTaxes(propertyWithBothUses, loansOfReturn));
   const realEstateTaxWithHomes = r2((Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes + interestAndTaxesOfHomes.reduce((totalSoFar, dividedProperty) => totalSoFar + dividedProperty.taxesAddedToScheduleA, 0));
   const realEstateTax = Math.max(0, realEstateTaxWithHomes);
+  propertiesWithBothUses.filter(({ keyOfProperty, interestTyped, taxesTyped }) => {
+    const linkedLoans = loansOfReturn.filter(homeLoan => homeLoan.propertySecuringLoan === keyOfProperty);
+    return (interestTyped > 0 && linkedLoans.some(homeLoan => homeLoan.interest > 0)) || (taxesTyped > 0 && linkedLoans.some(homeLoan => homeLoan.realEstateTaxes > 0));
+  }).forEach(({ nameOfProperty }) => scheduleOneNotes.push(`Schedule A: the business or rental part of ${nameOfProperty} comes from its Form 1098 and from the interest or taxes typed with it, added together. If they are the same payments, empty the amounts typed there.`));
   const scheduleALine5c = Math.max(0, Number(itm?.personalPropertyTax) || 0);
   const totalSaltPaid = r2(scheduleALine5a + realEstateTax + scheduleALine5c);
   // Line 5e: $10,000 for 2024; for 2025 and 2026 the State and Local Tax Deduction Worksheet ($40,000 / $40,400 less 30%
