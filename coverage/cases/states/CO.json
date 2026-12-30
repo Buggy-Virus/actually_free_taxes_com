@@ -4613,6 +4613,95 @@
         "stateReturnsCalc.CO.lines.PN-28": 114000,
         "stateReturnsCalc.CO.lines.PN-29": 54000
       }
+    },
+    {
+      "id": "CO.2025.part_year_loss_assigned_and_typed_is_counted_once",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
+      "sourceNote": "Moved from Texas on July 1; wages of 60,000 in each state; a federal net operating loss deduction of 10,000, of which 6,000 is assigned to the Colorado period, and the other 4,000 is entered as not Colorado's. Both say the same: Colorado takes 6,000, so DR 0104PN line 21 is 60,000 - 6,000 = 54,000. (Read 2026-12-30.)",
+      "covers": [
+        "CO.business_income.net_operating_loss",
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "amount": -6000
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-options",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "netOperatingLossNotFromColorado": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.PN-20": 110000,
+        "stateReturnsCalc.CO.lines.PN-21": 54000,
+        "stateReturnsCalc.CO.lines.PN-29": 54000
+      }
     }
   ]
 }

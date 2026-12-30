@@ -194,6 +194,11 @@ export function panelRows(ctx: { panels: StatePanelItem[] }, key: string): Recor
   return panelItems(ctx, key).reduce((acc, p) => acc.concat(p.rows || []), [] as Record<string, unknown>[]);
 }
 
+/** Whole amounts typed in a panel whose rows each name a form line (or another item) and an amount: the sum for one of them. */
+export function amountTypedOnFormLine(stateReturnContext: { panels: StatePanelItem[] }, keyOfPanel: string, formLineKey: string, nameOfLineField = 'line'): number {
+  return r2(panelRows(stateReturnContext, keyOfPanel).filter(typedPanelRow => String(typedPanelRow[nameOfLineField]) === formLineKey).reduce((sumSoFar, typedPanelRow) => sumSoFar + pos(typedPanelRow.amount), 0));
+}
+
 /** Sum of one field over every row of a panel (for a one-amount panel, field 'amount' sums the amounts). */
 export function panelSum(ctx: { panels: StatePanelItem[] }, key: string, field = 'amount'): number {
   const items = panelItems(ctx, key);

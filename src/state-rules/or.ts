@@ -322,11 +322,12 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   ASC['A-vehicle'] = rules.vehicleInterestAddition ? dollars(pos(addCalc?.carLoanInterestDeduction)) : 0;
   const typed = panelRows(ctx, 'or-asc');
   const typedSum = (section: string) => dollars(typed.filter(r => String(r.section) === section).reduce((s, r) => s + pos(r.amount), 0));
-  ASC['A-other'] = typedSum('addition');
+  ASC['A-116'] = dollars(typedNetOperatingLossAddition(ctx));
+  ASC['A-other'] = typedSum('addition') - ASC['A-116'];
   // Code 139 (ORS 316.737): "add to Oregon income the total amount of taxable income shown on your federal Form 1099-R".
   const isLumpSumTyped = typed.some(r => String(r.section) === 'addition' && String(r.code || '').trim() === '139' && pos(r.amount) > 0);
   ASC['A-139'] = isLumpSumTyped ? 0 : dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'whole'));
-  lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-139'] + ASC['A-other'];
+  lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-139'] + ASC['A-116'] + ASC['A-other'];
   lines['9'] = lines['7'] + lines['8'];
 
   // ---- Line 10: federal tax liability subtraction worksheet.
@@ -749,7 +750,9 @@ function computeOrPartYear(ctx: StateContext, rules: OrYearRules): StateComputat
   P['29S'] = P['20S'] - P['28S'];
   // ---- Lines 30-34: additions and subtractions. Oregon column: the part tied to income in the Oregon column.
   P['30F'] = num(R['8']);
-  P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other')
+  // The Oregon column of the other income line already leaves out a loss from outside Oregon, so code 116 is not added again.
+  const lossAdditionInColumn = federalNetOperatingLossDeduction(ctx.federal) ? 0 : asc('A-116');
+  P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + lossAdditionInColumn + asc('A-other')
     + (asc('A-139') ? dollars(lumpSumTotal(ctx, lumpSumLeftOutOfFederalIncome, 'receivedAsResident')) : 0);
   P['31F'] = P['29F'] + P['30F'];
   P['31S'] = P['29S'] + P['30S'];
@@ -1047,7 +1050,8 @@ export const OR: StateModule<OrYearRules> = {
     // nonresident; the difference is addition 116.
     netOperatingLoss: {
       kind: 'part_allowed',
-      amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - (contextOfReturn.residency === 'resident' ? typedNetOperatingLossAddition(contextOfReturn) : 0),
+      amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - typedNetOperatingLossAddition(contextOfReturn),
+      isPartNotAllowedFromOutsideState: true,
       sentenceOnReturn: () => 'Oregon does not allow a loss from sources outside Oregon while you were a nonresident, and leaves U.S. bond interest out of the loss: enter the part that is not allowed as an Oregon addition with code 116.',
     },
   },

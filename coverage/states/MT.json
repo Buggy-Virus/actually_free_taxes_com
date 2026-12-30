@@ -239,7 +239,16 @@
       "title": "Loss carried from an earlier year: follows the federal deduction since 2024; left out of the nonresident ratio",
       "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
       "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the Form 2 instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
       "engineFile": "src/state-rules/mt.ts",
       "engineAnchor": "S['16a'] = dollars(col('9').federal - col('s1-8a').federal",
       "testFile": "coverage/cases/states/MT.json",
@@ -262,7 +271,7 @@
       "verified": {
         "date": "2026-12-28",
         "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
-        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. 2025 instructions, Schedule III Part II line 3b: the same. Earlier reading kept: 2025 Form 2 (Schedule III Part II, page 6) and 2024 Form 2, with the 2025 and 2024 instructions, read 2026-12-03: only full-year and part-year residents, on income received while a Montana resident and taxed by the other state; income sourced to Montana (including wages for remote work in Montana) does not qualify; Montana wages in North Dakota are not taxed there (no credit; file North Dakota for the refund), other North Dakota income may be credited. Lines: 1 income sourced and taxable to the other state in Montana taxable income (part-year: Montana source income) without net long-term gains; 2 all income sourced and taxable to the other state; 3a Form 1040 line 9 without net long-term gains, 3b related expenses (not IRA or HSA), part-year Schedule II line 16 (2024: line 17); 4 tax paid to the other state; 5 page 2 line 12 or Schedule II line 19; 6 = 1/2 and 8 = 1/3 to six places, at most 1; 7 = 4 x 6; 9 = 5 x 8; 10 least of 4, 7, 9; 11-20 the same for net long-term gains (13: 2025 federal net long-term gains, 2024 Schedule D line 15; part-year Schedule II line 21, 2024 line 22; 15 page 2 line 11 or Schedule II line 24); 21 = 10 + 20 to Part I line 1."
+        "finding": "Alimony is read by src/state-rules/alimony-amounts.ts from the agreement rows or the older single amount. 2025 instructions, Schedule III Part II line 3b: the same. Earlier reading kept: 2025 Form 2 (Schedule III Part II, page 6) and 2024 Form 2, with the 2025 and 2024 instructions, read 2026-12-03: only full-year and part-year residents, on income received while a Montana resident and taxed by the other state; income sourced to Montana (including wages for remote work in Montana) does not qualify; Montana wages in North Dakota are not taxed there (no credit; file North Dakota for the refund), other North Dakota income may be credited. Lines: 1 income sourced and taxable to the other state in Montana taxable income (part-year: Montana source income) without net long-term gains; 2 all income sourced and taxable to the other state; 3a Form 1040 line 9 without net long-term gains, 3b related expenses (not IRA or HSA), part-year Schedule II line 16 (2024: line 17); 4 tax paid to the other state; 5 page 2 line 12 or Schedule II line 19; 6 = 1/2 and 8 = 1/3 to six places, at most 1; 7 = 4 x 6; 9 = 5 x 8; 10 least of 4, 7, 9; 11-20 the same for net long-term gains (13: 2025 federal net long-term gains, 2024 Schedule D line 15; part-year Schedule II line 21, 2024 line 22; 15 page 2 line 11 or Schedule II line 24); 21 = 10 + 20 to Part I line 1. 2026-12-30, a loss from an earlier year (Form 2 instructions 2024 and 2025, Schedule III Part II line 3): a part-year resident uses Schedule II line 16, which leaves net operating losses out, so line 1 does too; a full-year resident uses Form 1040 line 9, which holds the deduction, so line 1 does too."
       },
       "engineFile": "src/state-rules/mt.ts",
       "testFile": "coverage/cases/states/MT.json",

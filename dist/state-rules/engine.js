@@ -1,4 +1,4 @@
-import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
+import { constNode, inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { r2, stateWithholding } from './common.js';
 import { excessBusinessLossNote } from './excess-business-loss.js';
 import { incomeSplitWithStateLossRules } from './income-with-state-loss-rules.js';
@@ -269,6 +269,17 @@ export function legacyModuleNonresidentReturn(module, ctx, federalStatus, source
         pluggedFormula: `Taxable ${money(taxable)} ➔ ${module.code} tax ${money(liability)}`,
     };
 }
+/** The parts of a state line's formula, for the general formula and the one with the filer's numbers. */
+function nodesOfStateFormula(formulaOfLine, idOfFormula, sourceOfAmounts) {
+    return formulaOfLine.partsOfFormula.map((partOfFormula, positionInFormula) => {
+        const idOfPart = `${idOfFormula}-${positionInFormula}`;
+        if (partOfFormula.formulaOfAmount)
+            return opNode(idOfPart, partOfFormula.label, partOfFormula.formulaOfAmount.operationOnParts, nodesOfStateFormula(partOfFormula.formulaOfAmount, idOfPart, sourceOfAmounts), { value: partOfFormula.amount });
+        if (partOfFormula.isRate)
+            return constNode(idOfPart, partOfFormula.label, partOfFormula.amount, 'percent');
+        return inputNode(idOfPart, sourceOfAmounts, partOfFormula.label, partOfFormula.amount);
+    });
+}
 /** Calculation blocks for a module return: one for income to taxable income, one for tax to refund. */
 export function buildModuleStateCalcBlocks(sr) {
     const key = sr.state.toLowerCase();
@@ -291,9 +302,10 @@ export function buildModuleStateCalcBlocks(sr) {
     const incomeSteps = cut >= 0 ? steps.slice(0, cut + 1) : steps;
     const restSteps = cut >= 0 ? steps.slice(cut + 1) : [];
     const toLines = (list, prefix) => list.reduce((acc, s, i) => {
-        const node = opNode(`line-state-${key}-${prefix}-${i}`, s.line ? `Line ${s.line}: ${s.label}` : s.label, 'add', [
-            inputNode(`st-${key}-${prefix}-${i}`, (s.sourceIds && s.sourceIds[0]) || `state-group-${key}`, s.label, s.amount),
-        ], { value: s.amount, formLineLabel: lineLabel(s.line) });
+        const idOfStep = `st-${key}-${prefix}-${i}`;
+        const sourceOfStep = (s.sourceIds && s.sourceIds[0]) || `state-group-${key}`;
+        const partsOfStep = s.formulaOfAmount ? nodesOfStateFormula(s.formulaOfAmount, idOfStep, sourceOfStep) : [inputNode(idOfStep, sourceOfStep, s.label, s.amount)];
+        const node = opNode(`line-state-${key}-${prefix}-${i}`, s.line ? `Line ${s.line}: ${s.label}` : s.label, s.formulaOfAmount?.operationOnParts || 'add', partsOfStep, { value: s.amount, formLineLabel: lineLabel(s.line) });
         return acc.concat(compileFormulaToLines(node, vars));
     }, []);
     const outcome = opNode(`line-state-${key}-outcome`, sr.isRefund ? 'Refund' : 'Amount owed', 'sub', [

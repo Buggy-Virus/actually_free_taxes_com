@@ -266,7 +266,7 @@
       "status": "partial",
       "gap": "Schedule KNOL, Schedule M line 16: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
       "engineFile": "src/state-rules/ky.ts",
-      "engineAnchor": "'Schedule M line 4');",
+      "engineAnchor": "const lossAddBack = federalNetOperatingLossAddBack(ctx);",
       "testFile": "coverage/cases/states/KY.json",
       "testAnchor": "KY.2025.net_operating_loss_of_earlier_year",
       "verified": {

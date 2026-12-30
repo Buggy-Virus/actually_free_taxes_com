@@ -25,7 +25,7 @@
  * module src/local-rules/ia-surtaxes.ts (WP-L3). Left to other packages: the return itself (WP-O3).
  */
 import { dollarsAndCents } from '../amount-text.js';
-import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { lumpSumOrdinaryPart, lumpSumTotal } from './lump-sum-distribution.js';
 import { ageAtEndOfYear } from '../household.js';
@@ -113,7 +113,7 @@ const TYPED = [
 function iaFederalLossFromBefore2023(contextOfReturn) {
     const lossesByYear = contextOfReturn.federal.form172?.carriedToYear?.losses;
     const amountOnFederalReturn = r2((lossesByYear || []).filter(lossOfYear => lossOfYear.lossYear < 2023).reduce((sumSoFar, lossOfYear) => sumSoFar + lossOfYear.deducted, 0));
-    const amountTypedByFiler = r2(panelRows(contextOfReturn, 'ia-schedule-1').filter(iowaScheduleRow => String(iowaScheduleRow.line) === '10A').reduce((sumSoFar, iowaScheduleRow) => sumSoFar + pos(iowaScheduleRow.amount), 0));
+    const amountTypedByFiler = amountTypedOnFormLine(contextOfReturn, 'ia-schedule-1', '10A');
     return {
         amountAddedBack: amountTypedByFiler || amountOnFederalReturn, amountOnFederalReturn, isTyped: amountTypedByFiler > 0,
         isYearOfLossUnknown: !amountTypedByFiler && !lossesByYear && federalNetOperatingLossDeduction(contextOfReturn.federal) > 0,
@@ -422,12 +422,18 @@ export function iaForm130(ctx, home, py) {
         if (l13 <= 0)
             return;
         const l16 = r2(home.income);
+        // Line 16 is federal total income less the deduction, even when Iowa adds the loss back (lines 14 and 15), while line 13
+        // has no line for it. The credit "must not exceed the amount of the Iowa tax imposed on the same income" (filing
+        // requirements; Iowa Code 422.8(1)(a)), so the income Iowa taxes, with the loss it adds back, sets a limit (agent's
+        // reading, 2026-12-30).
+        const incomeTaxedByIowa = r2(l16 + (py ? 0 : iaFederalLossFromBefore2023(ctx).amountAddedBack));
         const l17 = l16 > 0 ? formRatio(l13, l16, 6) : 1;
         const l19 = r2(home.tax * l17);
         const l22 = r2(base.tax);
         const k = `130-${r.state}-`;
         Object.assign(L, { [`${k}13`]: l13, [`${k}16`]: l16, [`${k}17-x1000000`]: Math.round(l17 * 1000000), [`${k}18`]: home.tax, [`${k}19`]: l19, [`${k}20`]: l22, [`${k}22`]: l22 });
         let allowed;
+        const iowaTaxOnSameIncome = r2(home.tax * (incomeTaxedByIowa > 0 ? formRatio(Math.min(l13, incomeTaxedByIowa), incomeTaxedByIowa, 6) : 1));
         if (py) {
             const l24 = r2(base.income);
             const l25 = l24 > 0 ? formRatio(l13, l24, 6) : 1;
@@ -436,8 +442,10 @@ export function iaForm130(ctx, home, py) {
             Object.assign(L, { [`${k}24`]: l24, [`${k}25-x1000000`]: Math.round(l25 * 1000000), [`${k}26`]: l26, [`${k}27`]: allowed });
         }
         else {
-            allowed = Math.min(l19, l22);
+            allowed = Math.min(l19, l22, iowaTaxOnSameIncome);
             L[`${k}23`] = allowed;
+            if (iowaTaxOnSameIncome < l19)
+                L[`${k}iowa-tax-on-same-income`] = iowaTaxOnSameIncome;
         }
         out.credited.push({ fromState: r.state, sourceTaxPaid: l22, homeAttributableTax: l19, creditAllowed: allowed });
         out.total = r2(out.total + allowed);
@@ -749,8 +757,10 @@ export const IA = {
         netOperatingLoss: {
             kind: 'part_allowed',
             amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossDeduction(contextOfReturn.federal) - iaFederalLossFromBefore2023(contextOfReturn).amountAddedBack,
-            sentenceOnReturn: () => 'Iowa takes only losses from 2023 and later. It adds an earlier loss back (IA 1040 Schedule 1 line 10) and allows its own loss from form IA 124 (line 17), which this app does not figure: enter that under the Iowa inputs.',
-            sentenceWhereSplitLeavesDeductionOut: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).',
+            sentenceOnReturn: () => 'Iowa takes only losses from 2023 and later. It adds an earlier loss back (IA 1040 Schedule 1 line 10) and allows its own loss from form IA 124 (line 17).',
+            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ia-schedule-1', '17') > 0, sentenceAskingForLoss: 'This app does not figure form IA 124: enter that loss under the Iowa inputs.' },
+            // The IA 130 has no line for a loss carryover among lines 1 to 12, for any filer.
+            comparedIncomeWithoutDeduction: { residencyOfReturns: ['resident', 'part_year', 'nonresident'], sentenceOnReturn: 'Iowa leaves loss carryovers out of the part-year and nonresident credit (Form IA 126).' },
         },
     },
     reciprocalWith: ['IL'],

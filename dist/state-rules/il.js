@@ -1025,8 +1025,6 @@ export const IL = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: r2(taxable * rules.rate), deduction };
     },
-    // Booklet, "Who must file", and Schedule NR Lines 3 and 5 (2024, 2025): reciprocal agreements with Iowa, Kentucky,
-    // Michigan and Wisconsin cover wages, salaries, tips and other employee compensation only.
     treatmentOfFederalLossAmounts: {
         // Form IL-1040 instructions, Line 1: "your loss is limited to the amount used in this tax year to reduce your
         // federal taxable income". Schedules NR and CR have the same limit.
@@ -1036,6 +1034,8 @@ export const IL = {
             sentenceOnReturn: () => 'Illinois takes only the part that lowered your federal taxable income this year. The rest carries to next year.',
         },
     },
+    // Booklet, "Who must file", and Schedule NR Lines 3 and 5 (2024, 2025): reciprocal agreements with Iowa, Kentucky,
+    // Michigan and Wisconsin cover wages, salaries, tips and other employee compensation only.
     reciprocalWith: ['IA', 'KY', 'MI', 'WI'],
     panels: PANELS,
 };

@@ -874,13 +874,13 @@ export const MN = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: Math.max(0, mnScheduleTax(taxable, rules.brackets[st])), deduction };
     },
-    // 2024 and 2025 Form M1 instructions and Schedule M1NR instructions: "Minnesota has reciprocity agreements with
-    // Michigan and North Dakota"; M1CR: no credit for Michigan or North Dakota tax on personal service income.
     treatmentOfFederalLossAmounts: {
         // Minn. Stat. 290.0131: the only change to the deduction is for 2018 to 2020 losses under the CARES Act; 290.095
         // is for corporations.
         netOperatingLoss: { kind: 'follows_federal' },
     },
+    // 2024 and 2025 Form M1 instructions and Schedule M1NR instructions: "Minnesota has reciprocity agreements with
+    // Michigan and North Dakota"; M1CR: no credit for Michigan or North Dakota tax on personal service income.
     reciprocalWith: MN_RECIPROCAL,
     panels: PANELS,
 };

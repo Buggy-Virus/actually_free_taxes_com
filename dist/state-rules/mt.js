@@ -859,15 +859,17 @@ export const MT = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: mtOrdinaryTax(taxable, st, rules), deduction };
     },
-    // North Dakota, wages only (2024 and 2025 Form 2 instructions, "North Dakota Reciprocity").
     treatmentOfFederalLossAmounts: {
         // Form 2 starts from federal taxable income since 2024 (its instructions). Form 2 Schedule II line 13: net operating losses
         // are not in the ratio's numerator or denominator.
         netOperatingLoss: {
             kind: 'follows_federal',
-            sentenceWhereSplitLeavesDeductionOut: 'It lowers your federal taxable income, where Form 2 starts, but Montana leaves it out of the Montana source income ratio.',
+            // Schedule III Part II line 3: a part-year resident uses Schedule II line 16, a full-year resident Form 1040 line 9, which
+            // holds the deduction.
+            comparedIncomeWithoutDeduction: { residencyOfReturns: ['part_year', 'nonresident'], sentenceOnReturn: 'It lowers your federal taxable income, where Form 2 starts, but Montana leaves it out of the Montana source income ratio.' },
         },
     },
+    // North Dakota, wages only (2024 and 2025 Form 2 instructions, "North Dakota Reciprocity").
     reciprocalWith: MT_RECIPROCAL,
     panels: PANELS,
 };

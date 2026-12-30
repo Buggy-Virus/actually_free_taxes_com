@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding, lumpSumFigure, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossAddBack, federalNetOperatingLossDeduction } from './net-operating-loss.js';
 import { formRatio } from './residency.js';
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
@@ -97,6 +97,7 @@ export const NE_RULES = {
         lines: LINES_2026,
         provisional: [
             'The 2026 Nebraska booklet is not yet published: the extra standard deduction for boxes checked on line 2a (65 or older, blind) uses the 2025 amounts.',
+            'The limits of the 2026 Nebraska Earned Income Worksheet are not published either. The app uses the 2026 federal incomes at which the earned income credit ends, as Nebraska did in 2024 and 2025. They matter only when you deduct a loss from an earlier year.',
         ],
     },
 };
@@ -186,7 +187,7 @@ function computeNe(ctx, rules) {
     const increases = ['collegeRecapture', 'enableRecapture', 'federalNol', 'scorpLoss', 'ptet', 'relocationRecapture', 'bullionLoss', 'foodDonation', 'bonusDepreciationAddback', 'researchAddback', 'otherIncrease'];
     increases.forEach(k => { I[k] = typedSum(k); });
     // Line 7: "Enter the amount of the federal net operating loss carryforward deduction claimed on your federal return."
-    I['federalNol'] = dollars(federalNetOperatingLossAddBack(ctx, notes, I['federalNol'], 'Schedule I line 7'));
+    I['federalNol'] = dollars(federalNetOperatingLossAddBack(ctx));
     I['increase'] = I['3'] + I['nfc'] + increases.reduce((s, k) => s + I[k], 0);
     lines['12'] = I['increase'];
     // ---- Schedule I, Part B: adjustments decreasing federal AGI.
@@ -299,10 +300,19 @@ function computeNe(ctx, rules) {
     lines['EIC-1'] = federalLossDeduction ? dollars(num(fed.creditsCalc.eic?.earnedIncome)) : 0;
     lines['EIC-2'] = dollars(federalLossDeduction);
     lines['EIC-3'] = lines['EIC-1'] + lines['EIC-2'];
-    const isOverEarnedIncomeLimit = federalLossDeduction > 0 && lines['EIC-3'] >= earnedIncomeLimit;
+    lines['EIC-limit'] = federalLossDeduction ? earnedIncomeLimit : 0;
+    // Drafts saved before the worksheet was figured hold the filer's own answer; it counts while no loss is on line 8a.
+    const isOverLimitByFiler = !federalLossDeduction && !!facts.eicNolDisqualified;
+    const isOverEarnedIncomeLimit = isOverLimitByFiler || (federalLossDeduction > 0 && lines['EIC-3'] >= earnedIncomeLimit);
     lines[L.eic] = isOverEarnedIncomeLimit ? 0 : dollars(fedEic * rules.eicRate);
-    if (federalLossDeduction && fedEic)
-        notes.push(`Nebraska Earned Income Worksheet: earned income + federal net operating loss deduction = $${lines['EIC-1'].toLocaleString('en-US')} + $${lines['EIC-2'].toLocaleString('en-US')} = $${lines['EIC-3'].toLocaleString('en-US')}. ${isOverEarnedIncomeLimit ? `That is not less than $${earnedIncomeLimit.toLocaleString('en-US')}, so there is no Nebraska earned income credit.` : `That is less than $${earnedIncomeLimit.toLocaleString('en-US')}, so the Nebraska earned income credit is allowed.`}`);
+    const wholeDollarsText = (amountInDollars) => `$${amountInDollars.toLocaleString('en-US')}`;
+    // A nonresident gets no earned income credit whatever the worksheet says.
+    if (fedEic && ctx.residency !== 'nonresident') {
+        if (isOverLimitByFiler)
+            notes.push('There is no Nebraska earned income credit, because you checked the box for the Nebraska Earned Income Worksheet limit under "Nebraska facts". Enter your loss from earlier years on the federal return to have the worksheet figured, or clear the box if you have none.');
+        else if (federalLossDeduction)
+            notes.push(`Nebraska Earned Income Worksheet: earned income + federal net operating loss deduction = ${wholeDollarsText(lines['EIC-1'])} + ${wholeDollarsText(lines['EIC-2'])} = ${wholeDollarsText(lines['EIC-3'])}. ${isOverEarnedIncomeLimit ? `That is not less than ${wholeDollarsText(earnedIncomeLimit)}, so there is no Nebraska earned income credit.` : `That is less than ${wholeDollarsText(earnedIncomeLimit)}, so the loss does not take away the Nebraska earned income credit.`}`);
+    }
     lines[L.ptc] = credSum('ptc');
     // 2026 line 52: 10% of the federal adoption credit (Schedule 3 line 6c, or the amount entered when it is figured elsewhere).
     if (L.adoption)
@@ -356,12 +366,13 @@ function computeNe(ctx, rules) {
     other.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: L.estimated }));
     const otherTaxes = lines[L.useTax] > 0 ? [{ line: L.useTax, label: 'Nebraska and local use tax', amount: lines[L.useTax] }] : [];
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
+    const earnedIncomeWorksheetSteps = ctx.residency === 'resident' ? neEarnedIncomeWorksheetSteps(lines, L.eic, rules.eicRate) : [];
     const steps = [
         step('5', 'Federal adjusted gross income'), step('10', itemized ? 'Larger of the standard deduction and Nebraska itemized deductions' : 'Nebraska standard deduction'),
         step('12', 'Adjustments increasing federal AGI (Schedule I)'), step('13', 'Adjustments decreasing federal AGI (Schedule I)'),
         step('14', 'Nebraska taxable income'), step('15', 'Nebraska income tax'), step('16', 'Nebraska other tax'),
         step(L.exemption, 'Personal exemption credit'), step(L.nonrefTotal, 'Total nonrefundable credits'), step(L.taxAfter, 'Nebraska tax after nonrefundable credits'),
-        step(L.wh, 'Withheld (W-2)'), step(L.eic, 'Earned income credit'), step(L.paymentsTotal, 'Total payments and refundable credits'),
+        step(L.wh, 'Withheld (W-2)'), ...(earnedIncomeWorksheetSteps.length ? earnedIncomeWorksheetSteps : [step(L.eic, 'Earned income credit')]), step(L.paymentsTotal, 'Total payments and refundable credits'),
         step(L.useTax, 'Use tax'), step(L.due, 'Amount due'), step(L.overpayment, 'Overpayment'), step(L.refund, 'Refund'),
     ];
     return {
@@ -599,7 +610,7 @@ function computeNePartYear(ctx, rules) {
         step('III-4-x100000', 'Schedule III line 4: ratio (x 100,000)'), step('III-6', 'Schedule III line 6: tax less elderly and child care credits'),
         step('III-7', 'Schedule III line 7: personal exemption credit'), step('15', 'Nebraska income tax (Schedule III line 9)'),
         step('16', 'Nebraska other tax (Schedule III line 10)'), step(L.nonrefTotal, 'Total nonrefundable credits'), step(L.taxAfter, 'Nebraska tax after nonrefundable credits'),
-        step(L.wh, 'Withheld (W-2)'), step(L.eic, 'Earned income credit (Schedule III line 12)'), step(L.paymentsTotal, 'Total payments and refundable credits'),
+        step(L.wh, 'Withheld (W-2)'), ...(nr ? [] : neEarnedIncomeWorksheetSteps(lines, 'III-11', rules.eicRate)), step(L.eic, 'Earned income credit (Schedule III line 12)'), step(L.paymentsTotal, 'Total payments and refundable credits'),
         step(L.useTax, 'Use tax'), step(L.due, 'Amount due'), step(L.overpayment, 'Overpayment'), step(L.refund, 'Refund'),
     ];
     return {
@@ -613,6 +624,28 @@ function computeNePartYear(ctx, rules) {
         creditedStates: undefined,
         creditBase: { income: III['3'], tax: lines[L.taxAfter] },
     };
+}
+/** The Nebraska Earned Income Worksheet on the screen, for a return with a federal loss from an earlier year and a federal credit. */
+function neEarnedIncomeWorksheetSteps(linesOfNebraskaReturn, earnedIncomeCreditLine, earnedIncomeCreditRate) {
+    if (!linesOfNebraskaReturn['EIC-2'] || !linesOfNebraskaReturn['98'])
+        return [];
+    const isUnderLimit = linesOfNebraskaReturn['EIC-3'] < linesOfNebraskaReturn['EIC-limit'];
+    return [
+        {
+            line: '', label: 'Earned Income Worksheet line 3', amount: linesOfNebraskaReturn['EIC-3'],
+            formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: 'Earned income', amount: linesOfNebraskaReturn['EIC-1'] }, { label: 'Federal net operating loss deduction', amount: linesOfNebraskaReturn['EIC-2'] }] },
+        },
+        {
+            line: '', label: 'Room under the worksheet limit (no Nebraska credit unless above zero)', amount: linesOfNebraskaReturn['EIC-limit'] - linesOfNebraskaReturn['EIC-3'],
+            formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [{ label: 'Limit for your children and filing status', amount: linesOfNebraskaReturn['EIC-limit'] }, { label: 'Earned Income Worksheet line 3', amount: linesOfNebraskaReturn['EIC-3'] }] },
+        },
+        isUnderLimit
+            ? {
+                line: earnedIncomeCreditLine, label: 'Earned income credit', amount: dollars(linesOfNebraskaReturn['98'] * earnedIncomeCreditRate),
+                formulaOfAmount: { operationOnParts: 'mul', partsOfFormula: [{ label: 'Federal earned income credit', amount: linesOfNebraskaReturn['98'] }, { label: 'Nebraska rate', amount: earnedIncomeCreditRate, isRate: true }] },
+            }
+            : { line: earnedIncomeCreditLine, label: 'Earned income credit (none: the worksheet limit is reached)', amount: 0 },
+    ];
 }
 const SCHEDULE_I_TYPED = [
     ['collegeRecapture', 'Increase: Nebraska College Savings Program recapture'], ['enableRecapture', 'Increase: Nebraska Enable plan recapture'],
@@ -668,6 +701,7 @@ const PANELS = [
             { key: 'employerNestContributions', label: 'Employer contributions to your NEST account included in AGI', kind: 'money' },
             { key: 'enableContributions', label: 'Contributions to Nebraska Enable (ABLE) accounts', kind: 'money' },
             { key: 'lumpSumTax4972', label: 'Line 16a: federal tax on lump-sum distributions (Form 4972; blank: from the federal form)', kind: 'money' },
+            { key: 'eicNolDisqualified', label: 'Only when no loss from an earlier year is on your federal return: earned income plus a federal loss carryforward is over the Nebraska Earned Income Worksheet limit', kind: 'check' },
             { key: 'spouseExemptionMfs', label: 'Married filing separately: you can claim a personal exemption for your spouse (spouse boxes on line 2a count)', kind: 'check' },
             { key: 'federalAdoptionCredit', label: '2026 line 52: federal adoption credit', kind: 'money' },
         ],
@@ -730,15 +764,17 @@ export const NE = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: neTax(taxable, st.schedule, rules), deduction };
     },
-    // Nebraska has no reciprocal agreements: nonresidents report all Nebraska-source income on Schedule III.
     treatmentOfFederalLossAmounts: {
         // Schedule I line 7 adds the federal deduction back; the Nebraska loss is on line 24 (2024), 27 (2025) or 30 (2026
         // form). Neb. Rev. Stat. 77-2716(2).
         netOperatingLoss: {
             kind: 'left_out',
-            sentenceOnReturn: taxYearOfReturn => `Nebraska adds it back (Schedule I line 7) and allows its own loss (Form NOL, Schedule I line ${taxYearOfReturn < 2025 ? 24 : taxYearOfReturn < 2026 ? 27 : 30}), which this app does not figure: enter it under the Nebraska inputs.`,
+            addBackLine: { formLineName: 'Schedule I line 7', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ne-schedule-i', 'federalNol') },
+            sentenceOnReturn: contextOfReturn => `Nebraska adds it back (Schedule I line 7) and allows its own loss (Form NOL, Schedule I line ${contextOfReturn.year < 2025 ? 24 : contextOfReturn.year < 2026 ? 27 : 30}).`,
+            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ne-schedule-i', 'nebraskaNol') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Nebraska inputs.' },
         },
     },
+    // Nebraska has no reciprocal agreements: nonresidents report all Nebraska-source income on Schedule III.
     reciprocalWith: [],
     panels: PANELS,
 };

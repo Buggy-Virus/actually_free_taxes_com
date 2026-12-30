@@ -236,7 +236,16 @@
       "title": "Loss carried from an earlier year: limited to the part that lowered federal taxable income (line 1)",
       "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
       "authority": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the Form IL-1040, Schedule NR and Schedule CR instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
       "engineFile": "src/state-rules/il.ts",
       "engineAnchor": "amountOfFederalDeductionAllowed: contextOfReturn => federalNetOperatingLossUse(contextOfReturn.federal).partThatWasUsed,",
       "testFile": "coverage/cases/states/IL.json",

@@ -3731,7 +3731,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://revenue.iowa.gov/media/4435/download?inline",
-      "sourceNote": "Single, wages 60,000 in Iowa and 60,000 in North Carolina, and a loss of 10,000 of 2021 from a North Carolina business. Iowa adds it back (Schedule 1 line 10), so the income taxed by the other state is the whole 60,000 (IA 130 line 13). Line 14 is federal total income 110,000 and line 15 leaves the loss out of the modifications: line 16 = 110,000. (Read 2026-12-29.)",
+      "sourceNote": "Single, wages 60,000 in Iowa and 60,000 in North Carolina, and a loss of 10,000 of 2021 from a North Carolina business. Iowa adds it back (Schedule 1 line 10), so the income taxed by the other state is the whole 60,000 (IA 130 line 13). Line 14 is federal total income 110,000 and line 15 leaves the loss out of the modifications: line 16 = 110,000. Line 18 = (120,000 - 15,750) x 3.8% - 40 = 3,921.50, and line 19 = 2,139.00. The credit \"must not exceed the amount of the Iowa tax imposed on the same income\" (filing requirements; Iowa Code 422.8(1)(a)): Iowa taxes 120,000 of income, so the limit is 3,921.50 x 60,000 / 120,000 = 1,960.75, the credit of the same return without a loss. (Read 2026-12-30.)",
       "covers": [
         "IA.business_income.net_operating_loss",
         "IA.credit_other_states"
@@ -3778,7 +3778,160 @@
       },
       "expect": {
         "stateReturnsCalc.IA.lines.130-NC-13": 60000,
-        "stateReturnsCalc.IA.lines.130-NC-16": 110000
+        "stateReturnsCalc.IA.lines.130-NC-16": 110000,
+        "stateReturnsCalc.IA.lines.130-NC-19": 2139,
+        "stateReturnsCalc.IA.lines.130-NC-23": 1961
+      }
+    },
+    {
+      "id": "IA.2025.credit_other_state_with_loss_from_2023",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "Single, wages 60,000 in Iowa and 60,000 in North Carolina, and a loss of 10,000 of 2023 from a North Carolina business, which Iowa takes. IA 130 lines 1 to 12 have no line for a loss carryover, so line 13 is 60,000; line 14 is IA 1040 line 1, federal total income after the deduction, so line 16 is 110,000. Line 18 = (110,000 - 15,750) x 3.8% - 40 = 3,541.50; line 17 = 54.5455%; line 19 = 1,931.73. (Read 2026-12-30.)",
+      "covers": [
+        "IA.business_income.net_operating_loss",
+        "IA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2023,
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.130-NC-13": 60000,
+        "stateReturnsCalc.IA.lines.130-NC-16": 110000,
+        "stateReturnsCalc.IA.lines.130-NC-18": 3542,
+        "stateReturnsCalc.IA.lines.130-NC-19": 1932,
+        "stateReturnsCalc.IA.lines.130-NC-23": 1932
+      }
+    },
+    {
+      "id": "IA.2025.part_year_credit_other_state_with_net_operating_loss",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "Moved from Texas on July 1; wages of 40,000 from Texas, 40,000 from Iowa and, while a Iowa resident, 40,000 from North Carolina; a federal net operating loss deduction of 10,000 from a North Carolina business. IA 130 line 16 of a part-year resident is IA 126 line 13, and carryover losses \"should not be used\" there: 40,000 + 40,000 = 80,000. Line 13 has no line for the loss either: 40,000. (Read 2026-12-30.)",
+      "covers": [
+        "IA.business_income.net_operating_loss",
+        "IA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "IA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "periodId": 2,
+            "state": "NC"
+          },
+          {
+            "id": 2,
+            "item": "w2:3",
+            "periodId": 2,
+            "state": "NC"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.130-NC-13": 40000,
+        "stateReturnsCalc.IA.lines.130-NC-16": 80000,
+        "stateReturnsCalc.IA.lines.130-NC-17-x1000000": 500000
       }
     }
   ]

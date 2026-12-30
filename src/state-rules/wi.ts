@@ -28,7 +28,7 @@
  */
 import type { BracketDef, FilingStatus, PersonRole, StudentLoanCancellationReason, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, addsFederalAmountBesideTyped, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumLineForFiler, lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { Form4972ForParticipant } from '../form4972.js';
@@ -386,7 +386,7 @@ function figureWi(ctx: StateContext, rules: WiYearRules, claimRetirement67: bool
   F['lumpSumFigured'] = AD['6'] ? 0 : dollars(lumpSumTotal(ctx, wiLumpSumAddition, 'whole'));
   AD['6'] = AD['6'] || F['lumpSumFigured'];
   // Line 5: "Fill in the amount of the federal net operating loss deduction from line 8a of federal Schedule 1".
-  AD['5'] = dollars(federalNetOperatingLossAddBack(ctx, notes, AD['5'], 'Schedule AD line 5'));
+  AD['5'] = dollars(federalNetOperatingLossAddBack(ctx));
 
   // ---- Schedule WD: Wisconsin capital gain or loss (30% exclusion of net long-term gain, 60% for farm assets; loss limit
   // $3,000 / $1,500), and the Part IV adjustment against federal line 7.
@@ -1191,7 +1191,9 @@ export const WI: StateModule<WiYearRules> = {
     // Schedule SB line 23 or Schedule M.
     netOperatingLoss: {
       kind: 'left_out',
-      sentenceOnReturn: () => 'Wisconsin adds it back and allows its own loss (Schedule SB line 23, or Schedule M of Form 1NPR), which this app does not figure: enter it under the Wisconsin inputs. The federal limit on business losses does not apply in Wisconsin, so an excess business loss that your federal return carried forward was already deducted in Wisconsin in the year it arose: do not count it again.',
+      addBackLine: { formLineName: 'Schedule AD line 5', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'wi-schedule-ad', '5') },
+      sentenceOnReturn: () => 'Wisconsin adds it back and allows its own loss (Schedule SB line 23, or Schedule M of Form 1NPR). The federal limit on business losses does not apply in Wisconsin, so an excess business loss that your federal return carried forward was already deducted in Wisconsin in the year it arose: do not count it again.',
+      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'wi-schedule-sb', '23') > 0, sentenceAskingForLoss: 'This app does not figure the Wisconsin loss: enter it under the Wisconsin inputs.' },
     },
     // "The excess business loss limitation does not apply for Wisconsin" (Schedule I instructions); figureWi adds the note.
     excessBusinessLoss: { kind: 'left_out' },

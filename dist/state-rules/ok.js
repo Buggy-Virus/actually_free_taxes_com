@@ -1,4 +1,4 @@
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumForms, lumpSumTaxedAmount, lumpSumTotal, shareOfLumpSumReceivedAsResident } from './lump-sum-distribution.js';
 import { eicFromTable, eicParams } from '../family-credits.js';
@@ -171,7 +171,7 @@ function computeOk(ctx, rules) {
     // "Lump-sum distributions not included in the Federal AGI shall be added to the Federal AGI."
     B['3'] = B['3'] || dollars(lumpSumTotal(ctx, lumpSumTaxedAmount, 'whole'));
     // "The federal NOL(s) shall be added on Schedule 511-B, line 4" (511 packet).
-    B['4'] = dollars(federalNetOperatingLossAddBack(ctx, notes, B['4'], 'Schedule 511-B line 4'));
+    B['4'] = dollars(federalNetOperatingLossAddBack(ctx));
     B['10'] = Object.keys(B).filter(k => k !== '10').reduce((s, k) => s + B[k], 0);
     lines['6'] = B['10'];
     lines['7'] = lines['5'] + lines['6'];
@@ -843,7 +843,9 @@ export const OK = {
         // (511-NR-B line 9).
         netOperatingLoss: {
             kind: 'left_out',
-            sentenceOnReturn: () => 'Oklahoma adds it back (Schedule 511-B line 4, or 511-NR-A line 3) and allows its own loss (Schedule 511-A line 9, or 511-NR-B line 9), which this app does not figure: enter it under the Oklahoma inputs.',
+            addBackLine: { formLineName: 'Schedule 511-B line 4', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ok-schedules', 'B4') },
+            sentenceOnReturn: () => 'Oklahoma adds it back (Schedule 511-B line 4, or 511-NR-A line 3) and allows its own loss (Schedule 511-A line 9, or 511-NR-B line 9).',
+            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ok-schedules', 'A9') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the Oklahoma inputs.' },
         },
     },
     reciprocalWith: [],

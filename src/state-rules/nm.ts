@@ -35,7 +35,7 @@ import { businessNetProfits } from './business-profit.js';
 import type { BracketDef, FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
-import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
+import { amountTypedOnFormLine, bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
 import { federalNetOperatingLossAddBack } from './net-operating-loss.js';
 import { lumpSumTaxedAmount, lumpSumTotal } from './lump-sum-distribution.js';
 import { canceledDebtLeftOutExceptInBankruptcy, ofBothPeople } from './canceled-debt.js';
@@ -324,7 +324,7 @@ function computeNm(ctx: StateContext, rules: NmYearRules): StateComputation {
   // ---- PIT-ADJ lines 1-6: additions.
   const nmBondShare = pos(facts.nmBondInterest);
   ADJ['1'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0) + pos(facts.otherExemptInterest));
-  ADJ['2'] = dollars(federalNetOperatingLossAddBack(ctx, notes, typedSum('ADJ2'), 'PIT-ADJ line 2'));
+  ADJ['2'] = dollars(federalNetOperatingLossAddBack(ctx));
   ADJ['3'] = typedSum('ADJ3');
   ADJ['4'] = typedSum('ADJ4');
   ADJ['5'] = typedSum('ADJ5');
@@ -921,7 +921,9 @@ export const NM: StateModule<NmYearRules> = {
     // operating loss carryforward".
     netOperatingLoss: {
       kind: 'left_out',
-      sentenceOnReturn: () => 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8, RPD-41369), which this app does not figure: enter it under the New Mexico inputs.',
+      addBackLine: { formLineName: 'PIT-ADJ line 2', amountTypedByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'nm-schedules', 'ADJ2') },
+      sentenceOnReturn: () => 'New Mexico adds it back (PIT-ADJ line 2) and allows its own loss (line 8, RPD-41369).',
+      ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'nm-schedules', 'ADJ8') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under the New Mexico inputs.' },
     },
   },
   reciprocalWith: [], // New Mexico has no reciprocal agreements

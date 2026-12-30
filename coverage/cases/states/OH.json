@@ -4714,6 +4714,120 @@
         "stateReturnsCalc.OH.lines.1": 100000,
         "stateReturnsCalc.OH.lines.3": 95000
       }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_not_allowed_with_loss_carryforward_only",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 10,000 and a loss of 5,000 from 2022. Federal taxable income is 0, so none of the loss is deducted and all of it is carried forward. The deduction of 5,000 for earlier depreciation add-backs \"cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\": Ohio AGI is 10,000, not 5,000. (Read 2026-12-30.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 10000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2022,
+              "amount": 5000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 10000,
+        "stateReturnsCalc.OH.lines.3": 10000
+      }
+    },
+    {
+      "id": "OH.2025.depreciation_deduction_not_allowed_in_year_that_makes_a_loss",
+      "jurisdiction": "OH",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "Single, wages 20,000 and a business loss of 100,000, so this year makes a federal net operating loss of 80,000. The deduction of 5,000 for earlier depreciation add-backs \"cannot be claimed in any tax year with a federal NOL\": Ohio AGI is 20,000 - 100,000 = -80,000, not -85,000. (Read 2026-12-30.)",
+      "covers": [
+        "OH.business_income.net_operating_loss"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "expenses": {
+                "supplies": 100000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "27",
+                "amount": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": -80000,
+        "stateReturnsCalc.OH.lines.3": -80000
+      }
     }
   ]
 }

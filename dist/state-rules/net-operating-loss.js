@@ -3,67 +3,112 @@
  * the notes the modules share. What a state does with the deduction is on its module
  * (`treatmentOfFederalLossAmounts.netOperatingLoss`).
  */
-import { adjustedGrossIncomeWithoutFloor, federalAdjustedGrossIncomeOnForm } from '../form172.js';
+import { adjustedGrossIncomeWithoutFloor, computeNetOperatingLossOfYear, federalAdjustedGrossIncomeOnForm } from '../form172.js';
 import { dollars, num, pos, r2 } from './common.js';
 import { NET_OPERATING_LOSS_ITEM } from './residency.js';
 /** The federal deduction on Schedule 1 line 8a, as a positive number. */
 export const federalNetOperatingLossDeduction = (federalResultOfYear) => pos(-num(federalResultOfYear.schedule1Lines?.['8a']));
-/** The share of the federal deduction a state takes, from 0 to 1, by its module's statement: the one place that decides it. */
-export function shareOfFederalNetOperatingLossAllowed(stateReturnContext) {
+/**
+ * The net operating loss of this tax year itself (Form 172 Part I), 0 for none. The federal result gets it only after the state
+ * returns are figured, so a module that needs it has it figured here from the same lines.
+ */
+export function netOperatingLossOfThisYear(stateReturnContext) {
+    const federalResultOfYear = stateReturnContext.federal;
+    return pos(computeNetOperatingLossOfYear({
+        result: federalResultOfYear, facts: stateReturnContext.input.otherIncome?.form172Facts,
+        filesSeparately: stateReturnContext.input.filingStatus === 'married_separate', nonbusinessK1Amounts: federalResultOfYear.nonbusinessK1Amounts || [],
+    })?.netOperatingLoss);
+}
+/**
+ * The part of the federal deduction that stays in the state's income, by its module's statement: the one place that decides
+ * it. A state that adds the deduction back adds what the filer typed for it, so on a resident return a smaller typed amount
+ * leaves the rest of the deduction in the income, and the credit for another state's tax counts that rest too. The state's
+ * column of a part-year or nonresident return never held the deduction.
+ */
+export function federalNetOperatingLossAllowed(stateReturnContext) {
     const treatmentOfDeduction = stateReturnContext.treatmentOfFederalLossAmounts?.netOperatingLoss;
-    if (treatmentOfDeduction?.kind === 'left_out')
-        return 0;
     const federalLossDeduction = federalNetOperatingLossDeduction(stateReturnContext.federal);
-    if (treatmentOfDeduction?.kind !== 'part_allowed' || !federalLossDeduction)
-        return 1;
-    return Math.min(1, pos(treatmentOfDeduction.amountOfFederalDeductionAllowed(stateReturnContext)) / federalLossDeduction);
+    if (treatmentOfDeduction?.kind === 'part_allowed')
+        return Math.min(federalLossDeduction, pos(treatmentOfDeduction.amountOfFederalDeductionAllowed(stateReturnContext)));
+    if (treatmentOfDeduction?.kind !== 'left_out')
+        return federalLossDeduction;
+    const amountTypedByFiler = stateReturnContext.residency === 'resident' ? pos(treatmentOfDeduction.addBackLine?.amountTypedByFiler(stateReturnContext)) : 0;
+    return amountTypedByFiler ? pos(federalLossDeduction - amountTypedByFiler) : 0;
+}
+/** Whether the income this return compares between states leaves the deduction out (Iowa's Form IA 126 is one that does). */
+export const comparedIncomeLeavesDeductionOut = (stateReturnContext) => !!stateReturnContext.treatmentOfFederalLossAmounts?.netOperatingLoss.comparedIncomeWithoutDeduction?.residencyOfReturns.includes(stateReturnContext.residency);
+/**
+ * What stays of a part of the deduction that belongs to the state or is taxed by two states (negative amounts, as on
+ * Schedule 1 line 8a). Where the state refuses the part from outside it, that part is not in `partOfDeduction` to begin
+ * with, so the allowed amount is only a limit; otherwise each part keeps the allowed share.
+ */
+export function partOfNetOperatingLossAllowed(partOfDeduction, stateReturnContext) {
+    const federalLossDeduction = federalNetOperatingLossDeduction(stateReturnContext.federal);
+    if (!federalLossDeduction)
+        return partOfDeduction;
+    if (comparedIncomeLeavesDeductionOut(stateReturnContext))
+        return 0;
+    const treatmentOfDeduction = stateReturnContext.treatmentOfFederalLossAmounts?.netOperatingLoss;
+    const allowedPartOfDeduction = federalNetOperatingLossAllowed(stateReturnContext);
+    if (treatmentOfDeduction?.kind === 'part_allowed' && treatmentOfDeduction.isPartNotAllowedFromOutsideState)
+        return Math.max(partOfDeduction, -allowedPartOfDeduction);
+    return r2(partOfDeduction * allowedPartOfDeduction / federalLossDeduction);
 }
 const wholeDollarsText = (amountInDollars) => `$${dollars(amountInDollars).toLocaleString('en-US')}`;
+/** What a return says where the state leaves the deduction out: the add-back that was used, and the state's own loss. */
+function noteOfDeductionLeftOut(stateReturnContext, addBackLine, sentencesOfState) {
+    const federalLossDeduction = federalNetOperatingLossDeduction(stateReturnContext.federal);
+    const nameOfDeduction = `Your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)}`;
+    const amountTypedByFiler = pos(addBackLine?.amountTypedByFiler(stateReturnContext));
+    const isOtherAmountTyped = !!addBackLine && amountTypedByFiler > 0 && dollars(amountTypedByFiler) !== dollars(federalLossDeduction);
+    if (!isOtherAmountTyped) {
+        const alreadyTypedElsewhere = addBackLine && !amountTypedByFiler && stateReturnContext.residency === 'resident' ? `It is added back on ${addBackLine.formLineName}: if you already typed it with other additions, take it out there.` : '';
+        return [`${nameOfDeduction} is not part of your income on this return.`, sentencesOfState, alreadyTypedElsewhere].filter(Boolean).join(' ');
+    }
+    const howToAddBackAll = addBackLine.sentenceOnOtherAmount || 'Delete the typed amount to have the federal deduction added back.';
+    const amountsOnLine = `${addBackLine.formLineName} adds back the ${wholeDollarsText(amountTypedByFiler)} you typed, not your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)}`;
+    if (amountTypedByFiler > federalLossDeduction)
+        return [`${amountsOnLine}.`, howToAddBackAll, sentencesOfState].filter(Boolean).join(' ');
+    const amountLeftInIncome = wholeDollarsText(federalLossDeduction - amountTypedByFiler);
+    // Before federal AGI could be below zero, only the part of the loss that brought it to zero had to be added back.
+    const incomeTooLow = federalAdjustedGrossIncomeOnForm(stateReturnContext.federal) < 0
+        ? 'Your federal adjusted gross income is below zero on this return, so the whole loss belongs on this line: the smaller amount makes your state income too low.'
+        : 'This state allows none of it, so your state income is too low unless you have a reason for the smaller amount.';
+    return [`${amountsOnLine}, so the other ${amountLeftInIncome} still lowers your income on this return.`, incomeTooLow, howToAddBackAll, sentencesOfState].filter(Boolean).join(' ');
+}
 /** What a return with a federal net operating loss deduction says about it, from the module's statement. */
 export function netOperatingLossNote(stateReturnContext, treatmentOfDeduction) {
     const federalLossDeduction = federalNetOperatingLossDeduction(stateReturnContext.federal);
     if (!federalLossDeduction || !treatmentOfDeduction)
         return null;
     const nameOfDeduction = `Your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)}`;
-    const taxYearOfReturn = stateReturnContext.year;
+    const ownLossOfState = treatmentOfDeduction.ownLossOfState;
+    const sentencesOfState = [treatmentOfDeduction.sentenceOnReturn?.(stateReturnContext), ownLossOfState && !ownLossOfState.isEnteredByFiler(stateReturnContext) ? ownLossOfState.sentenceAskingForLoss : ''].filter(Boolean).join(' ');
     if (treatmentOfDeduction.kind === 'left_out')
-        return `${nameOfDeduction} is not part of your income on this return. ${treatmentOfDeduction.sentenceOnReturn(taxYearOfReturn)}`;
+        return noteOfDeductionLeftOut(stateReturnContext, treatmentOfDeduction.addBackLine, sentencesOfState);
     const incomeSplitOfReturn = stateReturnContext.partYear || stateReturnContext.nonresident;
-    const sentenceOfState = treatmentOfDeduction.sentenceOnReturn?.(taxYearOfReturn) || '';
     if (incomeSplitOfReturn) {
         const notInSplit = `${nameOfDeduction} is not in this state's part of your income.`;
-        if (treatmentOfDeduction.sentenceWhereSplitLeavesDeductionOut)
-            return [notInSplit, treatmentOfDeduction.sentenceWhereSplitLeavesDeductionOut, sentenceOfState].filter(Boolean).join(' ');
+        if (comparedIncomeLeavesDeductionOut(stateReturnContext))
+            return [notInSplit, treatmentOfDeduction.comparedIncomeWithoutDeduction.sentenceOnReturn, sentencesOfState].filter(Boolean).join(' ');
         const isAssignedToState = incomeSplitOfReturn.items.some(incomeItem => incomeItem.ref === NET_OPERATING_LOSS_ITEM && incomeItem.parts.length > 0);
         if (!isAssignedToState)
-            return [notInSplit, 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".', sentenceOfState].filter(Boolean).join(' ');
+            return [notInSplit, 'It counts here only if the loss arose while you lived in this state or from sources in it: say so in the income list under "Moved During the Year?".', sentencesOfState].filter(Boolean).join(' ');
     }
-    if (treatmentOfDeduction.kind === 'part_allowed') {
-        const allowedPartOfDeduction = r2(federalLossDeduction * shareOfFederalNetOperatingLossAllowed(stateReturnContext));
-        if (allowedPartOfDeduction < federalLossDeduction)
-            return `This state takes ${wholeDollarsText(allowedPartOfDeduction)} of your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)}. ${sentenceOfState}`;
-    }
-    return sentenceOfState ? `${nameOfDeduction} lowers your income on this return too. ${sentenceOfState}` : null;
+    const allowedPartOfDeduction = federalNetOperatingLossAllowed(stateReturnContext);
+    if (allowedPartOfDeduction < federalLossDeduction)
+        return [`This state takes ${wholeDollarsText(allowedPartOfDeduction)} of your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)}.`, sentencesOfState].filter(Boolean).join(' ');
+    return sentencesOfState ? `${nameOfDeduction} lowers your income on this return too. ${sentencesOfState}` : null;
 }
 /**
  * The federal net operating loss deduction (Schedule 1 line 8a) that a state adds back on a line of its own. An amount
- * typed for that line wins; without one, the federal deduction is added. `notes` gets a line saying which was used; what the
- * state allows in its place is in the module's statement, which the engine puts on the return.
+ * typed for that line wins; without one, the federal deduction is added. The return's one note on the deduction
+ * (`netOperatingLossNote`) says which was used.
  */
-export function federalNetOperatingLossAddBack(stateReturnContext, notesOnReturn, amountTypedByFiler, formLineName) {
-    const federalLossDeduction = federalNetOperatingLossDeduction(stateReturnContext.federal);
-    if (amountTypedByFiler > 0) {
-        if (federalLossDeduction && dollars(amountTypedByFiler) !== dollars(federalLossDeduction))
-            notesOnReturn.push(`${formLineName}: the ${wholeDollarsText(amountTypedByFiler)} you typed is added back, not your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)} (Schedule 1 line 8a). Delete the typed amount to use the federal one.`);
-        // The starting line is the federal AGI below zero: a typed add-back of only the part of the loss that
-        // was used would leave out the rest.
-        if (dollars(amountTypedByFiler) < dollars(federalLossDeduction) && federalAdjustedGrossIncomeOnForm(stateReturnContext.federal) < 0)
-            notesOnReturn.push(`${formLineName}: your federal adjusted gross income is below zero on this return, so the whole loss of ${wholeDollarsText(federalLossDeduction)} belongs on this line. The smaller amount you typed makes your state income too low.`);
-        return amountTypedByFiler;
-    }
-    if (federalLossDeduction && stateReturnContext.residency === 'resident')
-        notesOnReturn.push(`${formLineName}: your federal net operating loss deduction of ${wholeDollarsText(federalLossDeduction)} is added back. If you already typed it with other additions, take it out there.`);
-    return federalLossDeduction;
+export function federalNetOperatingLossAddBack(stateReturnContext) {
+    const treatmentOfDeduction = stateReturnContext.treatmentOfFederalLossAmounts?.netOperatingLoss;
+    const amountTypedByFiler = treatmentOfDeduction?.kind === 'left_out' ? pos(treatmentOfDeduction.addBackLine?.amountTypedByFiler(stateReturnContext)) : 0;
+    return amountTypedByFiler || federalNetOperatingLossDeduction(stateReturnContext.federal);
 }
 /**
  * How much of the federal net operating loss deduction the federal return used. Losses from before 2018 have no 80%

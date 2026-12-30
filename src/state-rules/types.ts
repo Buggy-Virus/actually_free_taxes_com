@@ -10,7 +10,7 @@
  * the StateReturnCalculation the rest of the app reads. Guide for state sessions: docs/state_module_guide.md.
  */
 import type {
-  FilingStatus, IncomeSourceType, PanelSectionCategory, PanelSize, PersonRole, StatePanelItem, StateReturnCalculation,
+  FilingStatus, IncomeSourceType, PanelSectionCategory, PanelSize, PersonRole, StateLineFormula, StatePanelItem, StateReturnCalculation,
   TaxAppState, TaxCalculationSummary, TaxYear,
 } from '../types.js';
 import type { AllocatedItem, NonresidentInfo, PartYearInfo, ResidencyPlan } from './residency.js';
@@ -173,6 +173,15 @@ export type StateTreatmentOfFederalLossAmount =
   | { kind: 'own_amount'; amountInStateIncome: (stateReturnContext: StateContext) => number }
   | { kind: 'own_rule_not_figured'; fromTaxYear: TaxYear; sentenceOnReturn: string };
 
+/** The form line on which a state adds the federal net operating loss deduction back, when the filer can type it. */
+export interface NetOperatingLossAddBackLine {
+  formLineName: string;
+  /** What the filer typed there, 0 for nothing. It wins over the federal deduction. */
+  amountTypedByFiler: (stateReturnContext: StateContext) => number;
+  /** What to do when the typed amount isn't the deduction, where that isn't "delete it". */
+  sentenceOnOtherAmount?: string;
+}
+
 /**
  * What a state does with the federal net operating loss deduction, a loss carried from an earlier year (Schedule 1 line
  * 8a). Every state with an income tax says which, because the states differ and none is the usual case.
@@ -181,12 +190,26 @@ export type StateTreatmentOfFederalLossAmount =
  * - 'left_out': none of it counts. The state allows no carryover, or a loss of its own that the filer enters.
  */
 export type StateTreatmentOfNetOperatingLoss = (
-  | { kind: 'follows_federal'; sentenceOnReturn?: (taxYearOfReturn: TaxYear) => string }
-  | { kind: 'part_allowed'; amountOfFederalDeductionAllowed: (stateReturnContext: StateContext) => number; sentenceOnReturn: (taxYearOfReturn: TaxYear) => string }
-  | { kind: 'left_out'; sentenceOnReturn: (taxYearOfReturn: TaxYear) => string }
+  | { kind: 'follows_federal'; sentenceOnReturn?: (stateReturnContext: StateContext) => string }
+  | {
+    kind: 'part_allowed';
+    amountOfFederalDeductionAllowed: (stateReturnContext: StateContext) => number;
+    /**
+     * Set where the part not allowed is the part from outside the state. The state's column of a part-year or nonresident
+     * return then holds no more than the allowed amount; elsewhere it holds the allowed share of what is in it.
+     */
+    isPartNotAllowedFromOutsideState?: boolean;
+    sentenceOnReturn: (stateReturnContext: StateContext) => string;
+  }
+  | { kind: 'left_out'; addBackLine?: NetOperatingLossAddBackLine; sentenceOnReturn: (stateReturnContext: StateContext) => string }
 ) & {
-  /** Set where the form's part-year and nonresident columns leave the deduction out although the state takes it. */
-  sentenceWhereSplitLeavesDeductionOut?: string;
+  /**
+   * Set where the form leaves the deduction out of the income it compares between states, although the state takes it:
+   * the state's column of a part-year or nonresident return, and the income that the credit for another state's tax counts.
+   */
+  comparedIncomeWithoutDeduction?: { residencyOfReturns: StateContext['residency'][]; sentenceOnReturn: string };
+  /** The state's own loss from an earlier year, which the filer enters. The return asks for it only until it is entered. */
+  ownLossOfState?: { isEnteredByFiler: (stateReturnContext: StateContext) => boolean; sentenceAskingForLoss: string };
 };
 
 /** The federal loss amounts a state can treat in its own way. */
@@ -205,6 +228,8 @@ export interface StateLine {
   amount: number;
   /** DOM ids of the inputs the amount comes from. */
   sourceIds?: string[];
+  /** How the amount was worked out, shown in general form and with the filer's numbers. Without it only the amount is shown. */
+  formulaOfAmount?: StateLineFormula;
 }
 
 /** A credit claimed on the state return. The engine limits nonrefundable credits, in the order given, to the tax. */

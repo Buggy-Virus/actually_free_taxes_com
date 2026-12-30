@@ -5,7 +5,7 @@
  */
 import { r2 } from './common.js';
 import { statePartOfExcessBusinessLoss } from './excess-business-loss.js';
-import { shareOfFederalNetOperatingLossAllowed } from './net-operating-loss.js';
+import { partOfNetOperatingLossAllowed } from './net-operating-loss.js';
 import { ALLOCATION_LINES, incomeSourcedWhileResident, shareOfExcessBusinessLossTaxedByBoth } from './residency.js';
 /** Total income and adjusted gross income (lines '9' and '11') from the lines above them. */
 const totalsOfIncomeLines = (amountOfLine) => {
@@ -18,8 +18,8 @@ export function incomeSplitWithStateLossRules(incomeSplitOfState, stateReturnCon
     const splitOfAdjustment = incomeSplitOfState.lines['s1-8p'];
     if (!splitOfDeduction?.federal && !splitOfAdjustment?.federal)
         return incomeSplitOfState;
-    const leavesDeductionOut = !!stateReturnContext.treatmentOfFederalLossAmounts?.netOperatingLoss?.sentenceWhereSplitLeavesDeductionOut;
-    const shareOfDeductionAllowed = leavesDeductionOut ? 0 : shareOfFederalNetOperatingLossAllowed(stateReturnContext);
+    const allowedInStateColumn = partOfNetOperatingLossAllowed(splitOfDeduction.state, stateReturnContext);
+    const shareOfDeductionAllowed = splitOfDeduction.state ? allowedInStateColumn / splitOfDeduction.state : 0;
     const linesWithStateRule = { ...incomeSplitOfState.lines };
     ['s1-8a', 's1-8p', '9', '11'].forEach(incomeLineKey => { linesWithStateRule[incomeLineKey] = { ...linesWithStateRule[incomeLineKey] }; });
     ['resident', 'sourced', 'state'].forEach(partOfLine => {
@@ -40,7 +40,7 @@ export function incomeTaxedByHomeAndSourceState(stateReturnContext, stateOfResid
     const federalAmountsByLine = incomeSourcedWhileResident(incomeItemsOfYear, stateReturnContext.federal, stateOfResidence, stateOfSource);
     const amountsOfState = {
         ...federalAmountsByLine,
-        's1-8a': r2(federalAmountsByLine['s1-8a'] * shareOfFederalNetOperatingLossAllowed(stateReturnContext)),
+        's1-8a': partOfNetOperatingLossAllowed(federalAmountsByLine['s1-8a'], stateReturnContext),
         's1-8p': statePartOfExcessBusinessLoss(federalAmountsByLine['s1-8p'], stateReturnContext, shareOfExcessBusinessLossTaxedByBoth(incomeItemsOfYear, stateOfResidence, stateOfSource)),
     };
     const totalsOfState = totalsOfIncomeLines(incomeLineKey => amountsOfState[incomeLineKey]);

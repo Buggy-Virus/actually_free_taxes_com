@@ -488,6 +488,29 @@ function comparePairs(names: string[]): PairResult {
   return { failures, seen: Array.from(seen), compared };
 }
 
+/**
+ * Nebraska's Earned Income Worksheet: a box the filer checked in older drafts, or the federal net operating loss deduction from
+ * which it is figured now. The loss also changes the federal return, so only the credit is compared: neither form allows it,
+ * the figured answer wins over the box, and a return with neither has the credit.
+ */
+function nebraskaWorksheetFailures(): string[] {
+  const nebraskaCreditOf = (isBoxChecked: boolean, lossDeductionAmount: number): number => {
+    const nebraskaStateReturn = calculateTaxes(makeState({
+      year: 2025, filingStatus: 'head_of_household', residentState: 'NE', w2s: [{ box1: 40000, states: [{ state: 'NE', stateWages: 40000 }] }],
+      dependents: { childrenCount: 0, list: [{ id: 1, name: 'Child', dateOfBirth: `${SOME_CHILD_BORN}-01-01`, relationship: 'son_daughter', monthsLivedWithYou: 12, idType: 'ssn' }] },
+      otherIncome: { otherIncomeItems: lossDeductionAmount ? [{ id: 1, line: '8a', amount: lossDeductionAmount }] : [] } as unknown as OtherIncomeInput,
+      statePanels: isBoxChecked ? [{ id: 1, state: 'NE', section: 'adjustments', itemKey: 'ne-facts', amount: 0, rows: [{ id: 1, eicNolDisqualified: true }] }] : [],
+    })).stateReturnsCalc.find(stateReturn => stateReturn.state === 'NE');
+    return nebraskaStateReturn?.credits?.find(creditOnReturn => creditOnReturn.id === 'eic')?.allowed || 0;
+  };
+  const LOSS_OVER_THE_LIMIT = 12000;
+  const LOSS_UNDER_THE_LIMIT = 1000;
+  return ([
+    ['the box alone allows a credit', nebraskaCreditOf(true, 0) !== 0], ['a loss over the limit allows a credit', nebraskaCreditOf(false, LOSS_OVER_THE_LIMIT) !== 0],
+    ['the box wins over a figured loss under the limit', nebraskaCreditOf(true, LOSS_UNDER_THE_LIMIT) === 0], ['no credit without the box and without a loss', nebraskaCreditOf(false, 0) === 0],
+  ] as [string, boolean][]).filter(([, isWrong]) => isWrong).map(([whatIsWrong]) => `Nebraska Earned Income Worksheet, box of older drafts / figured from line 8a: ${whatIsWrong}`);
+}
+
 /** The pairs are shared out over the processor's cores, as they take several minutes one after another. */
 async function run(): Promise<void> {
   const workerCount = Math.max(1, Math.min(pairs.length, cpus().length));
@@ -497,7 +520,8 @@ async function run(): Promise<void> {
     worker.on('error', reject);
     worker.on('exit', code => { if (code) reject(new Error(`A comparison thread stopped with code ${code}`)); });
   })));
-  const failures = results.flatMap(r => r.failures);
+  await loadAllRateTables();
+  const failures = results.flatMap(r => r.failures).concat(nebraskaWorksheetFailures());
   const seen = new Set(results.flatMap(r => r.seen));
   const compared = results.reduce((sum, r) => sum + r.compared, 0);
   EXPECTED_DIFFERENCES.filter(e => pairs.some(p => p.name === e.pair) && !seen.has(`${e.pair}|${e.returnId}`)).forEach(e => failures.push(`EXPECTED_DIFFERENCES has "${e.pair}" for ${e.returnId}, but the two forms now agree: remove the entry.`));

@@ -762,7 +762,6 @@ export const VT = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: vtScheduleTax(taxable, s, rules), deduction };
     },
-    // Vermont has no reciprocal agreements.
     treatmentOfFederalLossAmounts: {
         // 32 V.S.A. 5811(21)(A)(iii) and (iv): the part of the loss that came from bonus depreciation or section 174A is
         // added back.
@@ -771,6 +770,7 @@ export const VT = {
             sentenceOnReturn: () => 'Vermont adds back the part of the loss that came from federal bonus depreciation (Schedule IN-112 line 4) or, for a larger business, from research costs: enter that part under the Vermont inputs.',
         },
     },
+    // Vermont has no reciprocal agreements.
     reciprocalWith: [],
     panels: PANELS,
 };

@@ -1,5 +1,5 @@
 import { capitalGainsFromOtherFormsByTerm } from '../income-docs.js';
-import { retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
+import { amountTypedOnFormLine, retirementDistributionsWithCorrective, form4797Amounts, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, typedOtherIncomeOfPerson } from './common.js';
 import { lumpSumAveragingTax, lumpSumTotal, taxByRateSchedule } from './lump-sum-distribution.js';
 import { employeeBusinessExpensesByPerson } from './employee-business-expenses.js';
 import { mainHomeDebtLeftOutOnlyAsSuch, ofBothPeople, shareOfDebtNotOnFederalReturn, studentLoanDebtLeftOutFederally } from './canceled-debt.js';
@@ -1348,15 +1348,16 @@ export const AR = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: arTableTax(taxable, rules), deduction };
     },
-    // Booklet: Arkansas has no reciprocal agreements (the Texarkana exemption is AR1000ADJ line 1).
     treatmentOfFederalLossAmounts: {
         // AR-OI instructions (2024 line 12, 2025 line 13): Arkansas deducts its own loss, from Form AR1000NOL; carrybacks
         // are not allowed.
         netOperatingLoss: {
             kind: 'left_out',
-            sentenceOnReturn: taxYearOfReturn => `Arkansas allows its own loss from an earlier year (AR-OI line ${taxYearOfReturn < 2025 ? 12 : 13}, Form AR1000NOL), which this app does not figure: enter it under Arkansas other income (AR-OI), "Arkansas net operating loss".`,
+            sentenceOnReturn: contextOfReturn => `Arkansas allows its own loss from an earlier year (AR-OI line ${contextOfReturn.year < 2025 ? 12 : 13}, Form AR1000NOL).`,
+            ownLossOfState: { isEnteredByFiler: contextOfReturn => amountTypedOnFormLine(contextOfReturn, 'ar-oi', '13') > 0, sentenceAskingForLoss: 'This app does not figure that loss: enter it under Arkansas other income (AR-OI), "Arkansas net operating loss".' },
         },
     },
+    // Booklet: Arkansas has no reciprocal agreements (the Texarkana exemption is AR1000ADJ line 1).
     reciprocalWith: [],
     panels: PANELS,
 };

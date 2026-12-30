@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
-| States + DC | 3793 | 22 | 185 | 405 | 3181 | 340 | 15 |
+| States + DC | 3808 | 22 | 185 | 405 | 3196 | 332 | 15 |
 | Local | 212 | 0 | 19 | 5 | 188 | 9 | 0 |
-| All | 5111 | 22 | 468 | 452 | 4169 | 608 | 20 |
+| All | 5126 | 22 | 468 | 452 | 4184 | 600 | 20 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 1337 | 6 | 141 | 196 | 994 |
-| 2025 | 2714 | 8 | 265 | 208 | 2233 |
+| 2025 | 2729 | 8 | 265 | 208 | 2248 |
 | 2026 | 1060 | 8 | 62 | 48 | 942 |
 
 ## By jurisdiction
@@ -30,10 +30,10 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Federal | 1123 | 0 | 264 | 42 | 817 | 259 | 5 |
 | Alabama (AL) | 82 | 0 | 0 | 12 | 70 | 1 | 0 |
 | Alaska (AK) | 4 | 0 | 0 | 0 | 4 | 2 | 1 |
-| Arizona (AZ) | 74 | 0 | 6 | 3 | 65 | 10 | 0 |
+| Arizona (AZ) | 76 | 0 | 6 | 3 | 67 | 9 | 0 |
 | Arkansas (AR) | 120 | 0 | 6 | 18 | 96 | 2 | 0 |
 | California (CA) | 134 | 0 | 3 | 24 | 107 | 5 | 1 |
-| Colorado (CO) | 91 | 0 | 0 | 10 | 81 | 8 | 0 |
+| Colorado (CO) | 92 | 0 | 0 | 10 | 82 | 7 | 0 |
 | Connecticut (CT) | 110 | 0 | 19 | 20 | 71 | 11 | 0 |
 | Delaware (DE) | 79 | 0 | 7 | 4 | 68 | 11 | 0 |
 | District of Columbia (DC) | 66 | 0 | 2 | 10 | 54 | 7 | 0 |
@@ -41,9 +41,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Georgia (GA) | 93 | 0 | 2 | 0 | 91 | 5 | 0 |
 | Hawaii (HI) | 126 | 0 | 5 | 8 | 113 | 5 | 0 |
 | Idaho (ID) | 67 | 0 | 0 | 0 | 67 | 7 | 0 |
-| Illinois (IL) | 108 | 19 | 0 | 0 | 89 | 6 | 0 |
+| Illinois (IL) | 108 | 19 | 0 | 0 | 89 | 5 | 0 |
 | Indiana (IN) | 99 | 0 | 22 | 8 | 69 | 4 | 0 |
-| Iowa (IA) | 72 | 0 | 5 | 1 | 66 | 8 | 0 |
+| Iowa (IA) | 74 | 0 | 5 | 1 | 68 | 8 | 0 |
 | Kansas (KS) | 67 | 0 | 2 | 18 | 47 | 13 | 0 |
 | Kentucky (KY) | 88 | 0 | 3 | 20 | 65 | 6 | 1 |
 | Louisiana (LA) | 55 | 0 | 0 | 8 | 47 | 5 | 0 |
@@ -54,19 +54,19 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Minnesota (MN) | 98 | 0 | 0 | 10 | 88 | 5 | 1 |
 | Mississippi (MS) | 102 | 0 | 3 | 0 | 99 | 7 | 0 |
 | Missouri (MO) | 79 | 0 | 6 | 3 | 70 | 9 | 0 |
-| Montana (MT) | 83 | 0 | 3 | 0 | 80 | 4 | 0 |
-| Nebraska (NE) | 60 | 0 | 0 | 0 | 60 | 11 | 0 |
+| Montana (MT) | 85 | 0 | 3 | 0 | 82 | 3 | 0 |
+| Nebraska (NE) | 62 | 0 | 0 | 0 | 62 | 11 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 148 | 0 | 3 | 10 | 135 | 17 | 0 |
 | New Mexico (NM) | 68 | 0 | 9 | 3 | 56 | 9 | 0 |
-| New York (NY) | 125 | 0 | 2 | 18 | 105 | 12 | 1 |
+| New York (NY) | 126 | 0 | 2 | 18 | 106 | 11 | 1 |
 | North Carolina (NC) | 91 | 0 | 0 | 16 | 75 | 9 | 0 |
 | North Dakota (ND) | 95 | 0 | 0 | 15 | 80 | 11 | 0 |
-| Ohio (OH) | 90 | 0 | 11 | 0 | 79 | 4 | 0 |
+| Ohio (OH) | 92 | 0 | 11 | 0 | 81 | 3 | 0 |
 | Oklahoma (OK) | 71 | 0 | 3 | 12 | 56 | 7 | 0 |
-| Oregon (OR) | 94 | 0 | 7 | 9 | 78 | 6 | 1 |
-| Pennsylvania (PA) | 171 | 0 | 5 | 20 | 146 | 6 | 0 |
+| Oregon (OR) | 97 | 0 | 7 | 9 | 81 | 5 | 1 |
+| Pennsylvania (PA) | 171 | 0 | 5 | 20 | 146 | 5 | 0 |
 | Rhode Island (RI) | 63 | 1 | 2 | 13 | 47 | 9 | 0 |
 | South Carolina (SC) | 97 | 2 | 18 | 23 | 54 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -139,7 +139,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 
-## 2. Implemented entries whose only cases are hand calculations (428)
+## 2. Implemented entries whose only cases are hand calculations (420)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -335,7 +335,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
 | `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011`, `AZ.2025.form_4797_sales_of_business_property` |
 | `AZ.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `AZ.2024.excess_business_loss_follows_federal_limit`, `AZ.2025.excess_business_loss_follows_federal_limit`, `AZ.2026.excess_business_loss_follows_federal_limit` |
-| `AZ.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction, less a loss from outside Arizona in a year lived elsewhere (line 18K) | `AZ.2025.part_year_net_operating_loss_and_excess_business_loss`, `AZ.2024.part_year_net_operating_loss_and_excess_business_loss`, `AZ.2025.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.net_operating_loss_stays_in_federal_income`, `AZ.2025.part_year_net_operating_loss_larger_than_income`, `AZ.2024.net_operating_loss_of_earlier_year`, `AZ.2025.net_operating_loss_of_earlier_year`, `AZ.2026.net_operating_loss_of_earlier_year`, `AZ.2024.net_operating_loss_from_nonresident_year_added_back`, `AZ.2026.net_operating_loss_from_nonresident_year_added_back`, `AZ.2025.credit_other_state_with_net_operating_loss` |
 | `AZ.reciprocity` | No wage reciprocity; credit arrangement with CA, IN, OR and VA (Form 309) | `AZ.2025.nonresident_ca_resident_form_309` |
 | `AZ.other_lines` | Use tax, voluntary gifts and refund to next year's estimate | `AZ.2025.payments_gifts_apply_next_year` |
 | `AR.retirement_income` | Social Security exempt; military retirement exempt; first $6,000 of other retirement income exempt | `AR.2024.retiree_pension_social_security`, `AR.2024.military_retirement_and_ira`, `AR.2024.early_ira_distribution`, `AR.2025.retiree_pension_social_security`, `AR.2025.military_retirement_and_ira`, `AR.2025.early_ira_distribution` |
@@ -347,7 +346,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `CO.additions_subtractions.overtime_qbi` | Addbacks of the federal overtime deduction (2026+) and of the QBI deduction for high AGI | `CO.2024.deduction_addback_agi_400000`, `CO.2025.deduction_addback_agi_400000`, `CO.2026.deduction_addback_agi_400000`, `CO.2026.overtime_deduction_addback` |
 | `CO.itemized_deductions` | Federal itemized deductions carried into CO via federal taxable income | `CO.2024.state_income_tax_addback_worksheet`, `CO.2025.state_income_tax_addback_worksheet`, `CO.2026.state_income_tax_addback_worksheet`, `CO.2026.gambling_losses_90_percent` |
 | `CO.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CO.2024.excess_business_loss_follows_federal_limit`, `CO.2025.excess_business_loss_follows_federal_limit`, `CO.2026.excess_business_loss_follows_federal_limit` |
-| `CO.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction, less a loss that was not Colorado's in the year it arose | `CO.2025.part_year_net_operating_loss_and_excess_business_loss`, `CO.2025.part_year_net_operating_loss_not_assigned`, `CO.2025.net_operating_loss_stays_in_federal_income`, `CO.2024.net_operating_loss_of_earlier_year`, `CO.2025.net_operating_loss_of_earlier_year`, `CO.2026.net_operating_loss_of_earlier_year`, `CO.2024.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_not_from_colorado_added_back`, `CO.2026.net_operating_loss_not_from_colorado_added_back`, `CO.2025.net_operating_loss_add_back_is_at_most_the_deduction`, `CO.2025.credit_other_state_with_net_operating_loss`, `CO.2025.nonresident_net_operating_loss`, `CO.2025.part_year_net_operating_loss_partly_not_from_colorado` |
 | `CO.payroll_contributions` | FAMLI employee premiums | `CO.2025.famli_two_employers_over_one_maximum`, `CO.2026.famli_single_employer_over_maximum`, `CO.2024.famli_under_maximum` |
 | `CT.capital_gains` | Capital gains taxed as ordinary income | `CT.2025.capital_gain_distribution_in_agi` |
 | `CT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `CT.2024.excess_business_loss_follows_federal_limit`, `CT.2025.excess_business_loss_follows_federal_limit`, `CT.2026.excess_business_loss_follows_federal_limit` |
@@ -382,7 +380,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `ID.education_529` | Idaho college savings (IDeal) contribution deduction ($6,000; $12,000 MFJ) | `ID.2025.college_savings_cap` |
 | `ID.other_lines` | Use tax, fuels tax, voluntary donations, refund to next year | `ID.2025.use_tax_and_blind_no_pbf` |
 | `IL.capital_gains` | Capital gains taxed as ordinary income via federal AGI | `IL.2024.single_long_term_gain`, `IL.2025.single_long_term_gain`, `IL.2026.single_long_term_gain` |
-| `IL.business_income.net_operating_loss` | Loss carried from an earlier year: limited to the part that lowered federal taxable income (line 1) | `IL.2025.part_year_net_operating_loss_and_excess_business_loss`, `IL.2025.net_operating_loss_limited_to_amount_used`, `IL.2024.net_operating_loss_limited_to_amount_used`, `IL.2025.part_year_net_operating_loss_limited_to_amount_used`, `IL.2024.net_operating_loss_of_earlier_year`, `IL.2025.net_operating_loss_of_earlier_year`, `IL.2026.net_operating_loss_of_earlier_year`, `IL.2024.credit_other_state_with_net_operating_loss`, `IL.2025.credit_other_state_with_net_operating_loss`, `IL.2026.net_operating_loss_limited_to_amount_used` |
 | `IN.filing_status_requirements` | Filing requirement and filing status | `IN.2024.single_50k_wages`, `IN.2025.mfs_40k_renter_cap`, `IN.2025.single_50k_wages`, `IN.2026.hoh_60k_one_child`, `IN.2026.mfs_40k_renter_cap`, `IN.2026.single_50k_wages` |
 | `IN.retirement_income.social_security` | Social Security and railroad retirement deducted in full | `IN.2025.railroad_tier2`, `IN.2025.social_security_deduction` |
 | `IN.rates_brackets` | Flat state adjusted gross income tax rate | `IN.2024.mfj_100k_two_children`, `IN.2024.single_50k_wages`, `IN.2024.zero_income`, `IN.2025.mfj_100k_two_children`, `IN.2025.mfs_40k_renter_cap`, `IN.2025.single_50k_wages`, `IN.2025.zero_income`, `IN.2026.hoh_60k_one_child`, `IN.2026.mfj_100k_two_children`, `IN.2026.mfs_40k_renter_cap`, `IN.2026.single_50k_wages`, `IN.2026.tips_deduction_code_649`, `IN.2026.zero_income` |
@@ -439,7 +436,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
 | `MT.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `MT.2024.excess_business_loss_follows_federal_limit`, `MT.2025.excess_business_loss_follows_federal_limit`, `MT.2026.excess_business_loss_follows_federal_limit` |
-| `MT.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction since 2024; left out of the nonresident ratio | `MT.2025.part_year_net_operating_loss_and_excess_business_loss`, `MT.2024.resident_keeps_federal_net_operating_loss`, `MT.2024.net_operating_loss_of_earlier_year`, `MT.2025.net_operating_loss_of_earlier_year`, `MT.2026.net_operating_loss_of_earlier_year` |
 | `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
 | `NE.starting_point` | Federal AGI starting point | `NE.2024.single_50k`, `NE.2025.single_60k`, `NE.2025.resident_federal_net_operating_loss_larger_than_income`, `NE.2025.resident_net_operating_loss_by_year_larger_than_income`, `NE.2024.canceled_debt_left_out_as_federally`, `NE.2025.canceled_debt_left_out_as_federally`, `NE.2026.canceled_debt_left_out_as_federally` |
 | `NE.retirement_income.social_security` | Social Security fully exempt (from 2024) | `NE.2025.senior_social_security_pension` |
@@ -477,7 +473,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NY.capital_gains` | Capital gains taxed as ordinary income | `NY.2024.capital_gain_in_federal_agi`, `NY.2025.capital_gain_in_federal_agi`, `NY.2026.capital_gain_in_federal_agi` |
 | `NY.surtaxes_amt_recapture.benefit_recapture` | Tax benefit recapture (supplemental tax) for NY AGI over $107,650 | `NY.2024.worksheet7_single_120000`, `NY.2024.worksheet8_single_300000`, `NY.2024.worksheet2_mfj_200000`, `NY.2025.worksheet7_single_120000`, `NY.2025.worksheet8_single_300000`, `NY.2025.worksheet2_mfj_200000`, `NY.2026.worksheet7_single_120000`, `NY.2026.worksheet8_single_300000`, `NY.2025.worksheet11_over_25m`, `NY.2026.worksheet11_over_25m` |
 | `NY.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `NY.2024.excess_business_loss_follows_federal_limit`, `NY.2025.excess_business_loss_follows_federal_limit`, `NY.2026.excess_business_loss_follows_federal_limit` |
-| `NY.business_income.net_operating_loss` | Loss carried from an earlier year: limited to federal taxable income without it (addition A-215) | `NY.2025.part_year_net_operating_loss_and_excess_business_loss`, `NY.2025.nonresident_net_operating_loss_and_excess_business_loss`, `NY.2025.part_year_net_operating_loss_limited_to_new_york_income`, `NY.2025.net_operating_loss_limited_to_taxable_income`, `NY.2024.net_operating_loss_limited_to_taxable_income`, `NY.2025.net_operating_loss_addition_already_typed`, `NY.2025.net_operating_loss_addition_beside_typed`, `NY.2025.part_year_net_operating_loss_limitation`, `NY.2024.net_operating_loss_of_earlier_year`, `NY.2025.net_operating_loss_of_earlier_year`, `NY.2026.net_operating_loss_of_earlier_year`, `NY.2026.net_operating_loss_limited_to_taxable_income` |
 | `NY.education_529.deduction` | NY 529 contribution subtraction ($5,000 / $10,000 MFJ) | `NY.2024.ny529_deduction_joint_cap`, `NY.2025.ny529_deduction_joint_cap`, `NY.2026.ny529_deduction_joint_cap` |
 | `NY.other_credits.household` | NYS household credit and NYC household credit | `NY.2024.dependent_filer_standard_deduction`, `NY.2025.dependent_filer_standard_deduction`, `NY.2026.dependent_filer_standard_deduction`, `NY.2024.household_credit_mfj_family`, `NY.2024.household_credit_single`, `NY.2025.household_credit_mfj_family`, `NY.2025.household_credit_single`, `NY.2024.eic_hoh_two_children`, `NY.2025.eic_hoh_two_children` |
 | `NY.payroll_contributions` | NY paid family leave and disability benefits contributions | `NY.2025.pfl_and_dbl_one_employer_schedule_a`, `NY.2024.pfl_two_employers_each_at_maximum`, `NY.2026.pfl_single_employer_over_maximum`, `NY.2025.dbl_two_jobs_no_refund` |
@@ -499,7 +494,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `ND.other_lines` | Voluntary contributions and refund applied forward | `ND.2024.estimated_payments_credit_forward`, `ND.2024.overpayment_under_5_dollars`, `ND.2025.estimated_payments_credit_forward`, `ND.2025.overpayment_under_5_dollars` |
 | `OH.retirement_income.social_security` | Deduction of Social Security and railroad retirement benefits | `OH.2024.retiree_ss_pension_credits`, `OH.2025.retiree_ss_pension_credits`, `OH.2026.retiree_ss_pension_credits` |
 | `OH.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `OH.2024.excess_business_loss_follows_federal_limit`, `OH.2025.excess_business_loss_follows_federal_limit`, `OH.2026.excess_business_loss_follows_federal_limit` |
-| `OH.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction; no deduction of earlier depreciation add-backs that year | `OH.2025.part_year_net_operating_loss_and_excess_business_loss`, `OH.2025.nonresident_net_operating_loss_and_excess_business_loss`, `OH.2025.net_operating_loss_stays_in_federal_income`, `OH.2024.net_operating_loss_of_earlier_year`, `OH.2025.net_operating_loss_of_earlier_year`, `OH.2026.net_operating_loss_of_earlier_year`, `OH.2024.depreciation_deduction_not_allowed_in_loss_year`, `OH.2024.depreciation_deduction_allowed_without_loss`, `OH.2025.depreciation_deduction_not_allowed_in_loss_year`, `OH.2025.depreciation_deduction_allowed_without_loss`, `OH.2026.depreciation_deduction_not_allowed_in_loss_year`, `OH.2026.depreciation_deduction_allowed_without_loss` |
 | `OK.starting_point` | Federal AGI as the Oklahoma starting point | `OK.2024.single_50k_wages`, `OK.2025.single_50k_wages`, `OK.2026.single_50k_wages`, `OK.2025.out_of_state_income_511e`, `OK.2025.resident_federal_net_operating_loss_larger_than_income`, `OK.2024.canceled_debt_left_out_as_federally`, `OK.2025.canceled_debt_left_out_as_federally`, `OK.2026.canceled_debt_left_out_as_federally` |
 | `OK.retirement_income.social_security` | Subtraction of Social Security benefits | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension` |
 | `OK.retirement_income.pension` | Retirement exclusions (CSRS, military, $10,000 other retirement) | `OK.2024.retiree_social_security_pension`, `OK.2025.retiree_social_security_pension`, `OK.2026.retiree_social_security_pension`, `OK.2025.military_and_government_retirement` |
@@ -509,10 +503,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages`, `OR.2025.net_operating_loss_stays_in_federal_income`, `OR.2025.business_loss_makes_federal_income_negative`, `OR.2024.canceled_debt_left_out_as_federally`, `OR.2025.canceled_debt_left_out_as_federally`, `OR.2026.canceled_debt_left_out_as_federally` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
 | `OR.business_income.excess_business_loss` | Limit on business losses: follows the federal limit in 2024, 2025 and 2026 | `OR.2024.excess_business_loss_follows_federal_limit`, `OR.2025.excess_business_loss_follows_federal_limit`, `OR.2026.excess_business_loss_follows_federal_limit` |
-| `OR.business_income.net_operating_loss` | Loss carried from an earlier year: follows the federal deduction, less a loss from outside Oregon while a nonresident (addition 116) | `OR.2025.part_year_net_operating_loss_and_excess_business_loss`, `OR.2025.net_operating_loss_stays_in_federal_income`, `OR.2024.net_operating_loss_of_earlier_year`, `OR.2025.net_operating_loss_of_earlier_year`, `OR.2026.net_operating_loss_of_earlier_year`, `OR.2024.net_operating_loss_from_nonresident_year_added_back`, `OR.2025.net_operating_loss_from_nonresident_year_added_back`, `OR.2026.net_operating_loss_from_nonresident_year_added_back` |
 | `OR.payroll_contributions` | Paid Leave Oregon employee contributions | `OR.2025.paid_leave_two_employers_each_at_maximum`, `OR.2024.paid_leave_single_employer_over_maximum`, `OR.2026.paid_leave_under_maximum` |
 | `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt`, `PA.2025.student_loan_interest_of_spouse_from_federal_question`, `PA.2026.student_loan_interest_of_spouse_from_federal_question`, `PA.2024.student_loan_interest_of_spouse_not_deductible`, `PA.2025.student_loan_interest_of_spouse_over_federal_maximum`, `PA.2025.student_loan_interest_federal_answer_used_before_saved_panel`, `PA.2025.employee_expenses_need_schedule_ue` |
-| `PA.business_income.net_operating_loss` | Loss carried from an earlier year: none: no carryback or carryover of losses | `PA.2024.net_operating_loss_of_earlier_year`, `PA.2025.net_operating_loss_of_earlier_year`, `PA.2026.net_operating_loss_of_earlier_year` |
 | `PA.reciprocity` | Reciprocal agreements with IN, MD, NJ, OH, VA, WV | `PA.2024.nonresident_nj_reciprocity_rent` |
 | `PA.other_credits.general` | Other PA credits (Schedule OC: EITC scholarship, neighborhood assistance, etc.) | `PA.2024.schedule_oc_two_awards_limited`, `PA.2025.schedule_oc_two_awards_limited` |
 | `PA.payroll_contributions` | Employee unemployment compensation (UC) contribution | `PA.2025.uc_one_employer_schedule_a`, `PA.2024.uc_two_employers_no_maximum`, `PA.2026.uc_one_employer` |

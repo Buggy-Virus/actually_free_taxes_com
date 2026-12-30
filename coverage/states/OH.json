@@ -33,7 +33,7 @@
       "verified": {
         "date": "2026-12-26",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "IT 1040 line 1: federal AGI (1040 line 11 for 2024, 11a for 2025); \"Place a - in the box if negative\". 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (booklets 2024 and 2025). Schedule IT NOL is for carrybacks only. The booklet also bars the deduction of prior years' 168(k) and 179 add-backs in a year with a loss carryforward; that deduction is typed and not checked. 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the booklet speaks of a \"Zero or Negative Federal AGI\". 2026-12-29: in a year with a federal loss or loss carryforward, the deduction of earlier depreciation add-backs is not allowed: see OH.business_income.net_operating_loss."
+        "finding": "IT 1040 line 1: federal AGI (1040 line 11 for 2024, 11a for 2025); \"Place a - in the box if negative\". 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal AGI (booklets 2024 and 2025). Schedule IT NOL is for carrybacks only. The booklet also bars the deduction of prior years' 168(k) and 179 add-backs in a year with a loss carryforward: a typed deduction is taken out and the return says so (2026-12-29). 2026-12-26 (WP-F8 part 11): federal AGI below zero (net operating loss or this year's losses larger than income) is entered as a negative number, not zero, before the additions: the booklet speaks of a \"Zero or Negative Federal AGI\". 2026-12-29: in a year with a federal loss or loss carryforward, the deduction of earlier depreciation add-backs is not allowed: see OH.business_income.net_operating_loss."
       },
       "engineFile": "src/state-rules/oh.ts",
       "engineAnchor": "L['1'] = dollars(agi);",
@@ -251,7 +251,8 @@
       "title": "Loss carried from an earlier year: follows the federal deduction; no deduction of earlier depreciation add-backs that year",
       "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
       "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "gap": "Schedule of Adjustments line 9 (depreciation add-back): in a year with a federal net operating loss from bonus or section 179 depreciation, Ohio adds back all of that depreciation. The filer types line 9 and the return only says to check it. 2026: the booklet is not published yet, so the 2025 rule is used.",
       "engineFile": "src/state-rules/oh.ts",
       "engineAnchor": "if (A['27'] && isYearWithNetOperatingLoss) {",
       "testFile": "coverage/cases/states/OH.json",
@@ -259,7 +260,7 @@
       "verified": {
         "date": "2026-12-29",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "Booklets 2024 and 2025, Schedule IT NOL: \"Ohio does not have its own net operating loss (NOL)\"; the \"deduction of prior year 168(k) and 179 depreciation add-backs ... cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\" and is carried to the next year without one. R.C. 5747.01(A)(18)(c) says so \"to the extent\" the depreciation makes the loss. No 2026 booklet yet. Carry years are the federal ones."
+        "finding": "Booklets 2024 and 2025, Schedule IT NOL: \"Ohio does not have its own net operating loss (NOL)\"; the \"deduction of prior year 168(k) and 179 depreciation add-backs ... cannot be claimed in any tax year with a federal NOL, NOL carryback, or NOL carryforward\" and is carried to the next year without one. R.C. 5747.01(A)(18)(c) says so \"to the extent\" the depreciation makes the loss. No 2026 booklet yet. Carry years are the federal ones. The rule looks at this year's loss, a deduction on line 8a and a loss carried forward without one."
       }
     },
     {

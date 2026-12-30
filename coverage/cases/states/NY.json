@@ -6053,6 +6053,66 @@
       "expect": {
         "stateReturnsCalc.NY.lines.A-215": 11100
       }
+    },
+    {
+      "id": "NY.2025.credit_other_state_with_loss_limited_to_taxable_income",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Single, wages 60,000 in New York and 60,000 in North Carolina, and a loss of 150,000 from 2010, 40,000 of it from a North Carolina business. New York takes only the 104,250 of federal taxable income without the loss (120,000 - 15,750), or 69.5% of it, and adds back 45,750 (A-215): New York AGI is -30,000 + 45,750 = 15,750. Of the North Carolina part 40,000 x 69.5% = 27,800 counts: Form IT-112-R line 22 Column B = 60,000 - 27,800 = 32,200. (Read 2026-12-30.)",
+      "covers": [
+        "NY.business_income.net_operating_loss",
+        "NY.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "netOperatingLosses": [
+            {
+              "id": 1,
+              "lossYear": 2010,
+              "amount": 150000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC",
+            "amount": -40000
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.A-215": 45750,
+        "stateReturnsCalc.NY.lines.112R-NC-22A": 15750,
+        "stateReturnsCalc.NY.lines.112R-NC-22B": 32200
+      }
     }
   ]
 }

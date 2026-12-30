@@ -1,5 +1,5 @@
 import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding, federalAdjustedGrossIncomeOnForm } from './common.js';
-import { federalNetOperatingLossDeduction } from './net-operating-loss.js';
+import { federalNetOperatingLossDeduction, netOperatingLossOfThisYear } from './net-operating-loss.js';
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
 const ORC_02 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.02';
 const ORC_025 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.025';
@@ -371,11 +371,12 @@ function computeOh(ctx, rules, py) {
     // carryback, or NOL carryforward" and is "carried forward to the next year" without one (2024 and 2025 booklets, Schedule
     // IT NOL). R.C. 5747.01(A)(18)(c) says so only "to the extent" the depreciation makes the loss; the booklet is followed
     // (agent's reading, 2026-12-29).
-    const federalLossesOfReturn = fed.form172;
-    const netOperatingLossOfYear = pos(federalLossesOfReturn?.ofYear?.netOperatingLoss);
-    const isYearWithNetOperatingLoss = federalNetOperatingLossDeduction(fed) > 0 || netOperatingLossOfYear > 0 || pos(federalLossesOfReturn?.carriedToYear?.carriedForward) > 0;
+    const netOperatingLossOfYear = netOperatingLossOfThisYear(ctx);
+    const isYearWithNetOperatingLoss = federalNetOperatingLossDeduction(fed) > 0 || netOperatingLossOfYear > 0 || pos(fed.form172?.carriedToYear?.carriedForward) > 0;
+    let depreciationDeductionNotAllowed = 0;
     if (A['27'] && isYearWithNetOperatingLoss) {
         notes.push(`Schedule of Adjustments line ${lineNo(num25, 'SA', '27')}: Ohio does not allow the deduction of earlier depreciation add-backs in a year with a federal net operating loss or loss carryforward, so the $${dollars(A['27']).toLocaleString('en-US')} you entered is not deducted. Carry it to the next year without one.`);
+        depreciationDeductionNotAllowed = dollars(A['27']);
         A['27'] = 0;
     }
     if (A['9'] && netOperatingLossOfYear)
@@ -614,8 +615,13 @@ function computeOh(ctx, rules, py) {
     }
     const it = (k) => lineNo(num25, 'IT', k) || k;
     const step = (k, label) => ({ line: it(k), label, amount: L[k] });
+    const lossYearSteps = depreciationDeductionNotAllowed ? [{
+            line: `SA-${lineNo(num25, 'SA', '27')}`, label: 'Deduction of earlier depreciation add-backs (Schedule of Adjustments)', amount: 0,
+            formulaOfAmount: { operationOnParts: 'sub', partsOfFormula: [{ label: 'Amount you entered', amount: depreciationDeductionNotAllowed }, { label: 'Not allowed in a year with a federal loss or loss carryforward', amount: depreciationDeductionNotAllowed }] },
+        }] : [];
     const steps = [
-        step('1', 'Federal adjusted gross income'), step('2a', 'Additions (Schedule of Adjustments)'), step('2b', 'Deductions (Schedule of Adjustments)'),
+        step('1', 'Federal adjusted gross income'), step('2a', 'Additions (Schedule of Adjustments)'),
+        ...lossYearSteps, step('2b', 'Deductions (Schedule of Adjustments)'),
         step('3', 'Ohio adjusted gross income'), step('4', 'Exemptions'), step('5', 'Ohio income tax base'),
         step('6', 'Taxable business income'), step('7', 'Taxable nonbusiness income (taxable income)'),
         step('8a', 'Nonbusiness income tax'), step('8b', 'Business income tax (3%)'), step('8c', 'Tax before credits'),
@@ -1039,14 +1045,14 @@ export const OH = {
         ];
         return { taxable, tax: r2(bracketTax(taxable, brackets)), deduction };
     },
-    // Booklet, "Who Must File" (2024 and 2025): "A full-year nonresident living in Indiana, Kentucky, Michigan,
-    // Pennsylvania, or West Virginia does not have to file if the nonresident's only Ohio-sourced income is wages"; IT RC:
-    // an Ohio resident's wages earned in those states are not taxed there. Wages only.
     treatmentOfFederalLossAmounts: {
         // R.C. 5747.01(A) starts from federal adjusted gross income; booklet: "Ohio does not have its own net operating
         // loss (NOL)". Schedule IT NOL is for carrybacks.
         netOperatingLoss: { kind: 'follows_federal' },
     },
+    // Booklet, "Who Must File" (2024 and 2025): "A full-year nonresident living in Indiana, Kentucky, Michigan,
+    // Pennsylvania, or West Virginia does not have to file if the nonresident's only Ohio-sourced income is wages"; IT RC:
+    // an Ohio resident's wages earned in those states are not taxed there. Wages only.
     reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],
     panels: PANELS,
 };

@@ -282,7 +282,16 @@
       "title": "Loss carried from an earlier year: limited to federal taxable income without it (addition A-215)",
       "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
       "authority": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the IT-201, IT-203 and IT-225 instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
       "engineFile": "src/state-rules/ny.ts",
       "engineAnchor": "L['A-215'] = addsLossLimitation ? dollars(federalLoss.partNotUsed) : 0;",
       "testFile": "coverage/cases/states/NY.json",

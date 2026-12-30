@@ -211,6 +211,25 @@ function coFederalNetOperatingLossAllowed(contextOfReturn: StateContext): number
   return Math.max(0, federalLossDeduction - pos(factsOfReturn.netOperatingLossNotFromColorado));
 }
 
+/** The add-back of a loss that was not Colorado's, on the screen: what it takes off an income that stops at zero comes back. */
+function coLossAddBackSteps(formLineOfAddBack: string, nameOfIncome: string, incomeWithoutFloor: number, lossNotAllowed: number): StateLine[] {
+  if (!lossNotAllowed) return [];
+  const incomeWithLossAddedBack = pos(incomeWithoutFloor + lossNotAllowed);
+  return [{
+    line: formLineOfAddBack, label: 'Part of this line: net operating loss that was not Colorado\'s', amount: dollars(incomeWithLossAddedBack - pos(incomeWithoutFloor)),
+    formulaOfAmount: {
+      operationOnParts: 'sub',
+      partsOfFormula: [
+        {
+          label: `${nameOfIncome} with the loss added back`, amount: incomeWithLossAddedBack,
+          formulaOfAmount: { operationOnParts: 'max', partsOfFormula: [{ label: '$0', amount: 0 }, { label: `${nameOfIncome} + loss not allowed`, amount: incomeWithoutFloor + lossNotAllowed, formulaOfAmount: { operationOnParts: 'add', partsOfFormula: [{ label: nameOfIncome, amount: incomeWithoutFloor }, { label: 'loss not allowed', amount: lossNotAllowed }] } }] },
+        },
+        { label: nameOfIncome, amount: pos(incomeWithoutFloor), formulaOfAmount: { operationOnParts: 'max', partsOfFormula: [{ label: '$0', amount: 0 }, { label: nameOfIncome, amount: incomeWithoutFloor }] } },
+      ],
+    },
+  }];
+}
+
 function computeCo(ctx: StateContext, rules: CoYearRules): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
@@ -480,7 +499,7 @@ function computeCo(ctx: StateContext, rules: CoYearRules): StateComputation {
 
   const step = (k: string, label: string): StateLine => ({ line: F[k], label, amount: L[k] || 0 });
   const steps: StateLine[] = [
-    step('fti', 'Federal taxable income'), step('subtotal', 'With Colorado additions'), step('subtractions', 'Subtractions (DR 0104AD)'),
+    step('fti', 'Federal taxable income'), ...coLossAddBackSteps(F.other, 'federal taxable income', taxableIncomeWithoutFloor, lossNotAllowed), step('subtotal', 'With Colorado additions'), step('subtractions', 'Subtractions (DR 0104AD)'),
     step('taxable', 'Colorado taxable income'), step('tax', `Colorado tax (${(rules.rate * 100).toFixed(2)}%)`),
     step('netTax', 'Net income tax'), step('paySubtotal', 'Payments and refundable credits'), step('tabor', 'TABOR state sales tax refund'),
     step('refund', 'Refund'), step('owe', 'Amount you owe'),
@@ -722,6 +741,7 @@ function computeCoPartYear(ctx: StateContext, rules: CoYearRules): StateComputat
   const step = (k: string, label: string): StateLine => ({ line: `PN-${k}`, label, amount: P[k] || 0 });
   const steps: StateLine[] = [
     { line: F.taxable, label: 'Colorado taxable income (as a full-year resident)', amount: L.taxable },
+    ...coLossAddBackSteps('PN-26', 'federal adjusted gross income', agiWithoutFloor, lossNotAllowed),
     step('32', 'Modified AGI (federal column)'), step('33', 'Modified Colorado AGI'), step('34-x1000000', 'Apportionment percentage (x 1,000,000)'),
     step('35', 'Tax on all income'), step('36', 'Apportioned tax'),
     { line: F.netTax, label: 'Net income tax', amount: L.netTax }, { line: F.paySubtotal, label: 'Payments and refundable credits', amount: L.paySubtotal },
@@ -843,6 +863,7 @@ export const CO: StateModule<CoYearRules> = {
     netOperatingLoss: {
       kind: 'part_allowed',
       amountOfFederalDeductionAllowed: coFederalNetOperatingLossAllowed,
+      isPartNotAllowedFromOutsideState: true,
       sentenceOnReturn: () => 'Colorado does not allow a loss that was not Colorado\'s in the year it arose, such as one from outside Colorado while you lived elsewhere: enter that part under "Colorado additions and facts".',
     },
   },

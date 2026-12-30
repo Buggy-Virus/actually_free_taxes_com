@@ -33,7 +33,7 @@
       "verified": {
         "date": "2026-12-26",
         "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
-        "finding": "Line 1: federal taxable income from Form 1040 line 15 (2024 and 2025 booklets). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income (Book104 2025: no addition names it, and the other subtractions line says not to enter net operating losses). The Individual Income Tax Guide page refused the request (403); the 2024 and 2026 booklets were not found by name. Line 1 stays at zero when federal taxable income is zero (Form 1040 line 15: \"If zero or less, enter 0\"); the thresholds and lines that use federal AGI take it below zero. The Individual Income Tax Guide opened in a browser on 2026-12-26: a net operating loss needs no further adjustment \"in general\", but one \"not allocated to Colorado\" (a loss of a nonresident year from outside Colorado) must be added back; type it with the other additions. 2026-12-29: the part of the deduction that is not Colorado's is added back: see CO.business_income.net_operating_loss."
+        "finding": "Line 1: federal taxable income from Form 1040 line 15 (2024 and 2025 booklets). 2026-12-26, federal net operating loss deduction (Schedule 1 line 8a) on a full-year return: stays in federal taxable income (Book104 2025: no addition names it, and the other subtractions line says not to enter net operating losses). The Individual Income Tax Guide page refused the request (403); the 2024 and 2026 booklets were not found by name. Line 1 stays at zero when federal taxable income is zero (Form 1040 line 15: \"If zero or less, enter 0\"); the thresholds and lines that use federal AGI take it below zero. The Individual Income Tax Guide opened in a browser on 2026-12-26: a net operating loss needs no further adjustment \"in general\", but one \"not allocated to Colorado\" (a loss of a nonresident year from outside Colorado) must be added back. The filer enters that part under \"Colorado additions and facts\", not with the other additions (2026-12-29): see CO.business_income.net_operating_loss."
       },
       "engineFile": "src/state-rules/co.ts",
       "testFile": "coverage/cases/states/CO.json",
@@ -252,7 +252,8 @@
       "title": "Loss carried from an earlier year: follows the federal deduction, less a loss that was not Colorado's in the year it arose",
       "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
       "authority": "https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf",
-      "status": "implemented",
+      "status": "partial",
+      "gap": "The part of the loss not allocated to Colorado in the year it arose: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
       "engineFile": "src/state-rules/co.ts",
       "engineAnchor": "const lossNotAllowed = r2(federalNetOperatingLossDeduction(fed) - coFederalNetOperatingLossAllowed(ctx));",
       "testFile": "coverage/cases/states/CO.json",

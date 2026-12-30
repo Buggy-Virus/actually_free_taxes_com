@@ -3066,6 +3066,140 @@
         "stateReturnsCalc.NE.lines.EIC-3": 51593,
         "stateReturnsCalc.NE.lines.44": 0
       }
+    },
+    {
+      "id": "NE.2025.credit_other_state_with_smaller_typed_loss_add_back",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Single, wages 60,000 in Nebraska and 60,000 in North Carolina, and a federal net operating loss deduction of 10,000 from a North Carolina business. 4,000 is typed on Schedule I line 7, and a typed amount wins, so 6,000 of the loss stays in Nebraska income. The credit counts the same: Schedule II line 2 is 60,000 - 6,000 = 54,000. (Read 2026-12-30.)",
+      "covers": [
+        "NE.business_income.net_operating_loss",
+        "NE.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "otherIncomeItems": [
+            {
+              "id": 1,
+              "line": "8a",
+              "amount": 10000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "netOperatingLoss",
+            "state": "NC"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-schedule-i",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "federalNol",
+                "amount": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NE.lines.5": 110000,
+        "stateReturnsCalc.NE.lines.12": 4000,
+        "stateReturnsCalc.NE.lines.II-NC-2": 54000
+      }
+    },
+    {
+      "id": "NE.2025.earned_income_credit_box_of_older_draft",
+      "jurisdiction": "NE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child, and no net operating loss deduction on the federal return. The box that says earned income plus a loss carryforward is over the Nebraska Earned Income Worksheet limit is checked, as in drafts saved before the worksheet was figured: no Nebraska credit. The federal credit is 1,663. (Read 2026-12-30.)",
+      "covers": [
+        "NE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "NE",
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NE",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NE",
+            "section": "adjustments",
+            "itemKey": "ne-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "eicNolDisqualified": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 1663,
+        "stateReturnsCalc.NE.lines.44": 0
+      }
     }
   ]
 }
