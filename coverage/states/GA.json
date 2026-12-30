@@ -288,6 +288,9 @@
       "authority": "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download",
       "status": "partial",
       "gap": "Form 500 Schedule 4, line 15b: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.3"
+      ],
       "engineFile": "src/state-rules/ga.ts",
       "engineAnchor": "'Schedule 1 line 4'",
       "testFile": "coverage/cases/states/GA.json",

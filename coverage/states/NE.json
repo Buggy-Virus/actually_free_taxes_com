@@ -47,8 +47,8 @@
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
       "engineFile": "src/state-rules/ne.ts",
-      "engineAnchor": "I['decrease'] = ['refund', 'usObligations',",
-      "gap": "Figured: Schedule I interest from other states' bonds (1099-INT box 8, 1099-DIV box 12, less Nebraska bonds entered), state refund (Schedule 1 line 1), U.S. obligation interest (1099-INT box 3), fund dividends from U.S. obligations and railroad retirement benefits (entered), NEST / employer NEST / Enable contributions with the $10,000 ($5,000 separate) caps, Social Security, military retirement and CSRS annuities. Typed amounts with no logic: the Nebraska NOL, S corporation / LLC non-Nebraska income and loss, PTET, special capital gains (Form 4797N), Native American income, bond interest of Nebraska agencies, the 2025-2026 items (bullion, National Guard, relocation, food donation) and the 2026 bonus depreciation and research expense adjustments. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule I line 7 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
+      "engineAnchor": "I['decrease'] = otherDecreases + I['nebraskaNol'];",
+      "gap": "Figured: Schedule I interest from other states' bonds (1099-INT box 8, 1099-DIV box 12, less Nebraska bonds entered), state refund (Schedule 1 line 1), U.S. obligation interest (1099-INT box 3), fund dividends from U.S. obligations and railroad retirement benefits (entered), NEST / employer NEST / Enable contributions with the $10,000 ($5,000 separate) caps, Social Security, military retirement and CSRS annuities. Typed amounts with no logic: S corporation / LLC non-Nebraska income and loss, PTET, special capital gains (Form 4797N), Native American income, bond interest of Nebraska agencies, the 2025-2026 items (bullion, National Guard, relocation, food donation) and the 2026 bonus depreciation and research expense adjustments. The federal net operating loss deduction (Schedule 1 line 8a) is added back on Schedule I line 7 (since 2026-12-26), unless an amount is typed there; the Nebraska net operating loss is figured from the losses by year (NE.business_income.net_operating_loss).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
@@ -214,7 +214,7 @@
       "form": "Schedule I; Form 3800N",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
       "status": "partial",
-      "gap": "Business income enters through federal AGI. S corporation and LLC non-Nebraska income or loss, PTET, NOLs, and the 2026 bonus depreciation and research expense adjustments are typed Schedule I amounts; the PTET credit and K-1N withholding are typed.",
+      "gap": "Business income enters through federal AGI. S corporation and LLC non-Nebraska income or loss, PTET, and the 2026 bonus depreciation and research expense adjustments are typed Schedule I amounts; the PTET credit and K-1N withholding are typed.",
       "verified": null,
       "engineAnchor": "['scorpIncome', 'Decrease: S corporation and LLC non-Nebraska income'],",
       "engineFile": "src/state-rules/ne.ts"
@@ -239,19 +239,18 @@
     {
       "id": "NE.business_income.net_operating_loss",
       "category": "business_income",
-      "title": "Loss carried from an earlier year: added back (Schedule I line 7); Nebraska loss from Form NOL",
-      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
-      "authority": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716",
-      "status": "partial",
-      "gap": "Form NOL, Schedule I line 24, 27 or 30: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "title": "Loss carried from an earlier year: added back (Schedule I line 7); the Nebraska loss from Form NOL, by loss year",
+      "form": "Nebraska Form NOL; Schedule I line 24 (2024), 27 (2025), 30 (2026); Schedule III line 1",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+      "status": "implemented",
       "engineFile": "src/state-rules/ne.ts",
-      "engineAnchor": "'Schedule I line 7'",
+      "engineAnchor": "const RULES_OF_NEBRASKA_LOSSES: RulesOfStateNetOperatingLosses = {",
       "testFile": "coverage/cases/states/NE.json",
-      "testAnchor": "NE.2025.net_operating_loss_of_earlier_year",
+      "testAnchor": "NE.2025.own_loss_limited_to_80_percent",
       "verified": {
-        "date": "2026-12-29",
-        "source": "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716",
-        "finding": "Neb. Rev. Stat. 77-2716(2): the state allows a loss \"derived from or connected with Nebraska sources\". Booklets 2024 and 2025 and the 2026 schedules: line 7 adds the federal deduction back; the Nebraska loss is on line 24 (2024), 27 (2025), 30 (2026)."
+        "date": "2026-12-30",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_NOL_and_SchI.pdf",
+        "finding": "Form NOL 2024, 2025 and 2026 and their instructions; Reg-22-005; Neb. Rev. Stat. 77-2716(2). The loss of a resident is the federal loss with the Schedule I changes; without a federal loss there is none. A nonresident's or partial-year resident's is \"the lesser\" of that and the loss from Nebraska sources (005.04D and E). \"The Nebraska NOL must be applied in the same manner as the federal NOL\", with the federal periods. A nonresident or partial-year return takes it on Schedule I and again on Schedule III line 1. The carryover is the loss less Nebraska modified taxable income, or less Nebraska source income for a nonresident or partial-year resident. Line 7 adds the federal deduction back; the Nebraska loss is on line 24 (2024), 27 (2025), 30 (2026). Readings: docs/owner_actions.md B92."
       }
     },
     {

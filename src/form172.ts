@@ -17,6 +17,7 @@
  * - The deduction for seniors is in section 151, so it is an exemption here, as it is on Form 6251 line 1a.
  */
 import { dollarsAndCents } from './amount-text.js';
+import { useLossesFromEarliestYear } from './losses-carried-forward.js';
 import { Form172Facts, NetOperatingLossRow, PersonRole, TaxCalculationSummary, TaxYear } from './types.js';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -25,6 +26,8 @@ const positive = (v: unknown) => Math.max(0, Number(v) || 0);
 /** Losses of tax years beginning before this year are deducted in full and expire after 20 years. */
 export const FIRST_YEAR_OF_80_PERCENT_LIMIT_LOSSES = 2018;
 export const CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 = 20;
+/** The losses of 2018 and later may take at most this part of the income left after the older ones. */
+export const PART_OF_INCOME_DEDUCTIBLE_BY_LATER_LOSSES = 0.8;
 
 /** One earlier year's loss on this year's return. */
 export interface NetOperatingLossCarriedToYear {
@@ -115,26 +118,14 @@ export function computeNetOperatingLossDeduction(input: {
   const allowedBeforeLimit = (row: NetOperatingLossRow) => r2(Math.min(positive(row.amount), spouseLimit(row)));
   const lossesBefore2018 = r2(usable.filter(isBefore2018).reduce((t, row) => t + allowedBeforeLimit(row), 0));
   const lossesAfter2017 = r2(usable.filter(row => !isBefore2018(row)).reduce((t, row) => t + allowedBeforeLimit(row), 0));
-  const excess = Math.max(0, input.taxableIncomeBeforeDeduction - lossesBefore2018);
-  const eightyPercentLimit = r2(excess * 0.8);
-
-  let limitLeft = eightyPercentLimit;
-  let modifiedTaxableIncomeLeft = Math.max(0, input.modifiedTaxableIncome);
-  let twentyPercentTaken = false;
-  const losses = usable.map((row): NetOperatingLossCarriedToYear => {
+  const { limitOnLosses: eightyPercentLimit, useOfEachLoss } = useLossesFromEarliestYear({
+    lossesFromEarliestYear: usable.map(row => ({ amountOfLoss: allowedBeforeLimit(row), isLimitedByIncome: !isBefore2018(row) })),
+    incomeBeforeLosses: input.taxableIncomeBeforeDeduction, partOfIncomeDeductible: PART_OF_INCOME_DEDUCTIBLE_BY_LATER_LOSSES,
+    incomeUsingUpLosses: input.modifiedTaxableIncome,
+  });
+  const losses = usable.map((row, i): NetOperatingLossCarriedToYear => {
     const amount = r2(positive(row.amount));
-    const allowed = allowedBeforeLimit(row);
-    let deducted = allowed;
-    if (!isBefore2018(row)) {
-      deducted = r2(Math.min(allowed, limitLeft));
-      limitLeft = r2(limitLeft - deducted);
-      if (!twentyPercentTaken) {
-        modifiedTaxableIncomeLeft = Math.max(0, r2(modifiedTaxableIncomeLeft - excess * 0.2));
-        twentyPercentTaken = true;
-      }
-    }
-    const absorbed = r2(Math.min(allowed, modifiedTaxableIncomeLeft));
-    modifiedTaxableIncomeLeft = r2(modifiedTaxableIncomeLeft - absorbed);
+    const { deductedAmountOfLoss: deducted, amountUsedUp: absorbed } = useOfEachLoss[i];
     const expires = isBefore2018(row) && Number(row.lossYear) + CARRYFORWARD_YEARS_OF_LOSSES_BEFORE_2018 <= input.year;
     const unused = r2(amount - absorbed);
     if (expires && unused > 0) notes.push(`${dollarsAndCents(unused)} of the net operating loss from ${row.lossYear} expires with this return: its 20 years are over.`);

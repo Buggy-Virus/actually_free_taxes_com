@@ -265,6 +265,9 @@
       "authority": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47430",
       "status": "partial",
       "gap": "Schedule KNOL, Schedule M line 16: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/ky.ts",
       "engineAnchor": "const lossAddBack = federalNetOperatingLossAddBack(ctx);",
       "testFile": "coverage/cases/states/KY.json",

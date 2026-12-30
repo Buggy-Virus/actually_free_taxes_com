@@ -1,4 +1,4 @@
-import { incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
+import { canItemMixIncomeAndLoss, incomeItems, incomeItemSourceMayDiffer } from './state-rules/residency.js';
 import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
 import { codeOf, datalistId, displayOf, searchableInput, SELECT_LIMIT } from './locality-input.js';
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -79,6 +79,19 @@ function syncResidentState(state) {
         sel.value = last.state;
 }
 let lastAssignmentKey = '';
+const wholeDollarsShown = (amountInDollars) => `$${Math.round(Math.abs(amountInDollars)).toLocaleString('en-US')}`;
+/**
+ * The boxes for one item's amount in one period. The amount is always typed as a positive number: whether it lowers
+ * income is said in words, and chosen in a list only where one part of the item can be income and another a loss.
+ */
+function assignedAmountFields(incomeItemAssigned, periodOfResidence, labelOfPeriod, amountOfRow, textInEmptyBox) {
+    const isPartOfLoss = (amountOfRow || incomeItemAssigned.amount) < 0;
+    const amountShownInBox = amountOfRow === undefined ? '' : String(Math.abs(amountOfRow));
+    const wordsForAmount = !canItemMixIncomeAndLoss(incomeItemAssigned) && incomeItemAssigned.amount < 0 ? `${labelOfPeriod}: part of the loss ($)` : `${labelOfPeriod} ($)`;
+    const incomeOrLossChoice = !canItemMixIncomeAndLoss(incomeItemAssigned) ? '' : `
+            <label>Income or loss <select class="w2-input" data-asg-field="incomeOrLoss" data-asg-period="${periodOfResidence.id}" aria-label="${esc(labelOfPeriod)}: income or loss"><option value="income" ${isPartOfLoss ? '' : 'selected'}>Income</option><option value="loss" ${isPartOfLoss ? 'selected' : ''}>Loss</option></select></label>`;
+    return `<label title="Type a positive number, for a loss too.">${esc(wordsForAmount)} <input type="number" step="any" min="0" class="w2-input" data-asg-field="amount" data-asg-period="${periodOfResidence.id}" value="${esc(amountShownInBox)}" placeholder="${textInEmptyBox}"></label>${incomeOrLossChoice}`;
+}
 /** The income items with how each is assigned now, as a table (shown when there are two or more periods). */
 export function renderIncomeAssignments(state, summary) {
     const box = byId('residency-assignments');
@@ -115,17 +128,18 @@ export function renderIncomeAssignments(state, summary) {
         const mine = rows.filter(r => r.item === it.ref);
         const mode = modeOf(it.ref);
         const src = mine.find(r => r.state)?.state || '';
-        const amountFor = (pid) => { const r = mine.find(x => String(x.periodId) === String(pid)); return r && r.amount !== undefined ? String(r.amount) : ''; };
+        const amountAssignedToPeriod = (idOfPeriod) => mine.find(x => String(x.periodId) === String(idOfPeriod))?.amount;
+        const amountOfItemShown = it.lumpSumOnForm4972 ? `${wholeDollarsShown(it.lumpSumOnForm4972)}, on Form 4972` : `${it.amount < 0 ? 'a loss of ' : ''}${wholeDollarsShown(it.amount)}`;
         return `
       <div class="dependent-row" data-asg-item="${esc(it.ref)}">
         <div class="dependent-row-fields">
-          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.lumpSumOnForm4972 || it.amount).toLocaleString('en-US')}${it.lumpSumOnForm4972 ? ', on Form 4972' : ''})</span>
+          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">(${amountOfItemShown})</span>
             ${!periods.length ? '' : `<select class="w2-input" data-asg-field="mode">
               <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
               ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}
               <option value="split" ${mode === 'split' ? 'selected' : ''}>Split by amount</option>
             </select>`}</label>
-          ${mode === 'split' ? periods.map((p, i) => `<label>${esc(pLabel(p, i))} ($) <input type="number" step="any" class="w2-input" data-asg-field="amount" data-asg-period="${p.id}" value="${esc(amountFor(p.id))}" placeholder="${i === periods.length - 1 ? 'the rest' : '0'}"></label>`).join('') : ''}
+          ${mode === 'split' ? periods.map((p, i) => assignedAmountFields(it, p, pLabel(p, i), amountAssignedToPeriod(p.id), i === periods.length - 1 ? 'the rest' : '0')).join('') : ''}
           <label title="Only when the income came from another state than the one you lived in (wages for work done there, rent from property there). Used for nonresident returns.">Sourced to state <input type="text" maxlength="2" class="w2-input" data-asg-field="state" value="${esc(src)}" placeholder="—" style="width: 4em;"></label>
         </div>
       </div>`;
@@ -229,14 +243,27 @@ export function bindResidencyPanel(getState, onChange) {
                 else
                     mine = [{ id: nextId(), item: ref, periodId: Number(el.value.slice(2)), ...(src ? { state: src } : {}) }];
             }
-            else if (field === 'amount') {
+            else if (field === 'amount' || field === 'incomeOrLoss') {
+                // The box holds a positive number; the list beside it, where there is one, says that it is a loss.
+                const fieldOfPeriod = (nameOfField) => row.querySelector(`[data-asg-field="${nameOfField}"][data-asg-period="${el.dataset.asgPeriod}"]`);
+                const boxOfAmount = fieldOfPeriod('amount');
+                const incomeOrLossList = fieldOfPeriod('incomeOrLoss');
+                if (!boxOfAmount)
+                    return;
+                const amountTypedInBox = Number(boxOfAmount.value) || 0;
+                if (amountTypedInBox < 0) {
+                    boxOfAmount.value = String(-amountTypedInBox);
+                    if (incomeOrLossList && field === 'amount')
+                        incomeOrLossList.value = 'loss';
+                }
+                const signOfAmount = incomeOrLossList?.value === 'loss' ? -1 : 1;
+                const amountOfRow = boxOfAmount.value === '' ? undefined : Math.abs(amountTypedInBox) * signOfAmount;
                 const pid = Number(el.dataset.asgPeriod);
                 const r = mine.find(a => a.periodId === pid);
-                const v = el.value === '' ? undefined : Number(el.value) || 0;
                 if (r)
-                    r.amount = v;
+                    r.amount = amountOfRow;
                 else
-                    mine.push({ id: nextId(), item: ref, periodId: pid, amount: v, ...(src ? { state: src } : {}) });
+                    mine.push({ id: nextId(), item: ref, periodId: pid, amount: amountOfRow, ...(src ? { state: src } : {}) });
             }
             else if (field === 'state') {
                 const v = el.value.toUpperCase().trim() || undefined;

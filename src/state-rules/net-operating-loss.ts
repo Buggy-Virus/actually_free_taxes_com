@@ -137,3 +137,19 @@ export function federalNetOperatingLossUse(federalResultOfYear: Partial<TaxCalcu
   const partThatWasUsed = r2(Math.min(lossDeductionAmount, Math.max(0, taxableIncomeWithoutDeduction)));
   return { lossDeductionAmount, partThatWasUsed, partNotUsed: r2(lossDeductionAmount - partThatWasUsed), adjustedGrossIncomeWithoutFloor: adjustedGrossIncome };
 }
+
+/**
+ * Federal modified taxable income (Form 172 Part II line 9, not below zero), which uses up a loss of an earlier year. With
+ * federal losses entered by year it is on the return. Otherwise it is figured from the return: taxable income without the
+ * loss deduction, a net capital loss, the section 1202 exclusion and the deduction for seniors, with the items that depend
+ * on adjusted gross income as they are on the return.
+ */
+export function federalModifiedTaxableIncome(stateReturnContext: StateContext): number {
+  const federalResultOfYear = stateReturnContext.federal as TaxCalculationSummary;
+  const carriedToYear = federalResultOfYear.form172?.carriedToYear;
+  if (carriedToYear) return carriedToYear.modifiedTaxableIncome;
+  const scheduleOneADeductions = federalResultOfYear.additionalDeductionsCalc;
+  return Math.max(0, r2(adjustedGrossIncomeWithoutFloor(federalResultOfYear) + federalNetOperatingLossDeduction(federalResultOfYear)
+    - num(federalResultOfYear.itemizedCalc?.chosenDeduction) - num(scheduleOneADeductions?.total) + num(scheduleOneADeductions?.seniorDeduction)
+    + pos(-num(federalResultOfYear.incomeLines?.['7'])) + pos(stateReturnContext.input.otherIncome?.form172Facts?.section1202Exclusion)));
+}

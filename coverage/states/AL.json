@@ -251,6 +251,9 @@
       "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
       "status": "partial",
       "gap": "Forms NOL-85 and NOL-85A (tax that replaces Form 40 line 17): not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "planItemsClosingGap": [
+        "PLAN 1.3.4"
+      ],
       "engineFile": "src/state-rules/al.ts",
       "engineAnchor": "L['P1-7'] = dollars((num(s1['9']) - federalLoss - excessBusinessLoss)",
       "testFile": "coverage/cases/states/AL.json",

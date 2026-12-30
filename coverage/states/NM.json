@@ -48,7 +48,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/nm.ts",
       "engineAnchor": "ADJ['28'] = ['7', '8',",
-      "gap": "Figured: PIT-ADJ line 1 (1099-INT box 8, 1099-DIV box 12), 7 (New Mexico bond interest, entered), 9 (1099-INT box 3), 10, 15, 16, 17, 18, 19, 21 (Schedule 1 line 1), 24, 25, 27, and the 2024 PIT-1 line 16 medical care expense deduction (percentage of entered eligible expenses by AGI). Typed amounts with no logic: additions 3-5 (529 refunds, land conservation, PTE withholding) and deductions 8 (NM NOL), 11 (tribal income), 12 (centenarians, including the half-of-community-income rule), 14 (medical savings account), 20, 23, 26. The federal net operating loss deduction (Schedule 1 line 8a) is added back on PIT-ADJ line 2 (since 2026-12-26), unless an amount is typed there; the state's own loss is typed.",
+      "gap": "Figured: PIT-ADJ line 1 (1099-INT box 8, 1099-DIV box 12), 7 (New Mexico bond interest, entered), 9 (1099-INT box 3), 10, 15, 16, 17, 18, 19, 21 (Schedule 1 line 1), 24, 25, 27, and the 2024 PIT-1 line 16 medical care expense deduction (percentage of entered eligible expenses by AGI). Typed amounts with no logic: additions 3-5 (529 refunds, land conservation, PTE withholding) and deductions 11 (tribal income), 12 (centenarians, including the half-of-community-income rule), 14 (medical savings account), 20, 23, 26. The federal net operating loss deduction (Schedule 1 line 8a) is added back on PIT-ADJ line 2 (since 2026-12-26), unless an amount is typed there; the New Mexico net operating loss (line 8) is figured from the losses by year (NM.business_income.net_operating_loss).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
@@ -220,14 +220,14 @@
       "form": "Schedule PIT-ADJ; Form PIT-B",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "gap": "Business income enters through federal AGI. The federal NOL add-back (PIT-ADJ line 2), the New Mexico NOL carryforward (line 8), PTE withholding (line 5 and PIT-1 line 29) and business-related credits (PIT-CR, lines 21 and 26) are typed amounts with no logic of their own.",
+      "gap": "Business income enters through federal AGI. The losses of earlier years have their own entry. PTE withholding (line 5 and PIT-1 line 29) and business-related credits (PIT-CR, lines 21 and 26) are typed amounts with no logic of their own.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
         "finding": "PIT-ADJ lines 2, 5 and 8 (RPD-41369); PIT-1 lines 21, 26, 29."
       },
       "engineFile": "src/state-rules/nm.ts",
-      "engineAnchor": "['ADJ8', 'PIT-ADJ line 8: New Mexico net operating loss carryforward (RPD-41369)'],"
+      "engineAnchor": "['ADJ5', 'PIT-ADJ line 5: tax withheld by a pass-through entity on distributed net income (RPD-41359)'],"
     },
     {
       "id": "NM.business_income.excess_business_loss",
@@ -250,19 +250,22 @@
     {
       "id": "NM.business_income.net_operating_loss",
       "category": "business_income",
-      "title": "Loss carried from an earlier year: added back (PIT-ADJ line 2); New Mexico loss on line 8",
-      "form": "Federal Schedule 1 line 8a (Form 172, IRC 172)",
-      "authority": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+      "title": "Loss carried from an earlier year: added back (PIT-ADJ line 2); the New Mexico loss on line 8 (RPD-41369), by loss year",
+      "form": "RPD-41369; Schedule PIT-ADJ lines 2 and 8; Schedule PIT-B line 7",
+      "authority": "https://realfile.tax.newmexico.gov/2025rpd-41369.pdf",
       "status": "partial",
-      "gap": "RPD-41369, PIT-ADJ line 8: not figured. The filer enters it, and the return says so (docs/state_operating_loss_forms.md).",
+      "gap": "2026: Form RPD-41369 and the PIT-ADJ instructions are not published yet, so the 2025 rule is used. Read the 2026 ones when they are out.",
+      "planItemsClosingGap": [
+        "PLAN 4.3"
+      ],
       "engineFile": "src/state-rules/nm.ts",
-      "engineAnchor": "'PIT-ADJ line 2'",
+      "engineAnchor": "const RULES_OF_NEW_MEXICO_LOSSES: RulesOfStateNetOperatingLosses = {",
       "testFile": "coverage/cases/states/NM.json",
-      "testAnchor": "NM.2025.net_operating_loss_of_earlier_year",
+      "testAnchor": "NM.2025.own_loss_rpd_41369_example",
       "verified": {
-        "date": "2026-12-29",
-        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
-        "finding": "PIT-ADJ instructions 2024 and 2025: line 2 adds the federal deduction back, line 8 takes the New Mexico loss (RPD-41369), forward 19 years for losses of 2013 and later, never back. PIT-B line 7: \"Do not enter a net operating loss carryforward\". No 2026 instructions yet."
+        "date": "2026-12-30",
+        "source": "https://realfile.tax.newmexico.gov/2025rpd-41369.pdf",
+        "finding": "RPD-41369 (2025) and its worksheets, the 2024 and 2025 PIT-ADJ and PIT-B instructions, and NMSA 7-2-2 as amended by Laws 2014 (SB 106). The loss is the federal one of the loss year plus U.S. bond interest; forward 19 years for losses of 2013 and later, 5 for older ones, never back; first used the year after the loss, or the first tax year that begins after a late return was filed; at most PIT-1 lines 9 + 10 + 11 - 12 - PIT-ADJ line 21. PIT-ADJ line 2 adds the federal deduction back, line 8 takes the New Mexico loss. PIT-B line 7: \"Do not enter a net operating loss carryforward\". The 2024 RPD-41369 was not found; the 2024 packet has the same PIT-ADJ lines. Readings: docs/owner_actions.md B92."
       }
     },
     {

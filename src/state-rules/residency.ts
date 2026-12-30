@@ -183,6 +183,25 @@ const EXCESS_BUSINESS_LOSS_ITEM = 'excessBusinessLoss';
 /** The lines whose losses the excess business loss limit (Form 461) counts. */
 const BUSINESS_LOSS_LINES = ['s1-3', 's1-4', 's1-5', 's1-6'];
 
+/**
+ * Whether one part of the item can be income while another part is a loss: a capital gain in one state and a loss in
+ * another, a business that earned money before the move and lost it after. Only for these does an assigned amount need to
+ * say which it is, with its sign.
+ */
+export const canItemMixIncomeAndLoss = (incomeItemAssigned: Pick<IncomeItem, 'ref' | 'line'>): boolean =>
+  [...BUSINESS_LOSS_LINES, '7'].includes(incomeItemAssigned.line) || incomeItemAssigned.ref === TYPED_LINE_8Z_ITEM;
+
+/**
+ * An amount the filer assigned to a period or state, with the sign it has in income. A part of an item that is all income
+ * or all loss counts the way the whole item does, however it was typed. The carried loss has no default part to balance a
+ * part that is too large, so no more than what is left of it is assigned.
+ */
+export function assignedAmountWithSign(incomeItemAssigned: Pick<IncomeItem, 'ref' | 'line' | 'amount'>, assignedAmountTyped: number, amountNotAssignedYet: number): number {
+  if (canItemMixIncomeAndLoss(incomeItemAssigned) || !incomeItemAssigned.amount) return assignedAmountTyped;
+  const amountWithSign = Math.sign(incomeItemAssigned.amount) * Math.abs(assignedAmountTyped) + 0;
+  return incomeItemAssigned.ref === NET_OPERATING_LOSS_ITEM ? Math.min(0, Math.max(amountWithSign, amountNotAssignedYet)) : amountWithSign;
+}
+
 /** One income item of the federal return, before it is split between states. */
 export interface IncomeItem {
   ref: string;
@@ -425,7 +444,7 @@ export function allocateIncome(input: TaxAppState, federal: FederalResult, plan:
     const restRows: IncomeAssignment[] = [];
     mine.forEach(a => {
       if (a.amount === undefined || a.amount === null || (a.amount as unknown) === '') { restRows.push(a); return; }
-      const amt = num(a.amount);
+      const amt = assignedAmountWithSign(it, num(a.amount), rest);
       rest -= amt;
       parts.push(...assignedToOwnStates(a, amt));
     });
